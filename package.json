@@ -7,7 +7,8 @@
     "test": "node tests/run.mjs",
     "test:ui": "node tools/smoke.mjs",
     "render:sheet": "node tools/render.mjs sheet",
-    "render:video": "node tools/render.mjs video"
+    "render:video": "node tools/render.mjs video",
+    "test:sidus": "node tools/sidus-smoke.mjs"
   },
   "engines": {
     "node": ">=22"
