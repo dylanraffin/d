@@ -246,6 +246,35 @@ td .acts{flex-wrap:nowrap}
 @media(max-width:640px){.p-top{grid-template-columns:1fr;gap:18px}.p-ph{max-width:200px}}
 .lnk{background:none;border:0;padding:0;color:#fff;text-decoration:underline;text-underline-offset:3px}
 .tt .th.sq{width:38px;aspect-ratio:4/5}
+.creds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px 24px;margin:0}
+.creds dt{color:#888890;font-size:13px}
+.creds dd{margin:2px 0 0;font-size:15px;overflow-wrap:anywhere}
+.stmt{margin:0;padding:18px 20px;background:#232326;border-left:3px solid var(--acc);border-radius:0 6px 6px 0}
+.stmt p{margin:0 0 10px;font-size:16px;line-height:1.6}
+.stmt footer{color:var(--mute);font-size:13.5px}
+.jump{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 clamp(18px,5%,44px) 22px}
+.ann{background:#232326;border-radius:6px;padding:18px 20px}
+.ann small{color:var(--mute);display:block;margin-bottom:6px}
+.ann b{display:block;font-size:19px;line-height:1.25;margin-bottom:8px}
+.ann p{margin:0;font-size:15px}
+.stills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 16px}
+.stills span{aspect-ratio:16/9;border-radius:4px;overflow:hidden;display:block}
+.stills svg{width:100%;height:100%;display:block}
+@media(max-width:560px){.stills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rail.anr{--n:1.25}
+@media(min-width:600px){.rail.anr{--n:2.25}}
+@media(min-width:900px){.rail.anr{--n:3.25}}
+@media(min-width:1200px){.rail.anr{--n:4.25}}
+.acard{display:grid;gap:8px;align-content:start;text-align:left;background:var(--bg2);border:0;border-radius:6px;padding:16px 18px;min-height:132px;scroll-snap-align:start}
+.acard:hover{background:#202024}
+.acard:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.acard small{color:var(--mute);font-size:12.5px}
+.acard b{font-size:16px;line-height:1.3;font-weight:600}
+.acard span{color:var(--acc);font-size:13px;font-weight:600}
+.shots{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.shot{position:relative;width:54px;aspect-ratio:4/5;border-radius:4px;overflow:hidden;border:0;padding:0;background:#000}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot .rmx{position:absolute;right:2px;top:2px;width:22px;height:22px;border-radius:50%;border:0;background:#000c;font-size:14px;line-height:1}
 .prof.wait{opacity:.55}
 .okmsg{max-width:560px;margin:0 auto 18px;padding:14px 16px;border-radius:6px;background:#17171a;border-left:3px solid var(--acc);text-align:left}
 .apply{max-width:580px;margin:0 auto;background:#17171a;border-radius:8px;padding:clamp(18px,3vw,28px)}
@@ -284,7 +313,7 @@ td .acts{flex-wrap:nowrap}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DAY = 864e5, LS = 'sidus.v5';
+const DAY = 864e5, LS = 'sidus.v7';
 const iso = d => new Date(d).toISOString().slice(0, 10);
 const addDays = n => iso(Date.now() + n * DAY);
 const daysLeft = s => Math.ceil((new Date(s + 'T23:59:59') - Date.now()) / DAY);
@@ -299,9 +328,9 @@ const initials = n => String(n || '?').split(/\s+/).map(w => w[0]).slice(0, 2).j
 const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 
 const SHORT = { voter: 'Voters', programmer: 'Programmers', buyer: 'Buyers', press: 'Press', casting: 'Casting', rights: 'Sales agents' };
-const ROLES = { voter: 'Awards voter', programmer: 'Festival programmer', buyer: 'Acquisitions buyer', press: 'Press & critics', casting: 'Casting director', rights: 'Sales agent', agent: 'Talent agent', actor: 'Actor', admin: '11:11 team' };
+const ROLES = { voter: 'Awards voter', programmer: 'Festival programmer', buyer: 'Acquisitions buyer', press: 'Press & critics', casting: 'Casting director', rights: 'Sales agent', agent: 'Talent agent', pr: 'Publicist / PR', actor: 'Actor', admin: '11:11 team' };
 const WATCH = ['voter', 'programmer', 'buyer', 'press', 'casting'];
-const landing = r => r === 'admin' ? 'admin' : r === 'rights' ? 'studio' : r === 'agent' || r === 'actor' ? 'roster' : 'home';
+const landing = r => r === 'admin' ? 'admin' : r === 'rights' ? 'studio' : r === 'agent' || r === 'actor' || r === 'pr' ? 'roster' : 'home';
 const COLL = { fyc: 'Award contenders', festival: 'Festival favourites', market: 'Market premieres', series: 'Series' };
 const REGIONS = { europe: 'Europe', asia: 'Asia & Pacific', americas: 'Latin America', africa: 'Middle East & Africa' };
 const GEN = { drama: 'Dramas', thrill: 'Thrillers, horror & sci-fi', doc: 'Documentaries', comedy: 'Comedy & romance', family: 'Animation & family' };
@@ -369,6 +398,7 @@ const DEMO = [
   { email: 'leila@haddadcasting.com', name: 'Leila Haddad', company: 'Haddad Casting', role: 'casting', col: '#b8459a' },
   { email: 'oskar@brennervale.com', name: 'Oskar Brenner', company: 'Brenner & Vale Talent', role: 'agent', col: '#c9952a' },
   { email: 'noor@noorbrandt.com', name: 'Noor Brandt', company: 'Brenner & Vale Talent', role: 'actor', col: '#6a5ae0' },
+  { email: 'claire@lumierepr.com', name: 'Claire Renaud', company: 'Lumière PR', role: 'pr', col: '#8a6adf' },
   { email: 'admissions@sidus.example', name: '11:11 Team', company: 'Admissions', role: 'admin', col: '#5a5a62' }
 ];
 /* actors with full profiles, all on the demo talent agent's roster */
@@ -382,6 +412,58 @@ const CUR = {
   'Iker Zabala': { based: 'San Sebastián, Spain', age: '35–45', langs: ['Spanish', 'Basque', 'French'], role: 'Andoni, the eldest', bio: 'Comic lead of The Long Table and a trained chef, which saved the production a food stylist.' },
   'Deniz Kaya': { based: 'Istanbul, Türkiye', age: '40–52', langs: ['Turkish', 'English', 'German'], role: 'Captain Yusuf', bio: 'A fixture of Turkish television for two decades. Night Ferry is his first series as lead and co-producer.' },
   'Radhika Joshi': { based: 'Pune, India', age: '26–36', langs: ['Hindi', 'Marathi', 'English'], role: 'Meera, the daughter', bio: 'Works in Marathi theatre and Hindi film. Trekked the full survey route before the shoot.' }
+};
+/* casting director and casting supporting statement per title */
+const CASTING = {
+  salt: ['Zofia Maj', 'We spent four months in fishing towns from Hel to Ustka looking for a girl who could work a deck, and found Noor Brandt mending nets with her uncle. Paweł Ostrowski came from the Warsaw stage. Pairing a first-timer with a veteran gave the father and daughter their friction.'],
+  orbit: ['Ximena Lozano', "Two people carry the whole film, so we cast for listening. Lena Huerta's engineering background meant she handled the equipment like someone who had done it for years. We read forty actors opposite her before Samuel Ibarra made the silences feel dangerous."],
+  kestrel: ['Hélène Vasseur', 'The ranger had to be believable on a cliff face with a falcon on her arm. Anaïs Roux grew up in the Pyrenees and trained with a falconer for six weeks. The Catalan-speaking roles were cast locally in the Cerdanya valley.'],
+  nightjar: ['Emi Kuroda', "The camera stays on the nurse's face for most of the film, so we needed stillness more than fear. Haruka Mori's stage training gave us that. The hospice patients are played by non-professionals from Tōhoku, aged 74 to 91."],
+  lantern: ['Ji-woo Han', 'For the siblings we recorded real brothers and sisters together in the booth, to keep the interruptions. Ha-eun Kim was eleven at the time of recording.'],
+  longtable: ['Ane Etxeberria', 'A family ensemble only works if the actors can talk over each other. We cast the four siblings together in chemistry reads, and Iker Zabala, who trained as a chef, set the rhythm of the kitchen scenes.'],
+  ferry: ['Burak Önal', 'Deniz Kaya was the first and only choice for the captain. Around him we cast working ferry crew in small roles, and stage actors from both shores of Istanbul for the passengers.'],
+  redearth: ['Lívia Camargo', 'The two brothers needed a physical resemblance and opposite temperaments. We searched in Cuiabá and Campo Grande as well as São Paulo, and a third of the cast comes from the region where the story is set.'],
+  quiet: ['Signe Holt', "A newsroom is an ensemble of people half-listening. We cast former journalists in six speaking roles and built the principal cast around Theo Marsk's night editor."],
+  water: ['Bisi Olatunji', 'Funmi Hollis plays a woman in her seventies who refuses to be carried. We cast the valley from the valley: 140 residents of two flooded villages appear in the evacuation scenes, alongside a core of Lagos theatre actors.'],
+  naksha: ['Sneha Deshpande', 'Radhika Joshi works in both Marathi and Hindi, which the role demands scene by scene. The villagers were cast in the Western Ghats over three trips, with no professional actors among them.'],
+  shore: ['Mona Abdelrahman', "The film is two people on a boat, so we cast for contrast. Omar Hafez is a Nile boatman's son. Salma Nour came from Cairo's independent theatre."],
+  glass: ['Katrin Vogel', 'Three sisters who have not spoken in years still have to sound like sisters. We cast Clara Weber first and matched voices to hers.'],
+  dust: ['Shirin Tavakoli', 'We saw over 300 girls in schools near the border before finding Nazanin Farahani, who had never acted. Reza Kian was cast as her teacher to give her an experienced partner in every scene.'],
+  paperboats: ['Hoàng Mai', 'The boy had to be at ease on the water. We cast in river communities in Cần Thơ and An Giang, and Lê Bảo Nam, aged ten, steered the boat himself.'],
+  market: ['Leila Haddad', "Winter Market is a comedy of fast talkers, so we cast in Dakar's Sandaga market itself: half the stallholders play versions of themselves. Awa Ndiaye came from television comedy and kept pace with them."]
+};
+const CREW = {
+  salt: [['Written by', 'Ilse Wardęga, Marek Zieliński'], ['Producer', 'Dorota Gajewska'], ['Cinematography', 'Jan Błoński'], ['Editor', 'Ewa Sroka'], ['Music', 'Hanna Wilk']],
+  longtable: [['Created by', 'Maite Arregui'], ['Producer', 'Jon Urrutia'], ['Cinematography', 'Leire Mendizabal'], ['Music', 'Pablo Erro']],
+  water: [['Written by', 'Femi Adébáyọ̀'], ['Producer', 'Chioma Eze'], ['Cinematography', 'Tayo Bankole'], ['Editor', 'Ngozi Obi']]
+};
+/* announcements: [days ago, headline, text] */
+const ANNOUNCE = {
+  salt: [3, 'Poland selects The Salt Year for Best International Feature', "Northlight Pictures confirms that Ilse Wardęga's debut will represent Poland this awards season. Screenings for voting members are open on Sidus until the window closes in January."],
+  longtable: [5, 'The Long Table: episodes 1 to 3 now screening', "The first three episodes of Maite Arregui's San Sebastián family comedy are available to all members. Episodes 4 to 6 follow after the broadcast premiere."],
+  kestrel: [8, 'Kestrel opens for buyers ahead of its market premiere', "Marc Duval's Pyrenees thriller screens for acquisitions teams from today. North America, UK and Ireland, Australia and New Zealand, and Japan are available."],
+  naksha: [11, "The Cartographer's Daughter passes one million admissions in India", "Aditi Kulkarni's drama has crossed 1.2 million admissions since its August release, the widest run this year for a film in both Marathi and Hindi."],
+  water: [14, 'High Water Mark joins the awards line-up', "Femi Adébáyọ̀'s flood drama, shot with 140 residents of two Nigerian villages, is now available to voting members."],
+  lullaby: [18, 'Ice Road Lullaby added for documentary voters', "Aino Valkeapää's portrait of a Finnish ice-road crew is open to all members, with English, German and French subtitles."]
+};
+/* director's statements for the press kit */
+const PRESS = {
+  salt: 'I grew up watching boats leave without my father on them. This film is about what a child inherits when the work that fed a family disappears, and about the dignity of learning a trade nobody will pay for much longer.',
+  orbit: 'We built the station as one continuous set so the actors could never step off it. I wanted the audience to feel what they felt: that the walls were listening.',
+  water: 'The flood in this film happened. The people in the evacuation scenes lived it, and they asked me to show the hours when no help came and they organised themselves.',
+  naksha: 'My father was a surveyor. A map is a set of decisions about what counts, and I wanted to make a film about a place that was decided out of existence.',
+  longtable: 'Every Basque family has a table where nothing important is said and everything important happens. We wrote the series as six meals.',
+  kestrel: 'A thriller where the landscape is the only witness. We shot at altitude with real birds and a very small crew.'
+};
+/* box office by territory: [territory, release date, admissions, gross] */
+const BOX = {
+  rooms: [['Portugal', '2025-03-13', '41,200', '€268,000'], ['Spain', '2025-05-09', '18,900', '€131,000'], ['France', '2025-09-17', '52,300', '€366,000']],
+  borrowed: [['Italy', '2025-02-06', '312,000', '€2.1M'], ['Germany', '2025-06-19', '64,500', '€580,000']],
+  honey: [['Georgia', '2025-10-02', '38,700', 'GEL 410,000'], ['Germany', '2026-01-22', '21,400', '€190,000']],
+  market: [['Senegal', '2025-12-05', '96,000', 'XOF 190M'], ['France', '2026-03-11', '143,000', '€1.0M']],
+  salt: [['Poland', '2026-09-18', '187,000', 'PLN 4.3M']],
+  naksha: [['India', '2026-08-14', '1,200,000', '₹24 crore']],
+  motel: [['Taiwan', '2026-09-25', '410,000', 'NT$98M']]
 };
 const SEEDV = [
   ['Amara Okafor', 'Halcyon Releasing', 'buyer', 'amara@halcyonreleasing.com'], ['Priya Raman', 'Vantage Distribution', 'buyer', 'priya@vantagedistribution.com'],
@@ -405,22 +487,26 @@ const isNew = t => (Date.now() - new Date(t.added + 'T12:00')) / DAY <= 9;
 const person = id => S.people.find(p => p.id === id);
 const byName = n => S.people.find(p => p.name.toLowerCase() === String(n).toLowerCase());
 const castNames = t => (t.cast || '').replace(/^Voices of /i, '').split(',').map(s => s.trim()).filter(Boolean);
-const canEditP = (p, u) => (u.role === 'agent' && p.agent === u.email) || (u.role === 'actor' && p.user === u.email);
+const canEditP = (p, u) => u.role === 'admin' || p.user === u.email || (u.role === 'agent' && p.agent === u.email) || (u.role === 'pr' && p.pr === u.email);
 const pubPeople = () => S.people.filter(p => p.bio || p.agent || p.user || p.credits.some(c => (S.titles.find(t => t.id === c.titleId) || {}).status === 'live'));
 const slCount = id => Object.values(S.short).filter(a => a.includes(id)).length;
-const newPerson = (name, t = {}, id) => ({ id: id || 'p' + hash(name).toString(36), name, country: t.country || '', region: t.region || 'europe', langs: (t.lang || '').split(',').map(s => s.trim()).filter(Boolean), based: '', age: '', bio: '', agent: '', agency: '', user: '', credits: [], photo: '', pal: Object.keys(PAL)[hash(name || 'x') % 8] });
+const newPerson = (name, t = {}, id, kind) => ({ kind: kind || 'actor', id: id || 'p' + hash(name).toString(36), name, country: t.country || '', region: t.region || 'europe', langs: (t.lang || '').split(',').map(s => s.trim()).filter(Boolean), based: '', age: '', bio: '', agent: '', agency: '', user: '', credits: [], photo: '', pal: Object.keys(PAL)[hash(name || 'x') % 8] });
 function syncCast(t, people = S.people) {
-  const names = castNames(t), has = (p, n) => p.name.toLowerCase() === n.toLowerCase();
-  people.forEach(p => { if (!names.some(n => has(p, n))) p.credits = p.credits.filter(c => c.titleId !== t.id); });
+  const names = castNames(t), has = (p, n) => p.name.toLowerCase() === n.toLowerCase(), cd = (t.castingBy || '').trim();
+  people.forEach(p => { p.credits = p.credits.filter(c => c.titleId !== t.id || (c.job === 'casting' ? !!cd && has(p, cd) : names.some(n => has(p, n)))); });
   names.forEach((n, i) => {
     let p = people.find(x => has(x, n)); if (!p) { p = newPerson(n, t); people.push(p); }
-    if (!p.credits.some(c => c.titleId === t.id)) p.credits.push({ titleId: t.id, role: i === 0 ? 'Lead role' : 'Supporting role' });
+    if (!p.credits.some(c => c.titleId === t.id && c.job !== 'casting')) p.credits.push({ titleId: t.id, role: i === 0 ? 'Lead role' : 'Supporting role' });
   });
+  if (cd) {
+    let p = people.find(x => has(x, cd)); if (!p) { p = newPerson(cd, t, null, 'casting'); people.push(p); }
+    if (!p.credits.some(c => c.titleId === t.id && c.job === 'casting')) p.credits.push({ titleId: t.id, role: 'Casting director', job: 'casting' });
+  }
 }
 function canSee(t, u) {
   if (!u) return false;
   if (isOwner(t, u) || u.role === 'admin') return true;
-  if ((u.role === 'actor' || u.role === 'agent') && S && S.people.some(p => (p.user === u.email || p.agent === u.email) && p.credits.some(c => c.titleId === t.id))) return true;
+  if (['actor', 'agent', 'pr', 'casting'].includes(u.role) && S && S.people.some(p => (p.user === u.email || p.agent === u.email || p.pr === u.email) && p.credits.some(c => c.titleId === t.id))) return true;
   const a = t.access, e = u.email.toLowerCase();
   if (a.mode === 'all') return true;
   if (a.mode === 'roles' && a.roles.includes(u.role)) return true;
@@ -444,11 +530,11 @@ function status(t, u) {
   return { k: 'ok', ok: true, v, d, left, resumable };
 }
 function seed() {
-  const st = { v: 5, apps: [], me: null, users: {}, titles: [], views: {}, requests: [], terms: {}, lists: {}, people: [], short: {}, enq: [], pviews: {} };
+  const st = { v: 7, apps: [], me: null, users: {}, titles: [], views: {}, requests: [], terms: {}, lists: {}, people: [], short: {}, enq: [], pviews: {} };
   DEMO.forEach(u => st.users[u.email] = { email: u.email, name: u.name, company: u.company, role: u.role });
   SEEDV.forEach(([name, company, role, email]) => st.users[email] = { email, name, company, role });
   const forCasting = a => a.mode === 'roles' && (a.roles.includes('voter') || a.roles.includes('press')) ? ['casting'] : [];
-  st.titles = T0.map(({ exp, ...t }, i) => ({ ...t, access: { mode: t.access.mode, roles: [...t.access.roles, ...forCasting(t.access)], invites: [...t.access.invites] }, expires: addDays(exp), added: addDays(-2 - i * 3), status: 'live', video: false }));
+  st.titles = T0.map(({ exp, ...t }, i) => ({ ...t, access: { mode: t.access.mode, roles: [...t.access.roles, ...forCasting(t.access)], invites: [...t.access.invites] }, expires: addDays(exp), added: addDays(-2 - i * 3), status: 'live', video: false, crew: CREW[t.id] || [], box: BOX[t.id] || [], pressNote: PRESS[t.id] || '', pressUrl: '', ...(ANNOUNCE[t.id] ? { annDate: addDays(-ANNOUNCE[t.id][0]), annHead: ANNOUNCE[t.id][1], annText: ANNOUNCE[t.id][2] } : {}), ...(CASTING[t.id] ? { castingBy: CASTING[t.id][0], castingNote: CASTING[t.id][1] } : {}) }));
   const r = rng(42);
   st.titles.forEach(t => {
     st.views[t.id] = {};
@@ -467,6 +553,9 @@ function seed() {
   /* talent: every cast name becomes a profile; the curated ones are represented by the demo agent */
   st.titles.forEach(t => syncCast(t, st.people));
   st.people.forEach(p => { const c = CUR[p.name]; if (!c) return; Object.assign(p, { based: c.based, age: c.age, langs: c.langs, bio: c.bio, user: c.user || '', agent: AG, agency: 'Brenner & Vale Talent' }); p.credits[0].role = c.role; st.pviews[p.id] = 12 + Math.floor(r() * 60); });
+  const lh = st.people.find(p => p.name === 'Leila Haddad');
+  if (lh) Object.assign(lh, { user: 'leila@haddadcasting.com', based: 'Paris, France', langs: ['French', 'Arabic', 'English'], bio: 'Casts across France, Senegal and Lebanon. Known for mixing first-time performers with stage actors.' });
+  ['Noor Brandt', 'Lena Huerta', 'Haruka Mori'].forEach(n => { const p = st.people.find(x => x.name === n); if (p) p.pr = 'claire@lumierepr.com'; });
   const pid = n => 'p' + hash(n).toString(36);
   st.users['marta@casacasting.mx'] = { email: 'marta@casacasting.mx', name: 'Marta Villaseñor', company: 'Casa Casting', role: 'casting' };
   st.users['tobias@nordcast.dk'] = { email: 'tobias@nordcast.dk', name: 'Tobias Lund', company: 'Nordcast', role: 'casting' };
@@ -575,9 +664,10 @@ function render() {
   const u = me();
   if (!u) return renderWho();
   if (view === 'studio' && u.role !== 'rights') view = 'home';
-  if (view === 'roster' && !['agent', 'actor'].includes(u.role)) view = 'home';
+  const hasProfile = S.people.some(p => p.user === u.email);
+  if (view === 'roster' && !(['agent', 'actor', 'pr'].includes(u.role) || hasProfile)) view = 'home';
   if (view === 'admin' && u.role !== 'admin') view = 'home';
-  const tabs = [['home', 'Home'], ['films', 'Films'], ['series', 'Series'], ['talent', 'Talent'], ['mylist', 'My list']].concat(u.role === 'rights' ? [['studio', 'Studio']] : u.role === 'agent' ? [['roster', 'Roster']] : u.role === 'actor' ? [['roster', 'My profile']] : u.role === 'admin' ? [['admin', 'Admissions']] : []);
+  const tabs = [['home', 'Home'], ['films', 'Films'], ['series', 'Series'], ['talent', 'Talent'], ['mylist', 'My list']].concat(u.role === 'rights' ? [['studio', 'Studio']] : u.role === 'agent' ? [['roster', 'Roster']] : u.role === 'pr' ? [['roster', 'Clients']] : u.role === 'actor' || (u.role === 'casting' && hasProfile) ? [['roster', 'My profile']] : u.role === 'admin' ? [['admin', 'Admissions']] : []);
   const desk = view === 'studio' || view === 'roster' || view === 'admin', page = view !== 'home' || q;
   app.innerHTML = `<nav class="nav" id="nav"><button class="logo" data-go="home" aria-label="Sidus by 11:11, home">${I.star}<span>SIDUS</span><small>by 11:11</small></button>
     <div class="tabs">${tabs.map(([k, l]) => `<button data-go="${k}" aria-current="${view === k}">${l}</button>`).join('')}</div><div class="sp"></div>
@@ -608,7 +698,10 @@ function topList(u) {
 }
 const subCodes = t => (t.subs || []).map(s => s.toUpperCase()).join(' ');
 const metaLine = t => `<span>${t.year}</span><span>${t.kind === 'Series' && t.eps ? t.eps.length + ' episodes' : hm(t.runtime)}</span><span class="box">${esc(t.country)}</span>${t.subs && t.subs.length ? `<span class="box">Subs ${esc(subCodes(t))}</span>` : ''}`;
-function listBtn(t, u) { const inL = (S.lists[u.email] || []).includes(t.id); return `<button class="rb" data-act="list" data-id="${esc(t.id)}" aria-label="${inL ? 'Remove from' : 'Add to'} My list">${inL ? I.check : I.plus}</button>`; }
+function listBtn(t, u, big) {
+  const inL = (S.lists[u.email] || []).includes(t.id), id = esc(t.id);
+  return big ? `<button class="btn" data-act="list" data-id="${id}">${inL ? I.check + 'In my list' : I.plus + 'Add to my list'}</button>` : `<button class="rb" data-act="list" data-id="${id}" aria-label="${inL ? 'Remove from' : 'Add to'} My list">${inL ? I.check : I.plus}</button>`;
+}
 function mainBtn(t, u, big) {
   const st = status(t, u), id = esc(t.id);
   if (st.ok) return big ? `<button class="btn pri" data-play="${id}">${I.play}${st.resumable ? 'Resume' : 'Play'}</button>` : `<button class="rb w" data-play="${id}" aria-label="Play ${esc(t.title)}">${I.play}</button>`;
@@ -651,7 +744,7 @@ function homeHTML(u) {
       <p class="brandline">${I.star}<span>${feat.kind === 'Series' ? 'Series' : feat.kind === 'Documentary' ? 'Documentary' : 'Film'}</span></p><h1>${esc(feat.title)}</h1><p class="orig">${esc(feat.orig)}</p>
       ${rank ? `<p class="rank"><span class="t10">Top<b>10</b></span>No. ${rank} on Sidus this week</p>` : ''}
       <p class="log">${esc(feat.logline)}</p>
-      <div class="cta">${mainBtn(feat, u, true)}<button class="btn" data-open="${esc(feat.id)}">${I.info}More info</button></div></div>
+      <div class="cta">${mainBtn(feat, u, true)}<button class="btn" data-open="${esc(feat.id)}">${I.info}More info</button>${listBtn(feat, u, true)}</div></div>
       <div class="bill-side">${esc(feat.lang)} · subs ${esc(subCodes(feat))}</div></header>`;
   }
   const L = S.lists[u.email] || [];
@@ -660,9 +753,11 @@ function homeHTML(u) {
   const soon = ok.filter(t => status(t, u).d <= 14).sort((a, b) => a.expires.localeCompare(b.expires));
   const locked = all.filter(t => ['locked', 'pending', 'denied'].includes(status(t, u).k));
   const topRow = top.length >= 3 ? `<section class="row"><h2>Top 10 on Sidus this week</h2>${arrows(`<div class="rail top">${top.map((t, i) => `<div class="topi"><span class="n" aria-hidden="true">${i + 1}</span>${tile(t, u, true)}</div>`).join('')}</div>`)}</section>` : '';
-  const okIds = new Set(ok.map(t => t.id)), faces = S.people.filter(p => p.credits.some(c => okIds.has(c.titleId))).sort((a, b) => !!b.bio - !!a.bio || b.credits.length - a.credits.length).slice(0, 18);
+  const okIds = new Set(ok.map(t => t.id)), faces = S.people.filter(p => kindOf(p) === 'actor' && p.credits.some(c => okIds.has(c.titleId))).sort((a, b) => !!b.bio - !!a.bio || b.credits.length - a.credits.length).slice(0, 18);
   const facesRow = prail('Actors from around the world', faces, u), cd = true;
-  return bill + `<div class="rows">${rail('Continue watching for ' + u.name.split(' ')[0], cont, u)}${cd ? facesRow : ''}${rail('New on Sidus', newest, u)}${topRow}
+  const anns = all.filter(t => t.annHead).sort((a, b) => (b.annDate || '').localeCompare(a.annDate || '')).slice(0, 8);
+  const annRow = anns.length ? `<section class="row" id="annRow"><h2>Announcements</h2>${arrows(`<div class="rail anr">${anns.map(t => `<button class="acard" data-open="${esc(t.id)}"><small>${esc(fmtDate(t.annDate))}</small><b>${esc(t.annHead)}</b><span>${esc(t.title)}</span></button>`).join('')}</div>`)}</section>` : '';
+  return bill + `<div class="rows">${rail('Continue watching for ' + u.name.split(' ')[0], cont, u)}${cd ? facesRow : ''}${rail('New on Sidus', newest, u)}${annRow}${topRow}
     ${rail('Award contenders', ok.filter(t => t.coll === 'fyc'), u)}${rail('Market premieres', ok.filter(t => t.coll === 'market'), u)}${rail('My list', all.filter(t => L.includes(t.id)), u)}
     ${rail('Series from around the world', ok.filter(t => t.kind === 'Series'), u)}${cd ? '' : facesRow}${rail('Festival favourites', ok.filter(t => t.coll === 'festival'), u)}${rail('Leaving soon', soon, u)}
     ${Object.keys(GEN).map(k => rail(GEN[k], ok.filter(t => t.g === k), u)).join('')}
@@ -689,97 +784,111 @@ function pageHTML(u) {
     <div class="grid">${list.map(t => tile(t, u)).join('') || `<p class="empty">${s || region || genre ? 'Nothing matches. Try a country, a language or a director.' : 'Your list is empty. Add titles with the + button.'}</p>`}</div>${extra}</section>`;
 }
 /* ---------- talent ---------- */
-function pcard(p, u) {
+const kindOf = p => p.kind || 'actor';
+const myPeople = u => S.people.filter(p => p.agent === u.email || p.pr === u.email || p.user === u.email);
+function pcard(p, u, sub) {
   const sl = (S.short[u.email] || []).includes(p.id);
-  return `<button class="pcard" data-person="${esc(p.id)}" aria-label="${esc(p.name)}"><span class="ph">${portrait(p)}${sl ? '<span class="badge">Shortlisted</span>' : ''}</span><span><b>${esc(p.name)}</b><small>${esc(p.based || p.country)}</small></span></button>`;
+  return `<button class="pcard" data-person="${esc(p.id)}" aria-label="${esc(p.name)}"><span class="ph">${portrait(p)}${sl ? '<span class="badge">Shortlisted</span>' : ''}</span><span><b>${esc(p.name)}</b><small>${esc(sub || (kindOf(p) === 'casting' ? 'Casting director' : p.based || p.country))}</small></span></button>`;
 }
 function prail(title, list, u) {
   if (!list.length) return '';
   return `<section class="row"><h2>${esc(title)}</h2>${arrows(`<div class="rail ppl">${list.map(p => pcard(p, u)).join('')}</div>`)}</section>`;
 }
+let tkind = 'actor';
 function talentHTML(u) {
   const s = q.trim().toLowerCase();
-  let list = pubPeople();
+  let list = pubPeople().filter(p => kindOf(p) === tkind);
   if (region) list = list.filter(p => p.region === region);
   if (s) list = list.filter(p => [p.name, p.country, p.based, p.langs.join(' '), p.agency, p.bio].join(' ').toLowerCase().includes(s));
   list.sort((a, b) => !!b.bio - !!a.bio || b.credits.length - a.credits.length || a.name.localeCompare(b.name));
   const chip = (k, l) => `<button class="chip" data-region="${k}" aria-pressed="${region === k}">${l}</button>`;
-  const nC = new Set(list.map(p => p.country)).size;
-  return `<section class="page"><div class="page-h"><h1>Talent</h1><span class="muted">${list.length} actor${list.length === 1 ? '' : 's'}${nC ? ' from ' + nC + ' countr' + (nC === 1 ? 'y' : 'ies') : ''}${s ? ` for “${esc(q)}”` : ''}</span></div>
-    <div class="filters" role="group" aria-label="Region">${chip('', 'All regions')}${Object.entries(REGIONS).map(([k, l]) => chip(k, l)).join('')}</div>
+  const kchip = (k, l) => `<button class="chip" data-tkind="${k}" aria-pressed="${tkind === k}">${l}</button>`;
+  const nC = new Set(list.map(p => p.country)).size, noun = tkind === 'casting' ? 'casting director' : 'actor';
+  return `<section class="page"><div class="page-h"><h1>Talent</h1><span class="muted">${list.length} ${noun}${list.length === 1 ? '' : 's'}${nC ? ' from ' + nC + ' countr' + (nC === 1 ? 'y' : 'ies') : ''}${s ? ` for “${esc(q)}”` : ''}</span></div>
+    <div class="filters" role="group" aria-label="Filters">${kchip('actor', 'Actors')}${kchip('casting', 'Casting directors')}${chip('', 'All regions')}${Object.entries(REGIONS).map(([k, l]) => chip(k, l)).join('')}</div>
     <div class="pgrid">${list.map(p => pcard(p, u)).join('') || '<p class="empty">Nobody matches. Try a name, a country or a language.</p>'}</div></section>`;
 }
 let curPerson = null; const seenP = new Set();
 function openPerson(id) {
   const u = me(), p = person(id); if (!p) return;
   curPerson = id;
-  const mine = canEditP(p, u);
+  const mine = canEditP(p, u), cast = kindOf(p) === 'casting';
   if (!mine && !seenP.has(u.email + id)) { seenP.add(u.email + id); S.pviews[id] = (S.pviews[id] || 0) + 1; save(); }
-  const ag = p.agent && S.users[p.agent], sl = (S.short[u.email] || []).includes(id), asked = S.enq.some(e => e.personId === id && e.from === u.email);
-  const canCast = u.role === 'casting' || u.role === 'rights', pid = esc(p.id);
-  const rep = ag ? `Represented by ${ag.name}, ${ag.company}. Contact: ${ag.email}` : p.agency ? `Represented by ${p.agency}` : p.user ? `No agent listed. Contact: ${p.user}` : 'No representation listed on Sidus yet.';
+  const ag = p.agent && S.users[p.agent], prU = p.pr && S.users[p.pr], sl = (S.short[u.email] || []).includes(id), asked = S.enq.some(e => e.personId === id && e.from === u.email);
+  const canCast = !cast && (u.role === 'casting' || u.role === 'rights'), pid = esc(p.id);
+  const rep = [ag ? `Represented by ${ag.name}, ${ag.company}. Contact: ${ag.email}` : p.agency ? `Represented by ${p.agency}` : p.user ? `Contact: ${p.user}` : cast ? '' : 'No representation listed on Sidus yet.', prU ? `Press and publicity: ${prU.name}, ${prU.company}. Contact: ${prU.email}` : ''].filter(Boolean);
   const creds = p.credits.map(c => [S.titles.find(t => t.id === c.titleId), c.role]).filter(([t]) => t && (t.status === 'live' || isOwner(t, u)));
-  modal(`<div class="p-top"><div class="p-ph">${portrait(p)}</div><div>
-    <p class="brandline">${I.star}<span>Actor</span></p><h2>${esc(p.name)}</h2>
-    <p class="m-meta">${p.based || p.country ? `<span>${esc(p.based || p.country)}</span>` : ''}${p.age ? `<span class="box">Playing age ${esc(p.age)}</span>` : ''}${p.langs.map(l => `<span class="box">${esc(l)}</span>`).join('')}</p>
-    <p style="font-size:16px;margin:0 0 18px">${esc(p.bio || `${p.name} appears in ${creds.length} title${creds.length === 1 ? '' : 's'} on Sidus. This profile has not been completed yet.`)}</p>
-    <div class="cta"><button class="btn pri" data-act="reel" data-id="${pid}">${I.play}Showreel</button>${canCast ? `<button class="btn" data-act="short" data-id="${pid}">${sl ? I.check + 'Shortlisted' : I.plus + 'Shortlist'}</button>${ag || p.user ? `<button class="btn" data-act="enquire" data-id="${pid}"${asked ? ' disabled' : ''}>${asked ? 'Enquiry sent' : 'Ask about availability'}</button>` : ''}` : ''}${mine ? `<button class="btn" data-act="editp" data-id="${pid}">Edit profile</button>` : ''}</div>
-    <p class="avail" style="margin:14px 0 0">${esc(rep)}</p></div></div>
-    ${creds.length ? `<div class="sec"><h3>On Sidus</h3><div class="mgrid">${creds.map(([t, role]) => `<div class="mc"><button class="thumb" data-open="${esc(t.id)}" aria-label="${esc(t.title)}">${art(t, 'thumb')}</button><div><b style="color:#fff">${esc(role)}</b><p class="h-meta" style="margin:6px 0 0">${metaLine(t)}</p></div></div>`).join('')}</div></div>` : ''}`);
+  const n = creds.length, blank = cast ? `${p.name} cast ${n} title${n === 1 ? '' : 's'} on Sidus.` : `${p.name} appears in ${n} title${n === 1 ? '' : 's'} on Sidus. This profile has not been completed yet.`;
+  const shots = p.photos && p.photos.length > 1 ? `<div class="shots">${p.photos.map((x, i) => `<button class="shot" data-shot="${i}" aria-label="Headshot ${i + 1}"><img src="${esc(x)}" alt=""></button>`).join('')}</div>` : '';
+  modal(`<div class="p-top"><div><div class="p-ph" id="pph">${portrait(p)}</div>${shots}</div><div>
+    <p class="brandline">${I.star}<span>${cast ? 'Casting director' : 'Actor'}</span></p><h2>${esc(p.name)}</h2>
+    <p class="m-meta">${p.based || p.country ? `<span>${esc(p.based || p.country)}</span>` : ''}${p.age && !cast ? `<span class="box">Playing age ${esc(p.age)}</span>` : ''}${p.langs.map(l => `<span class="box">${esc(l)}</span>`).join('')}</p>
+    <p style="font-size:16px;margin:0 0 18px">${esc(p.bio || blank)}</p>
+    <div class="cta">${cast ? '' : `<button class="btn pri" data-act="reel" data-id="${pid}">${I.play}Showreel</button>`}${canCast ? `<button class="btn" data-act="short" data-id="${pid}">${sl ? I.check + 'Shortlisted' : I.plus + 'Shortlist'}</button>${ag || p.user ? `<button class="btn" data-act="enquire" data-id="${pid}"${asked ? ' disabled' : ''}>${asked ? 'Enquiry sent' : 'Ask about availability'}</button>` : ''}` : ''}${mine ? `<button class="btn" data-act="editp" data-id="${pid}">Edit profile</button>` : ''}</div>
+    ${rep.map((r, i) => `<p class="avail" style="margin:${i ? 4 : 14}px 0 0">${esc(r)}</p>`).join('')}</div></div>
+    ${n ? `<div class="sec"><h3>${cast ? 'Cast by ' + esc(p.name.split(' ')[0]) : 'On Sidus'}</h3><div class="mgrid">${creds.map(([t, role]) => `<div class="mc"><button class="thumb" data-open="${esc(t.id)}" aria-label="${esc(t.title)}">${art(t, 'thumb')}</button><div><b style="color:#fff">${esc(role)}</b><p class="h-meta" style="margin:6px 0 0">${metaLine(t)}</p></div></div>`).join('')}</div></div>` : ''}`);
 }
 function playReel(id) {
   const u = me(), p = person(id), t0 = S.titles.find(t => p.credits.some(c => c.titleId === t.id)) || {};
   closeModal();
   openPlayer({ id: 'reel-' + p.id, title: p.name, orig: 'Showreel', country: p.country, dist: p.agent && S.users[p.agent] ? S.users[p.agent].company : 'Sidus', runtime: 2, motif: t0.motif || 'figure', pal: t0.pal || p.pal, subs: [], kind: 'Reel', cast: '', director: '' }, u, { pos: 0, maxPos: 0 }, null);
 }
-const shrink = file => new Promise((res, rej) => { const im = new Image(), url = URL.createObjectURL(file); im.onload = () => { const k = Math.min(1, 520 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .82)); }; im.onerror = rej; im.src = url; });
+const shrink = file => new Promise((res, rej) => { const im = new Image(), url = URL.createObjectURL(file); im.onload = () => { const k = Math.min(1, 520 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .82)); }; im.onerror = rej; im.src = url; });
 function editPerson(id) {
   const u = me(), ex = id && person(id), p = ex ? JSON.parse(JSON.stringify(ex)) : newPerson('', {}, 'p' + uid());
-  let file = null, dropPhoto = false;
-  const on = p.credits.map(c => (S.titles.find(t => t.id === c.titleId) || {}).title).filter(Boolean);
-  const d = modal(`<div class="pad"><h2>${ex ? 'Edit profile' : 'Add a talent'}</h2><form id="pF" class="f">
+  let photos = [...(p.photos || (p.photo ? [p.photo] : []))];
+  const on = p.credits.map(c => (S.titles.find(t => t.id === c.titleId) || {}).title).filter(Boolean), cast = kindOf(p) === 'casting';
+  const d = modal(`<div class="pad"><h2>${ex ? 'Edit profile' : u.role === 'pr' ? 'Add a client' : 'Add a talent'}</h2><form id="pF" class="f">
     <div class="two"><label>Name <input id="p-name" required maxlength="60" value="${esc(p.name)}"></label><label>Based in <input id="p-based" maxlength="60" value="${esc(p.based)}"></label></div>
-    <div class="three"><label>Country of origin <input id="p-country" maxlength="40" value="${esc(p.country)}"></label><label>Region <select id="p-region">${Object.entries(REGIONS).map(([k, l]) => `<option value="${k}"${k === p.region ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Playing age <input id="p-age" maxlength="12" placeholder="25–35" value="${esc(p.age)}"></label></div>
+    <div class="three"><label>Country of origin <input id="p-country" maxlength="40" value="${esc(p.country)}"></label><label>Region <select id="p-region">${Object.entries(REGIONS).map(([k, l]) => `<option value="${k}"${k === p.region ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>${cast ? 'Years casting' : 'Playing age'} <input id="p-age" maxlength="12" placeholder="${cast ? '12' : '25–35'}" value="${esc(p.age)}"></label></div>
     <label>Languages, comma separated <input id="p-langs" maxlength="120" value="${esc(p.langs.join(', '))}"></label>
     <label>Biography <textarea id="p-bio" maxlength="400">${esc(p.bio)}</textarea></label>
-    <label>Headshot, optional <input id="p-file" type="file" accept="image/*"></label>
-    <p class="muted" style="margin:-4px 0 0;font-size:13px">Film credits are added automatically when a sales agent lists this name in a title's cast.${on.length ? ' On Sidus now: ' + esc(on.join(', ')) + '.' : ''}</p>
-    <div class="acts"><button class="btn pri" type="submit">${ex ? 'Save profile' : 'Add to roster'}</button>${ex && p.photo ? '<button class="btn" type="button" id="p-rm">Remove headshot</button>' : ''}</div></form></div>`);
+    <label>Headshots, up to 4. The first is the main one. <input id="p-file" type="file" accept="image/*" multiple></label>
+    <div class="shots" id="p-shots"></div>
+    <p class="muted" style="margin:-4px 0 0;font-size:13px">Film credits are added automatically when a sales agent lists this name on a title.${on.length ? ' On Sidus now: ' + esc(on.join(', ')) + '.' : ''}</p>
+    <div class="acts"><button class="btn pri" type="submit">${ex ? 'Save profile' : u.role === 'pr' ? 'Add to clients' : 'Add to roster'}</button></div></form></div>`);
   d.querySelector('.modal').style.width = 'min(660px,100%)';
-  const val = s => $(s, d).value.trim();
-  $('#p-file', d).onchange = e => { file = e.target.files[0] || null; };
-  const rm = $('#p-rm', d); if (rm) rm.onclick = () => { dropPhoto = true; rm.textContent = 'Headshot will be removed'; rm.disabled = true; };
-  $('#pF', d).onsubmit = async e => {
+  const val = s => $(s, d).value.trim(), box = $('#p-shots', d);
+  const drawShots = () => { box.innerHTML = photos.map((x, i) => `<span class="shot"><img src="${esc(x)}" alt="Headshot ${i + 1}"><button type="button" class="rmx" data-rm="${i}" aria-label="Remove headshot ${i + 1}">×</button></span>`).join(''); };
+  drawShots();
+  box.onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { photos.splice(+b.dataset.rm, 1); drawShots(); } };
+  $('#p-file', d).onchange = async e => {
+    for (const f of [...e.target.files]) { if (photos.length >= 4) { toast('Four headshots at most'); break; } try { photos.push(await shrink(f)); } catch (err) { toast('One image could not be read'); } }
+    e.target.value = ''; drawShots();
+  };
+  $('#pF', d).onsubmit = e => {
     e.preventDefault();
     const dup = !ex && byName(val('#p-name'));
-    if (dup && dup.agent && dup.agent !== u.email) return toast(`${dup.name} is already represented on Sidus`);
+    if (dup && u.role === 'agent' && dup.agent && dup.agent !== u.email) return toast(`${dup.name} is already represented on Sidus`);
+    if (dup && u.role === 'pr' && dup.pr && dup.pr !== u.email) return toast(`${dup.name} already has a publicist on Sidus`);
     const tgt = ex || dup || p;
     Object.assign(tgt, { name: val('#p-name'), based: val('#p-based'), country: val('#p-country'), region: $('#p-region', d).value, age: val('#p-age'), langs: val('#p-langs').split(',').map(s => s.trim()).filter(Boolean), bio: val('#p-bio') });
-    if (dropPhoto) tgt.photo = '';
-    if (file) { try { tgt.photo = await shrink(file); } catch (err) { toast('That image could not be read'); } }
+    if (photos.length || ex) { tgt.photos = photos; tgt.photo = photos[0] || ''; }
     if (u.role === 'agent') { tgt.agent = u.email; tgt.agency = u.company; }
+    if (u.role === 'pr') tgt.pr = u.email;
     if (u.role === 'actor' && !tgt.user) tgt.user = u.email;
     if (!S.people.includes(tgt)) S.people.push(tgt);
-    save(); closeModal(); render(); toast(ex ? 'Profile saved' : `${tgt.name} added to your roster`);
+    save(); closeModal(); render(); toast(ex ? 'Profile saved' : `${tgt.name} added`);
   };
 }
 function rosterHTML(u) {
-  const isAg = u.role === 'agent', mine = S.people.filter(p => canEditP(p, u));
-  const enq = S.enq.filter(e => e.status === 'new' && mine.some(p => p.id === e.personId));
+  const team = u.role === 'agent' || u.role === 'pr', mine = myPeople(u);
+  const enq = S.enq.filter(e => e.status === 'new' && mine.some(p => p.id === e.personId && (p.agent === u.email || (p.user === u.email && !p.agent))));
   const views = mine.reduce((s, p) => s + (S.pviews[p.id] || 0), 0), sls = mine.reduce((s, p) => s + slCount(p.id), 0), creds = mine.reduce((s, p) => s + p.credits.length, 0);
   const who = e => S.users[e] || { name: e, company: '', role: '' };
-  return `<section class="studio"><div class="st-head"><div><p class="muted" style="margin:0 0 6px">${isAg ? 'Roster · ' + esc(u.company) : 'Actor'}</p><h1>${isAg ? 'Your talents' : 'Your profile'}</h1></div>${isAg ? `<button class="btn pri" data-act="newp">${I.plus}Add a talent</button>` : ''}</div>
-    <div class="kpis">${isAg ? `<div class="kpi"><b>${mine.length}</b><span>Talents</span></div>` : ''}<div class="kpi"><b>${creds}</b><span>Credits on Sidus</span></div><div class="kpi"><b>${views}</b><span>Profile views</span></div><div class="kpi"><b>${sls}</b><span>Casting shortlists</span></div><div class="kpi"><b>${enq.length}</b><span>Enquiries waiting</span></div></div>
-    <div class="st-grid"><div class="panel"><h2>${isAg ? 'Talents' : 'Profile'} <span class="muted" style="font-weight:400">${mine.length}</span></h2>
-      ${mine.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Titles on Sidus</th><th>Profile views</th><th>Shortlists</th><th></th></tr></thead><tbody>
+  const head = u.role === 'agent' ? 'Your talents' : u.role === 'pr' ? 'Your clients' : 'Your profile', add = u.role === 'pr' ? 'Add a client' : 'Add a talent';
+  return `<section class="studio"><div class="st-head"><div><p class="muted" style="margin:0 0 6px">${esc(ROLES[u.role])}${team ? ' · ' + esc(u.company) : ''}</p><h1>${head}</h1></div>${team ? `<button class="btn pri" data-act="newp">${I.plus}${add}</button>` : ''}</div>
+    <div class="kpis">${team ? `<div class="kpi"><b>${mine.length}</b><span>${u.role === 'pr' ? 'Clients' : 'Talents'}</span></div>` : ''}<div class="kpi"><b>${creds}</b><span>Credits on Sidus</span></div><div class="kpi"><b>${views}</b><span>Profile views</span></div><div class="kpi"><b>${sls}</b><span>Casting shortlists</span></div><div class="kpi"><b>${enq.length}</b><span>Enquiries waiting</span></div></div>
+    <div class="st-grid"><div class="panel"><h2>${team ? (u.role === 'pr' ? 'Clients' : 'Talents') : 'Profile'} <span class="muted" style="font-weight:400">${mine.length}</span></h2>
+      ${mine.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Titles on Sidus</th><th>Headshots</th><th>Profile views</th><th>Shortlists</th><th></th></tr></thead><tbody>
       ${mine.map(p => `<tr><td class="first"><div class="tt"><span class="th sq">${portrait(p)}</span><span><b>${esc(p.name)}</b><small>${esc(p.based || p.country)}${p.age ? ' · ' + esc(p.age) : ''}</small></span></div></td>
         <td data-l="Titles on Sidus"><span>${p.credits.map(c => esc((S.titles.find(t => t.id === c.titleId) || {}).title || '')).filter(Boolean).join(', ') || '<span class="muted">None yet</span>'}</span></td>
+        <td data-l="Headshots" class="num">${(p.photos || (p.photo ? [p.photo] : [])).length}</td>
         <td data-l="Profile views" class="num">${S.pviews[p.id] || 0}</td><td data-l="Shortlists" class="num">${slCount(p.id)}</td>
         <td data-l=""><span class="acts"><button class="btn sm" data-person="${esc(p.id)}">View</button><button class="btn sm" data-act="editp" data-id="${esc(p.id)}">Edit</button></span></td></tr>`).join('')}
-      </tbody></table></div>` : `<p class="muted">${isAg ? 'No talents yet. Add an actor, and their film credits link up as soon as a sales agent lists them in a cast.' : 'No profile yet.'}</p>`}</div>
-    <div class="panel"><h2>Casting enquiries</h2>${enq.length ? enq.map(e => { const w = who(e.from), p = person(e.personId); return `<div class="req"><p><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}${w.role ? ' · ' + esc(ROLES[w.role]) : ''}</span></p><p>asked about <b>${esc(p.name)}</b>'s availability · <span class="muted">${ago(e.ts)}</span></p><p class="muted">Reply to ${esc(w.email || e.from)}</p><span class="acts"><button class="btn sm pri" data-act="answered" data-id="${esc(e.id)}">Mark as answered</button></span></div>`; }).join('') : '<p class="muted" style="margin:0">Nothing waiting. Casting directors can ask about availability from any profile.</p>'}</div></div></section>`;
+      </tbody></table></div>` : `<p class="muted">${team ? 'Nobody here yet. Add an actor, and their film credits link up as soon as a sales agent lists them in a cast.' : 'No profile yet.'}</p>`}</div>
+    <div class="panel"><h2>Casting enquiries</h2>${u.role === 'pr' ? `<p class="muted" style="margin:0">Casting enquiries go to each actor's agent. Here you manage your clients' headshots and profiles.</p>` : enq.length ? enq.map(e => { const w = who(e.from), p = person(e.personId); return `<div class="req"><p><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}${w.role ? ' · ' + esc(ROLES[w.role]) : ''}</span></p><p>asked about <b>${esc(p.name)}</b>'s availability · <span class="muted">${ago(e.ts)}</span></p><p class="muted">Reply to ${esc(w.email || e.from)}</p><span class="acts"><button class="btn sm pri" data-act="answered" data-id="${esc(e.id)}">Mark as answered</button></span></div>`; }).join('') : '<p class="muted" style="margin:0">Nothing waiting. Casting directors can ask about availability from any profile.</p>'}</div></div></section>`;
 }
-
 /* ---------- title page ---------- */
 let opener = null;
 function modal(html, cls = '') {
@@ -805,20 +914,40 @@ function closeModal(keep) {
   opener = null;
 }
 let curTitle = null;
+const specs = t => `DCP 2K, ${['1.85:1', '2.39:1', '1.66:1'][hash(t.id) % 3]}, 5.1 sound, colour, ${hm(t.runtime)}`;
+function pressNotes(t) {
+  return [t.title + (t.orig && t.orig !== t.title ? ' (' + t.orig + ')' : ''), [t.country, t.year, hm(t.runtime), t.lang].join(', '), '', 'LOGLINE', t.logline, '', "DIRECTOR'S STATEMENT", t.pressNote || 'Not supplied.', '', 'CREDITS', 'Director: ' + t.director, ...(t.crew || []).map(([k, x]) => k + ': ' + x), t.castingBy ? 'Casting director: ' + t.castingBy : '', '', 'CAST', ...castNames(t), '', t.castingNote ? 'CASTING SUPPORTING STATEMENT' : '', t.castingNote || '', '', 'TECHNICAL', specs(t), 'Subtitles: ' + (t.subs || []).map(x => SUBL[x] || x).join(', '), '', 'BOX OFFICE', ...((t.box || []).length ? t.box.map(r => r.join(' | ')) : ['Not released in cinemas yet.']), '', 'CONTACT', t.dist, '', 'Confidential. For accredited press and industry only.'].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
+}
 function openTitle(id) {
   const u = me(), t = S.titles.find(x => x.id === id); if (!t) return;
   curTitle = id;
   const st = status(t, u), v = st.v;
   const avail = st.ok ? (st.k === 'owner' ? (t.status === 'review' ? 'Waiting for 11:11 approval. Not online yet.' : t.status === 'declined' ? 'Declined by 11:11. Not online.' : (u.role === 'admin' ? 'Online. ' : 'Your title. ') + 'Viewers can watch until ' + fmtDate(t.expires) + '.') : `Available to you until ${fmtDate(t.expires)}${t.maxPlays ? ` · ${Math.max(0, st.left)} of ${t.maxPlays} plays left` : ''}${v && v.maxPos ? ` · ${Math.min(100, Math.round(v.maxPos / dur(t) * 100))}% watched` : ''}`) : st.msg;
-  const side = [['Cast', t.cast], ['Director', t.director], ['Genre', t.genre], ['Original language', t.lang], ['Subtitles', (t.subs || []).map(s => SUBL[s] || s).join(', ')], ['Awards', (t.cats || []).join(', ')], ['Rights available', t.sales], ['Distributor', t.dist]].filter(([, x]) => x);
+  const side = [['Cast', t.cast], ['Genre', t.genre], ['Original language', t.lang], ['Subtitles', (t.subs || []).map(s => SUBL[s] || s).join(', ')]].filter(([, x]) => x);
   const eps = t.kind === 'Series' && t.eps ? `<div class="sec"><h3>Episodes</h3><ol class="eps">${t.eps.map((e, i) => { const inS = i < (t.epsIn || 1); return `<li class="${inS ? (i === 0 ? 'on' : '') : 'na'}"><span class="no">${i + 1}</span><span class="et">${art(scene(t, i), 'thumb', false)}</span><span><b>${esc(e)}</b><span class="muted">${inS ? 'Included in this screener' : 'Not yet sent by the distributor'}</span></span><span class="muted">${t.runtime}m</span></li>`; }).join('')}</ol></div>` : '';
-  const cp = S.people.filter(p => p.credits.some(c => c.titleId === t.id));
+  const cp = S.people.filter(p => p.credits.some(c => c.titleId === t.id && c.job !== 'casting'));
+  const roleOf = p => (p.credits.find(c => c.titleId === t.id && c.job !== 'casting') || {}).role || '';
+  const cdp = t.castingBy && byName(t.castingBy);
+  const credits = [['Director', esc(t.director)], ...(t.crew || []).map(([k, x]) => [esc(k), esc(x)]), ['Casting director', t.castingBy ? (cdp ? `<button class="lnk" data-person="${esc(cdp.id)}">${esc(t.castingBy)}</button>` : esc(t.castingBy)) : ''], ['Sales and distribution', esc(t.dist)], ['Country', esc(t.country)], ['Original language', esc(t.lang)], ['Awards consideration', esc((t.cats || []).join(', '))], ['Rights available', esc(t.sales || '')]].filter(([, x]) => x);
+  const kit = `<div class="sec" id="sec-press"><h3>Press kit</h3><div class="stills">${[1, 2, 4, 5].map(k => `<span>${art(scene(t, k), 'thumb', false)}</span>`).join('')}</div>
+      <dl class="creds" style="margin-bottom:16px"><div style="grid-column:1/-1"><dt>Logline</dt><dd>${esc(t.logline)}</dd></div>${t.pressNote ? `<div style="grid-column:1/-1"><dt>Director's statement</dt><dd>${esc(t.pressNote)}</dd></div>` : ''}<div><dt>Technical</dt><dd>${esc(specs(t))}</dd></div><div><dt>Press contact</dt><dd>${esc(t.dist)}</dd></div></dl>
+      <div class="cta"><button class="btn" data-act="presskit" data-id="${esc(t.id)}">Download press notes</button>${/^https:\/\//.test(t.pressUrl || '') ? `<a class="btn" href="${esc(t.pressUrl)}" target="_blank" rel="noopener noreferrer">Open full press kit</a>` : ''}</div></div>`;
+  const box = `<div class="sec" id="sec-box"><h3>Box office</h3>${(t.box || []).length ? `<div class="scroll"><table><thead><tr><th>Territory</th><th>Release</th><th>Admissions</th><th>Gross</th></tr></thead><tbody>${t.box.map(r => `<tr><td>${esc(r[0])}</td><td class="num">${/^\d{4}-\d\d-\d\d$/.test(r[1] || '') ? esc(fmtDate(r[1])) : esc(r[1] || '')}</td><td class="num">${esc(r[2] || '')}</td><td class="num">${esc(r[3] || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">Not released in cinemas yet.</p>'}</div>`;
+  const ann = t.annHead ? `<div class="sec" id="sec-ann"><div class="ann"><small>Announcement${t.annDate ? ' · ' + esc(fmtDate(t.annDate)) : ''}</small><b>${esc(t.annHead)}</b><p>${esc(t.annText || '')}</p></div></div>` : '';
+  const jl = [cp.length && ['sec-cast', 'Cast'], ['sec-credits', 'Credits'], t.castingNote && ['sec-casting', 'Casting statement'], ['sec-press', 'Press kit'], ['sec-box', 'Box office']].filter(Boolean);
+  const jump = `<div class="jump" role="group" aria-label="Sections">${jl.map(([k, l]) => `<button class="chip" data-jump="${k}">${l}</button>`).join('')}</div>`;
   const more = visible(u).filter(x => x.id !== t.id).map(x => [x, (x.region === t.region ? 2 : 0) + (x.g === t.g ? 3 : 0) + (x.kind === t.kind ? 1 : 0) + (status(x, u).ok ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([x]) => x);
-  modal(`<div class="m-art">${art(scene(t, 0), 'wide', false)}<div class="ttl"><h2>${esc(t.title)}</h2><p class="orig">${esc(t.orig)}</p><div class="cta">${mainBtn(t, u, true)}${st.ok && st.resumable && st.left > 0 ? `<button class="btn" data-play="${esc(t.id)}" data-restart="1">Start over</button>` : ''}${listBtn(t, u)}</div></div></div>
+  modal(`<div class="m-art">${art(scene(t, 0), 'wide', false)}<div class="ttl"><h2>${esc(t.title)}</h2><p class="orig">${esc(t.orig)}</p><div class="cta">${mainBtn(t, u, true)}${st.ok && st.resumable && st.left > 0 ? `<button class="btn" data-play="${esc(t.id)}" data-restart="1">Start over</button>` : ''}${listBtn(t, u, true)}</div></div></div>
     <div class="m-body"><div><p class="m-meta">${metaLine(t)}${t.laurel ? `<span class="box">${esc(t.laurel)}</span>` : ''}</p><p class="avail">${esc(avail)}</p><p style="font-size:16px">${esc(t.logline)}</p></div>
       <aside class="side">${side.map(([k, x]) => `<p><span>${k}:</span> ${k === 'Cast' ? (/^Voices of /i.test(x) ? 'Voices of ' : '') + castNames(t).map(n => { const p = byName(n); return p ? `<button class="lnk" data-person="${esc(p.id)}">${esc(n)}</button>` : esc(n); }).join(', ') : esc(x)}</p>`).join('')}</aside></div>
+    ${jump}
+    ${ann}
     ${eps}
-    ${cp.length ? `<div class="sec"><h3>Cast</h3><div class="pgrid">${cp.map(p => pcard(p, u)).join('')}</div></div>` : ''}
+    ${cp.length ? `<div class="sec" id="sec-cast"><h3>Cast</h3><div class="pgrid">${cp.map(p => pcard(p, u, roleOf(p))).join('')}</div></div>` : ''}
+    <div class="sec" id="sec-credits"><h3>Credits</h3><dl class="creds">${credits.map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl></div>
+    ${t.castingNote ? `<div class="sec" id="sec-casting"><h3>Casting supporting statement</h3><blockquote class="stmt"><p>${esc(t.castingNote)}</p><footer>${esc(t.castingBy || 'The casting director')}, casting director</footer></blockquote></div>` : ''}
+    ${kit}
+    ${box}
     ${more.length ? `<div class="sec"><h3>More like this</h3><div class="mgrid">${more.map(x => `<div class="mc"><button class="thumb" data-open="${esc(x.id)}" aria-label="${esc(x.title)}">${art(x, 'thumb')}</button><div><p class="h-meta">${metaLine(x)}</p>${esc(x.logline)}</div></div>`).join('')}</div></div>` : ''}`);
 }
 function termsThen(t, fn) {
@@ -986,6 +1115,14 @@ function editModal(id) {
     <label>Synopsis <textarea id="e-log" maxlength="280">${esc(t.logline)}</textarea></label>
     <div class="two"><label>Director <input id="e-dir" maxlength="80" value="${esc(t.director)}"></label><label>Cast, comma separated <input id="e-cast" maxlength="160" value="${esc(t.cast)}"></label></div>
     <p class="muted" style="margin:-6px 0 0;font-size:13px">Each cast name gets a talent profile, or links to the actor's existing one.</p>
+    <label>Other credits, one per line as Role: Name <textarea id="e-crew" placeholder="Producer: Name">${esc((t.crew || []).map(([k, x]) => k + ': ' + x).join('\n'))}</textarea></label>
+    <label>Casting director <input id="e-cby" maxlength="80" value="${esc(t.castingBy || '')}"></label>
+    <label>Casting supporting statement <textarea id="e-cnote" maxlength="1200" placeholder="How the film was cast, in the casting director's words">${esc(t.castingNote || '')}</textarea></label>
+    <div class="two"><label>Announcement headline <input id="e-ah" maxlength="120" value="${esc(t.annHead || '')}"></label><label>Announcement date <input id="e-ad" type="date" value="${esc(t.annDate || '')}"></label></div>
+    <label>Announcement text <textarea id="e-at" maxlength="600">${esc(t.annText || '')}</textarea></label>
+    <label>Director's statement, for the press kit <textarea id="e-pn" maxlength="900">${esc(t.pressNote || '')}</textarea></label>
+    <label>Full press kit link <input id="e-pu" maxlength="200" placeholder="https://" value="${esc(t.pressUrl || '')}"></label>
+    <label>Box office, one line per territory: Territory | Release date | Admissions | Gross <textarea id="e-box" placeholder="France | 2026-03-11 | 143,000 | €1.0M">${esc((t.box || []).map(r => r.join(' | ')).join('\n'))}</textarea></label>
     <label>Award categories, comma separated <input id="e-cats" maxlength="200" value="${esc((t.cats || []).join(', '))}"></label>
     <label>Who can watch <select id="e-mode">${opt({ all: 'All members', roles: 'Members with these roles', invite: 'Invite list only' }, t.access.mode)}</select></label>
     <div id="e-roles" style="display:flex;flex-wrap:wrap;gap:6px 16px">${Object.entries(ROLES).filter(([k]) => WATCH.includes(k)).map(([k, l]) => `<label class="chk"><input type="checkbox" value="${k}"${t.access.roles.includes(k) ? ' checked' : ''}> ${l}</label>`).join('')}</div>
@@ -997,7 +1134,7 @@ function editModal(id) {
   <label class="f" style="margin-top:10px"><select id="e-motif" aria-label="Motif">${MOTIFS.map(m => `<option${m === t.motif ? ' selected' : ''}>${m}</option>`).join('')}</select></label></div></div></div>`);
   d.querySelector('.modal').style.width = 'min(940px,100%)';
   const val = s => $(s, d).value;
-  const read = () => { t.title = val('#e-title').trim(); t.orig = val('#e-orig').trim() || t.title; t.country = val('#e-country').trim(); t.region = val('#e-region'); t.lang = val('#e-lang').trim() || 'Original language'; t.subs = $$('#e-subs input:checked', d).map(i => i.value); t.kind = val('#e-kind'); t.year = +val('#e-year') || t.year; t.runtime = Math.max(1, +val('#e-rt') || 90); t.genre = val('#e-genre').trim() || t.kind; t.g = val('#e-g'); t.coll = val('#e-coll'); t.logline = val('#e-log').trim(); t.director = val('#e-dir').trim(); t.cast = val('#e-cast').trim(); t.cats = val('#e-cats').split(',').map(s => s.trim()).filter(Boolean); t.access = { mode: val('#e-mode'), roles: $$('#e-roles input:checked', d).map(i => i.value), invites: val('#e-inv').split(/[\n,]/).map(s => s.trim()).filter(Boolean) }; t.expires = val('#e-exp') || t.expires; t.maxPlays = Math.max(0, +val('#e-plays') || 0); t.nda = $('#e-nda', d).checked; t.motif = val('#e-motif'); };
+  const read = () => { t.annHead = val('#e-ah').trim(); t.annText = val('#e-at').trim(); t.annDate = t.annHead ? (val('#e-ad') || t.annDate || addDays(0)) : ''; t.pressNote = val('#e-pn').trim(); t.pressUrl = /^https:\/\//.test(val('#e-pu').trim()) ? val('#e-pu').trim() : ''; t.box = val('#e-box').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]); t.crew = val('#e-crew').split('\n').map(l => l.split(':')).filter(a => a.length > 1 && a[0].trim() && a.slice(1).join(':').trim()).map(a => [a[0].trim(), a.slice(1).join(':').trim()]); t.castingBy = val('#e-cby').trim(); t.castingNote = val('#e-cnote').trim(); t.title = val('#e-title').trim(); t.orig = val('#e-orig').trim() || t.title; t.country = val('#e-country').trim(); t.region = val('#e-region'); t.lang = val('#e-lang').trim() || 'Original language'; t.subs = $$('#e-subs input:checked', d).map(i => i.value); t.kind = val('#e-kind'); t.year = +val('#e-year') || t.year; t.runtime = Math.max(1, +val('#e-rt') || 90); t.genre = val('#e-genre').trim() || t.kind; t.g = val('#e-g'); t.coll = val('#e-coll'); t.logline = val('#e-log').trim(); t.director = val('#e-dir').trim(); t.cast = val('#e-cast').trim(); t.cats = val('#e-cats').split(',').map(s => s.trim()).filter(Boolean); t.access = { mode: val('#e-mode'), roles: $$('#e-roles input:checked', d).map(i => i.value), invites: val('#e-inv').split(/[\n,]/).map(s => s.trim()).filter(Boolean) }; t.expires = val('#e-exp') || t.expires; t.maxPlays = Math.max(0, +val('#e-plays') || 0); t.nda = $('#e-nda', d).checked; t.motif = val('#e-motif'); };
   const prev = () => { read(); $('#e-prev', d).innerHTML = art({ ...t, title: t.title || 'Untitled' }, 'thumb'); $('#e-roles', d).hidden = t.access.mode !== 'roles'; };
   prev(); $('#edF', d).addEventListener('input', prev); $('#e-motif', d).onchange = prev;
   $('#e-pal', d).onclick = e => { const b = e.target.closest('[data-pal]'); if (!b) return; t.pal = b.dataset.pal; $$('#e-pal button', d).forEach(x => x.setAttribute('aria-pressed', x === b)); prev(); };
@@ -1057,13 +1194,21 @@ function adminHTML(u) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-go],[data-open],[data-play],[data-act],[data-demo],[data-scroll],[data-region],[data-genre],[data-person],#meBtn');
+  const b = e.target.closest('[data-go],[data-open],[data-play],[data-act],[data-demo],[data-scroll],[data-region],[data-genre],[data-person],[data-tkind],[data-shot],[data-jump],#meBtn');
   if (!b || b.closest('.player')) { if (menuOpen && !e.target.closest('#menu')) { menuOpen = false; render(); } return; }
   clearTimeout(hovT);
   if (b.id === 'meBtn') { menuOpen = !menuOpen; return render(); }
   if (b.dataset.demo) { S.me = b.dataset.demo; save(); return go(landing(S.users[S.me].role)); }
   if (b.dataset.go) return go(b.dataset.go);
   if (b.hasAttribute('data-region')) { region = b.dataset.region; if (!region) genre = ''; return render(); }
+  if (b.dataset.jump) { const el = document.getElementById(b.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (b.dataset.act === 'presskit') {
+    const t = S.titles.find(x => x.id === b.dataset.id);
+    try { const url = URL.createObjectURL(new Blob([pressNotes(t)], { type: 'text/plain' })), l = document.createElement('a'); l.href = url; l.download = t.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-press-notes.txt'; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 3000); toast('Press notes downloaded'); } catch (e) { toast('Download is not available here'); }
+    return;
+  }
+  if (b.dataset.tkind) { tkind = b.dataset.tkind; return render(); }
+  if (b.dataset.shot !== undefined) { const p = person(curPerson), ph = $('#pph'); if (p && ph && p.photos && p.photos[+b.dataset.shot]) ph.innerHTML = `<img src="${esc(p.photos[+b.dataset.shot])}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`; return; }
   if (b.hasAttribute('data-genre')) { genre = genre === b.dataset.genre ? '' : b.dataset.genre; return render(); }
   if (b.dataset.scroll) { const r = b.parentElement.querySelector('.rail'); return r.scrollBy({ left: +b.dataset.scroll * r.clientWidth * .85, behavior: 'smooth' }); }
   if (b.dataset.open) return openTitle(b.dataset.open);
@@ -1095,7 +1240,7 @@ let lastWide = innerWidth > 720; window.addEventListener('resize', () => { killH
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS.includes(h) && h !== view) go(h); });
 
 try { S = JSON.parse(localStorage.getItem(LS)); } catch (e) { S = null; }
-if (!S || S.v !== 5) S = seed();
+if (!S || S.v !== 7) S = seed();
 render();
 }
 </script>

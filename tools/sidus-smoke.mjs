@@ -50,6 +50,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   check((await p.$$('.row')).length >= 10, `${tag}: at least 10 rows`);
   check((await p.$$('.tile')).length >= 40, `${tag}: rails filled`);
   check(!!(await p.$('.rail.top .topi')), `${tag}: Top 10 row`);
+  check((await p.$$('#annRow .acard')).length >= 4, `${tag}: announcements row`);
   check(!(await p.$('.rows .row:first-child .tile.dim')), `${tag}: locked titles kept out of the first row`);
   check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: horizontal page overflow`);
   await shot('home');
@@ -86,6 +87,13 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   // Series title page, then confidential title: one-time terms, playback
   await p.click('.thumb[data-open="longtable"]');
   check((await p.$$('.eps li')).length === 6 && (await p.$$('.mgrid .mc')).length >= 3, `${tag}: episodes and more-like-this`);
+  check((await p.$$('#sec-cast .pcard')).length === 3 && (await p.textContent('#sec-credits')).includes('Casting director') && (await p.textContent('#sec-casting')).includes('Ane Etxeberria'), `${tag}: cast, credits and casting supporting statement`);
+  check((await p.textContent('.m-art .cta')).includes('Add to my list'), `${tag}: add to my list button`);
+  check((await p.textContent('#sec-ann')).includes('episodes 1 to 3') && (await p.$$('#sec-press .stills span')).length === 4 && (await p.textContent('#sec-box')).includes('Not released'), `${tag}: announcement, press kit and box office`);
+  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 6000 }).catch(() => null), p.click('[data-act="presskit"]')]);
+  check(!!dl && dl.suggestedFilename() === 'the-long-table-press-notes.txt', `${tag}: press notes download`);
+  await p.click('#sec-credits [data-person]');
+  check((await p.textContent('.p-top .brandline')).includes('Casting director'), `${tag}: casting director profile`);
   await shot('title');
   await p.click('[data-close]');
   await p.click('.thumb[data-open="orbit"]');
@@ -103,7 +111,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await shot('player');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(200);
-  const v = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v5')).views.orbit['rosa@screenguild.org']);
+  const v = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v7')).views.orbit['rosa@screenguild.org']);
   check(v && v.plays === 1 && v.maxPos >= 8, `${tag}: play and progress saved ${JSON.stringify(v)}`);
   await p.click('.thumb[data-open="dust"]');
   await p.click('.m-art [data-play="dust"]');
@@ -126,6 +134,11 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.fill('#e-title', 'Smoke Signal');
   await p.fill('#e-country', 'Chile');
   await p.fill('#e-cast', 'Zed Newface, Noor Brandt');
+  await p.fill('#e-crew', 'Producer: Ana Prod');
+  await p.fill('#e-cby', 'Cee Dee');
+  await p.fill('#e-cnote', 'We cast it in a week.');
+  await p.fill('#e-ah', 'Smoke Signal announced');
+  await p.fill('#e-box', 'Chile | 2026-10-01 | 12,000 | CLP 60M');
   await p.selectOption('#e-region', 'americas');
   await p.selectOption('#e-mode', 'all');
   await shot('editor');
@@ -139,7 +152,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   // Back as the voter: approved title now plays, new title is on the home page
   await p.click('#meBtn'); await p.click('[data-act="logout"]');
   await p.click('[data-demo="rosa@screenguild.org"]');
-  const newId = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v5')).titles.find(t => t.title === 'Smoke Signal').id);
+  const newId = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v7')).titles.find(t => t.title === 'Smoke Signal').id);
   check(!(await p.$(`.thumb[data-open="${newId}"]`)), `${tag}: a submitted film stays offline until approved`);
   await p.click('.thumb[data-open="kestrel"]');
   check(!!(await p.$('.m-art [data-play="kestrel"]')), `${tag}: approval grants access`);
@@ -147,9 +160,10 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   check(!!(await p.$('.rail.ppl .pcard')), `${tag}: actors row on home`);
 
   // Sales agent's cast list created and linked talent profiles
-  const ppl = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v5')).people);
+  const ppl = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v7')).people);
   const zed = ppl.find(x => x.name === 'Zed Newface'), noor = ppl.find(x => x.name === 'Noor Brandt');
   check(zed && zed.credits.length === 1 && noor.credits.length === 2, `${tag}: cast names create and link profiles`);
+  check(ppl.some(x => x.name === 'Cee Dee' && x.kind === 'casting'), `${tag}: casting director gets a profile`);
 
   // Casting director: browse talent, shortlist, enquire, showreel
   await p.click('#meBtn'); await p.click('[data-act="logout"]');
@@ -191,6 +205,17 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.fill('#p-based', 'Berlin, Germany');
   await p.click('#pF button[type=submit]');
   check((await p.textContent('.studio table')).includes('Berlin, Germany'), `${tag}: actor edits own profile`);
+
+  // PR: client list and headshots
+  await p.click('#meBtn'); await p.click('[data-act="logout"]');
+  await p.click('[data-demo="claire@lumierepr.com"]');
+  check((await p.textContent('.st-head h1')) === 'Your clients' && (await p.$$('.studio tbody tr')).length === 3, `${tag}: PR client list`);
+  await p.click('[data-act="editp"]');
+  await p.setInputFiles('#p-file', [{ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHxcCAr7cJ3kAAAAASUVORK5CYII=', 'base64') }, { name: 'b.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHxcCAr7cJ3kAAAAASUVORK5CYII=', 'base64') }]);
+  await p.waitForSelector('#p-shots .shot:nth-child(2)');
+  await p.click('#pF button[type=submit]');
+  await p.waitForTimeout(200);
+  check(!!(await p.$('.studio tbody .th.sq img')), `${tag}: PR uploads headshots`);
 
   // 11:11 team reviews the application; the guest can then sign in
   await p.click('#meBtn'); await p.click('[data-act="logout"]');
