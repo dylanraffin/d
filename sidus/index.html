@@ -31,7 +31,7 @@ h1,h2,h3{margin:0;font-weight:800;line-height:1.02;letter-spacing:-.01em}
 .rb svg{width:18px;height:18px}
 .muted{color:var(--mute)}
 .box{display:inline-block;border:1px solid #ffffff66;border-radius:3px;padding:0 5px;font-size:12px;line-height:1.5;white-space:nowrap}
-.badge{position:absolute;left:0;top:10px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:0 3px 3px 0}
+.badge{position:absolute;left:0;top:10px;background:#2a5fd6;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:0 3px 3px 0}
 .badge.warn{background:var(--warn);color:#000}
 .pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#ffffff1a;white-space:nowrap}
 .pill.warn{background:#ffb02026;color:var(--warn)}
@@ -73,7 +73,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .bill h1{font-size:clamp(44px,6.4vw,88px);line-height:.95;margin:0 0 8px;text-shadow:0 2px 20px #0008}
 .orig{font-size:16px;color:#d0d0d6;margin:0 0 14px}
 .rank{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;margin:0 0 12px}
-.t10{display:grid;place-items:center;width:30px;height:34px;background:var(--acc);border-radius:3px;font-size:9px;font-weight:800;line-height:1;text-align:center;text-transform:uppercase}
+.t10{display:grid;place-items:center;width:30px;height:34px;background:#2a5fd6;border-radius:3px;font-size:9px;font-weight:800;line-height:1;text-align:center;text-transform:uppercase}
 .t10 b{font-size:13px;display:block}
 .log{font-size:clamp(15px,1.35vw,18px);max-width:52ch;margin:0 0 20px;text-shadow:0 1px 8px #000a;text-wrap:pretty}
 .cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -251,6 +251,7 @@ td .acts{flex-wrap:nowrap}
 .apply{max-width:580px;margin:0 auto;background:#17171a;border-radius:8px;padding:clamp(18px,3vw,28px)}
 .apply h2{font-size:24px}
 @media(max-width:980px){.st-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12.5px}.stack td.first::before{display:none}}
 @media(max-width:640px){.ed{grid-template-columns:1fr}.ed .prev{position:static;max-width:240px}.f .two,.f .three{grid-template-columns:1fr}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12.5px}.stack td.first::before{display:none}}
 /* player */
@@ -394,7 +395,8 @@ const userCol = u => (DEMO.find(d => d.email === u.email) || {}).col || COLS[has
 
 /* ---------- state ---------- */
 let S;
-const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { } };
+let saveWarned = false;
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { if (!saveWarned) { saveWarned = true; setTimeout(() => toast('This browser could not save your changes. They will be lost when you close the page.'), 0); } } };
 const me = () => S.me && S.users[S.me];
 const dur = t => t.runtime * 60;
 const vw = (t, u) => S.views[t.id]?.[u.email];
@@ -485,7 +487,7 @@ function seed() {
 function motif(m, W, H, p, r, cx, id) {
   const [bg, c, l] = p, U = Math.min(W, H), hz = H * .64; let o = '';
   const f = n => n.toFixed(1);
-  const stars = n => { let s = ''; for (let i = 0; i < n; i++) s += `<circle cx="${f(r() * W)}" cy="${f(r() * hz * .9)}" r="${f(r() * U * .004 + .5)}" fill="${l}" opacity="${(.25 + r() * .6).toFixed(2)}"/>`; return s; };
+  const stars = n => { let s = ''; if (W < 800) n = Math.ceil(n * .3); for (let i = 0; i < n; i++) s += `<circle cx="${f(r() * W)}" cy="${f(r() * hz * .9)}" r="${f(r() * U * .004 + .5)}" fill="${l}" opacity="${(.25 + r() * .6).toFixed(2)}"/>`; return s; };
   if (m === 'sun') {
     o += stars(40); const R = U * .27, cy = hz - R * .3;
     o += `<circle cx="${cx}" cy="${f(cy)}" r="${f(R)}" fill="${c}"/>`;
@@ -707,12 +709,12 @@ function talentHTML(u) {
     <div class="filters" role="group" aria-label="Region">${chip('', 'All regions')}${Object.entries(REGIONS).map(([k, l]) => chip(k, l)).join('')}</div>
     <div class="pgrid">${list.map(p => pcard(p, u)).join('') || '<p class="empty">Nobody matches. Try a name, a country or a language.</p>'}</div></section>`;
 }
-let curPerson = null;
+let curPerson = null; const seenP = new Set();
 function openPerson(id) {
   const u = me(), p = person(id); if (!p) return;
   curPerson = id;
   const mine = canEditP(p, u);
-  if (!mine) { S.pviews[id] = (S.pviews[id] || 0) + 1; save(); }
+  if (!mine && !seenP.has(u.email + id)) { seenP.add(u.email + id); S.pviews[id] = (S.pviews[id] || 0) + 1; save(); }
   const ag = p.agent && S.users[p.agent], sl = (S.short[u.email] || []).includes(id), asked = S.enq.some(e => e.personId === id && e.from === u.email);
   const canCast = u.role === 'casting' || u.role === 'rights', pid = esc(p.id);
   const rep = ag ? `Represented by ${ag.name}, ${ag.company}. Contact: ${ag.email}` : p.agency ? `Represented by ${p.agency}` : p.user ? `No agent listed. Contact: ${p.user}` : 'No representation listed on Sidus yet.';
@@ -779,15 +781,29 @@ function rosterHTML(u) {
 }
 
 /* ---------- title page ---------- */
+let opener = null;
 function modal(html, cls = '') {
-  closeModal(); killHover();
+  const keep = $('#scrim') ? opener : document.activeElement;
+  closeModal(true); killHover(); opener = keep;
   const d = document.createElement('div'); d.className = 'scrim'; d.id = 'scrim';
-  d.innerHTML = `<div class="modal ${cls}" role="dialog" aria-modal="true"><button class="x" data-close aria-label="Close">×</button>${html}</div>`;
+  d.innerHTML = `<div class="modal ${cls}" role="dialog" aria-modal="true" tabindex="-1" style="outline:0"><button class="x" data-close aria-label="Close">×</button>${html}</div>`;
   document.body.append(d); document.body.style.overflow = 'hidden';
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) closeModal(); });
+  d.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const f = $$('button:not([disabled]),input,select,textarea', d).filter(x => x.offsetParent !== null); if (!f.length) return;
+    const a = document.activeElement, first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (a === first || !f.includes(a))) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  });
+  d.firstElementChild.focus({ preventScroll: true });
   return d;
 }
-function closeModal() { const d = $('#scrim'); if (d) d.remove(); document.body.style.overflow = ''; }
+function closeModal(keep) {
+  const d = $('#scrim'); if (d) d.remove(); document.body.style.overflow = '';
+  if (keep) return;
+  if (d && opener && opener.isConnected) { try { opener.focus({ preventScroll: true }); } catch (e) { } }
+  opener = null;
+}
 let curTitle = null;
 function openTitle(id) {
   const u = me(), t = S.titles.find(x => x.id === id); if (!t) return;
