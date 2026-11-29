@@ -42,7 +42,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   // Hover card (pointer devices only)
   if (w >= 600) {
     await p.evaluate(() => scrollTo(0, innerHeight * .7));
-    await p.hover('.row:nth-child(2) .tile:nth-child(2)');
+    await p.hover('.row:nth-child(3) .tile:nth-child(2)');
     await p.waitForTimeout(800);
     check(!!(await p.$('.hcard [data-play]')), `${tag}: hover card with play button`);
     await shot('hover');
@@ -87,7 +87,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await shot('player');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(200);
-  const v = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v3')).views.orbit['rosa@screenguild.org']);
+  const v = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v4')).views.orbit['rosa@screenguild.org']);
   check(v && v.plays === 1 && v.maxPos >= 8, `${tag}: play and progress saved ${JSON.stringify(v)}`);
   await p.click('.thumb[data-open="dust"]');
   await p.click('.m-art [data-play="dust"]');
@@ -109,6 +109,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.click('[data-act="new"]');
   await p.fill('#e-title', 'Smoke Signal');
   await p.fill('#e-country', 'Chile');
+  await p.fill('#e-cast', 'Zed Newface, Noor Brandt');
   await p.selectOption('#e-region', 'americas');
   await p.selectOption('#e-mode', 'all');
   await shot('editor');
@@ -125,6 +126,54 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   check(!!(await p.$('.thumb[data-open^="u"]')), `${tag}: distributor's new title appears for viewers`);
   await p.click('.thumb[data-open="kestrel"]');
   check(!!(await p.$('.m-art [data-play="kestrel"]')), `${tag}: approval grants access`);
+  await p.click('[data-close]');
+  check(!!(await p.$('.rail.ppl .pcard')), `${tag}: actors row on home`);
+
+  // Sales agent's cast list created and linked talent profiles
+  const ppl = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v4')).people);
+  const zed = ppl.find(x => x.name === 'Zed Newface'), noor = ppl.find(x => x.name === 'Noor Brandt');
+  check(zed && zed.credits.length === 1 && noor.credits.length === 2, `${tag}: cast names create and link profiles`);
+
+  // Casting director: browse talent, shortlist, enquire, showreel
+  await p.click('#meBtn'); await p.click('[data-act="logout"]');
+  await p.click('[data-demo="leila@haddadcasting.com"]');
+  await p.click('[data-go="talent"]');
+  check((await p.$$('.pgrid .pcard')).length >= 40, `${tag}: talent directory`);
+  await shot('talent');
+  await p.click('.pcard:has-text("Noor Brandt")');
+  check((await p.textContent('.p-top h2')) === 'Noor Brandt' && (await p.$$('.sec .mc')).length === 2, `${tag}: actor profile with credits`);
+  await shot('actor');
+  await p.click('[data-act="short"]');
+  await p.click('[data-act="enquire"]');
+  check((await p.textContent('.p-top .cta')).includes('Shortlisted') && (await p.textContent('.p-top .cta')).includes('Enquiry sent'), `${tag}: shortlist and enquiry`);
+  await p.click('[data-act="reel"]');
+  await p.waitForTimeout(500);
+  check(!!(await p.$('.player canvas')), `${tag}: showreel plays`);
+  await p.keyboard.press('Escape');
+  await p.click('[data-go="mylist"]');
+  check((await p.$$('.pgrid .pcard')).length === 1, `${tag}: shortlist on My list`);
+
+  // Talent agent: roster, enquiries, add a talent
+  await p.click('#meBtn'); await p.click('[data-act="logout"]');
+  await p.click('[data-demo="oskar@brennervale.com"]');
+  check((await p.textContent('.st-head h1')) === 'Your talents' && (await p.$$('.studio tbody tr')).length === 8, `${tag}: agent roster`);
+  check((await p.$$('.req')).length === 3, `${tag}: agent sees 3 enquiries`);
+  await shot('roster', { fullPage: true });
+  await p.click('.req [data-act="answered"]');
+  await p.click('[data-act="newp"]');
+  await p.fill('#p-name', 'Zed Newface');
+  await p.fill('#p-bio', 'Signed this week.');
+  await p.click('#pF button[type=submit]');
+  check((await p.$$('.studio tbody tr')).length === 9 && (await p.textContent('.studio table')).includes('Smoke Signal'), `${tag}: agent claims an actor and keeps their credit`);
+
+  // Actor: own profile, and can watch the film they are in
+  await p.click('#meBtn'); await p.click('[data-act="logout"]');
+  await p.click('[data-demo="noor@noorbrandt.com"]');
+  check((await p.textContent('.st-head h1')) === 'Your profile', `${tag}: actor profile desk`);
+  await p.click('[data-act="editp"]');
+  await p.fill('#p-based', 'Berlin, Germany');
+  await p.click('#pF button[type=submit]');
+  check((await p.textContent('.studio table')).includes('Berlin, Germany'), `${tag}: actor edits own profile`);
   await ctx.close();
 }
 await b.close();

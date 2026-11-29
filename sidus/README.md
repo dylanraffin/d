@@ -1,8 +1,26 @@
-# Sidus
+# Sidus by 11:11
 
-A streaming service for international films and series, built for the industry. Awards voters, festival programmers, acquisitions buyers and press open it and press play. The distributor's rules (who can watch, until when, how many times) work quietly behind the play button.
+A streaming platform that promotes actors from everywhere in the world and the international films they're in. It is built for the industry: casting directors, buyers, programmers, voters and press watch; sales agents add films; talent agents and actors keep profiles. The sales agent's rules (who can watch, until when, how many times) work quietly behind the play button.
 
 Single self-contained page: `sidus/index.html` (no build step, no dependencies). Live prototype: https://claude.ai/artifact/EAHSCxk3QFgJkW8hQKNMCo
+
+## Who uses it
+
+| Role | What they do |
+|---|---|
+| Sales agent | Adds films in the Studio, sets the audience and viewing window, reads who watched. Each cast name they enter creates a talent profile or links to the actor's existing one. |
+| Actor | Has a profile: headshot, where they're based, playing age, languages, biography, showreel, film credits. Edits it from "My profile". Can watch the films they're in. |
+| Talent agent | Keeps a roster. Adds talents (or claims an unrepresented profile by name), edits their profiles, sees profile views and casting shortlists, answers availability enquiries. Can watch the films their talents are in. |
+| Casting director | Watches films, browses the Talent directory, opens profiles from any cast list, plays showreels, shortlists actors and asks the agent about availability. |
+| Buyer, programmer, voter, press | Watch what the sales agent has opened to them. |
+
+## Talent
+
+- **Talent** tab: every actor on Sidus, filtered by region and searchable by name, country or language. An "Actors from around the world" row sits second on the home page.
+- **Actor profile:** headshot, base, playing age, languages, biography, showreel, representation and contact, and the titles they appear in with the role played.
+- **From a film:** the cast names on a title page are links, and each title has a Cast section of profile cards.
+- **Shortlist and enquiries:** casting directors (and sales agents) shortlist actors; shortlisted talent shows on My list. "Ask about availability" lands in the agent's (or unrepresented actor's) enquiries.
+- Headshots are generated silhouettes until someone uploads a photo.
 
 ## What viewers get
 
@@ -39,13 +57,16 @@ Single self-contained page: `sidus/index.html` (no build step, no dependencies).
 
 ## Sample content
 
-25 fictional titles from 25 countries, four of them series. All films, companies and people are made up.
+25 fictional titles from 25 countries, four of them series, and 51 actor profiles built from their casts. Eight actors have full profiles on the demo agent's roster. All films, companies and people are made up.
 
 | Demo profile | Role | Sees |
 |---|---|---|
 | Rosa, Screen Guild | Awards voter | Award contenders, festival films, series |
 | Daniel, Halcyon Releasing | Acquisitions buyer | Market premieres, invite-by-domain titles |
-| Maya, Northlight Pictures | Rights holder | Everything of Northlight's, plus the Studio |
+| Maya, Northlight Pictures | Sales agent | Everything of Northlight's, plus the Studio |
+| Leila, Haddad Casting | Casting director | Films, the Talent directory, shortlist, enquiries |
+| Oskar, Brenner & Vale Talent | Talent agent | Roster of eight actors, enquiries |
+| Noor Brandt | Actor | Her own profile and the film she's in |
 
 ## Limits of this prototype
 
@@ -66,6 +87,7 @@ npm run test:sidus
 - Films and Series pages with filters.
 - A one-click access request.
 - The one-time agreement, then playback with the viewer mark, subtitle switching, skip intro and saved progress.
-- The Studio: approving a request, adding a title, the viewer log.
+- The Studio: approving a request, adding a title with a cast, the viewer log.
+- Talent: cast names creating and linking profiles, the directory, an actor profile, shortlist, enquiry and showreel as a casting director, the agent's roster and enquiries, an actor editing their own profile.
 
 Set `SHOTS=/some/dir` to save screenshots.
