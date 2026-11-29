@@ -49,7 +49,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   check((await p.textContent('.bill h1')) === 'The Salt Year', `${tag}: hero title`);
   check((await p.$$('.bill-art svg')).length === 1 && /Watch|Resume/.test(await p.textContent('.bill .cta')), `${tag}: one featured film with a Watch button`);
   check((await p.$$('#filmBand .tile')).length === 6 && !(await p.$('#filmBand .tile.dim')), `${tag}: six films on the home page, none of them locked`);
-  check((await p.$$('#actorBand .pcard')).length === 5, `${tag}: five actors on the home page`);
+  check((await p.$$('#actorBand .pcard')).length === 6, `${tag}: six actors on the home page, so rows are always full`);
   check((await p.$$('#annRow .acard')).length === 4, `${tag}: announcements`);
   check(!(await p.$('.rail')) && (await p.$$('.tabs button')).length === 4, `${tag}: no carousels, four menu entries`);
   check(await p.evaluate(() => !document.body.classList.contains('desk') && getComputedStyle(document.body).backgroundColor === 'rgb(11, 11, 12)'), `${tag}: member side uses the dark gallery look`);
