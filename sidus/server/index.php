@@ -30,7 +30,7 @@ if (preg_match('#^fonts/([a-z0-9-]+\.woff2)$#', $reqPath, $fm) && is_file(__DIR_
 }
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'POST'], true)) { http_response_code(405); header('Allow: GET, HEAD, POST'); exit; }
 
-const ROLES = ['voter' => 'Awards voter', 'programmer' => 'Festival programmer', 'buyer' => 'Acquisitions buyer', 'press' => 'Press & critics', 'casting' => 'Casting director', 'rights' => 'Sales agent', 'agent' => 'Talent agent', 'pr' => 'Publicist / PR', 'actor' => 'Actor'];
+const ROLES = ['voter' => 'Awards voter', 'programmer' => 'Festival programmer', 'buyer' => 'Acquisitions buyer', 'press' => 'Journalist or critic', 'casting' => 'Casting director', 'rights' => 'Sales agent', 'agent' => 'Talent agent', 'pr' => 'Publicist / PR', 'actor' => 'Actor'];
 const DUMMY_HASH = '$2y$10$.vGA1O9wmRjrwAVXD98HNOgsNpDczlqm3Jq7KnEd1rVAGv3Fykk1a';
 
 function e(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
@@ -114,62 +114,81 @@ function page(string $title, string $body, string $class = ''): void {
     header('Content-Type: text/html; charset=UTF-8');
     $me = member();
     $nav = $me ? '<form method="post" action="/logout">' . csrf_field() . '<button class="btn sm">Log out</button></form>' : '<a class="btn sm pri" href="/login">Log in</a>';
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#0a0a0b"><title>' . e($title) . ' · Sidus by 11:11</title>'
-        . '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%230a0a0b%27/%3E%3Cpath transform=%27translate(4 4) scale(.667)%27 fill=%27%233d7bff%27 d=%27M12 0c.8 7 4.2 10.6 12 12-7.8 1.4-11.2 5-12 12-.8-7-4.2-10.6-12-12C7.8 10.6 11.2 7 12 0z%27/%3E%3C/svg%3E"><style>' . (string) @file_get_contents(__DIR__ . '/fonts/fonts.css') . CSS . '</style></head>'
-        . '<body class="' . e($class) . '"><header class="top"><a class="logo" href="/">' . STAR . '<span>SIDUS</span><small>by 11:11</small></a>' . $nav . '</header><main>' . $body . '</main>'
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#0b0b0c"><title>' . e($title) . ' · Sidus by 11:11</title>'
+        . '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%230b0b0c%27/%3E%3Cpath transform=%27translate(4 4) scale(.667)%27 fill=%27%238fb0ff%27 d=%27M12 0c.8 7 4.2 10.6 12 12-7.8 1.4-11.2 5-12 12-.8-7-4.2-10.6-12-12C7.8 10.6 11.2 7 12 0z%27/%3E%3C/svg%3E"><style>' . (string) @file_get_contents(__DIR__ . '/fonts/fonts.css') . CSS . '</style></head>'
+        . '<body class="' . e($class) . '"><header class="top"><a class="logo" href="/">' . STAR . '<span>Sidus</span><small>by 11:11</small></a>' . $nav . '</header><main>' . $body . '</main>'
         . '<footer>Private platform for accredited film and television professionals. Content is confidential and marked to each viewer.</footer></body></html>';
 }
 
 const CSS = <<<'CSS'
-:root{color-scheme:dark;--bg:#0a0a0b;--bg2:#17171a;--line:#34343a;--ink:#fff;--mute:#a9a9b2;--acc:#3d7bff;--g:max(4vw,16px)}
+/* Member-facing pages (front door, log in, request access) use the dark gallery look.
+   The admissions page (body.desk) uses the light back-office look. */
+:root{color-scheme:dark;--bg:#0b0b0c;--card:#101011;--line:#2e2c29;--line2:#6b665d;--ink:#ebe6dc;--mute:#a39e93;--acc:#8fb0ff;--bad:#f0907f;--g:max(4vw,16px);
+  --font:Inter,'Helvetica Neue',Arial,sans-serif;--disp:'Bodoni Moda','Playfair Display',Didot,'Bodoni 72',Georgia,serif;--dw:400;--dls:-.012em;
+  --r:0px;--rf:0px;--rb:0px;--bt:uppercase;--bls:.16em;--bfs:12px;--bfw:500;--pfw:600;--pri:#ebe6dc;--pri-ink:#0b0b0c;--field:transparent;
+  --lt:uppercase;--lls:.2em;--lfs:11px;--logo-ls:.34em;--logo-fs:22px;--focus:#ebe6dc}
+body.desk{color-scheme:light;--bg:#f5f5f7;--card:#fff;--line:#e6e6e8;--line2:#86868b;--ink:#1d1d1f;--mute:#707070;--acc:#0066cc;--bad:#b3261e;
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,'Helvetica Neue',Arial,sans-serif;--disp:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Helvetica Neue',Arial,sans-serif;--dw:600;--dls:-.02em;
+  --r:28px;--rf:14px;--rb:9999px;--bt:none;--bls:-.01em;--bfs:14px;--bfw:400;--pfw:400;--pri:#0071e3;--pri-ink:#fff;--field:#fff;
+  --lt:none;--lls:0;--lfs:12px;--logo-ls:0;--logo-fs:19px;--focus:#0071e3}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg)}
-body{color:var(--ink);font:16px/1.5 Inter,'Helvetica Neue',Arial,sans-serif;min-height:100svh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
-a{color:#fff}
-h1,h2{margin:0 0 10px;font-family:Didot,'Bodoni Moda','Bodoni 72',Georgia,serif;font-weight:700;line-height:1.06;letter-spacing:0}
+html{background:#0b0b0c}
+html:has(body.desk){background:#f5f5f7}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);min-height:100svh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+h1,h2{margin:0 0 12px;font-family:var(--disp);font-weight:var(--dw);line-height:1.05;letter-spacing:var(--dls)}
 .muted{color:var(--mute)}
-.top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 16px) var(--g) 12px}
+.lab{margin:0 0 14px;font-size:var(--lfs);font-weight:500;letter-spacing:var(--lls);text-transform:var(--lt);color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) var(--g) 14px;border-bottom:1px solid var(--line)}
 .top form{margin:0}
-.logo{display:flex;align-items:center;gap:7px;font-family:Didot,'Bodoni Moda','Bodoni 72',Georgia,serif;font-weight:700;font-size:25px;letter-spacing:.14em;color:var(--acc);text-decoration:none}
-.logo small{font-size:12px;font-weight:500;letter-spacing:.02em;color:#d0d0d6;align-self:flex-end;margin:0 0 4px 1px}
-main{position:relative;z-index:1;flex:1;display:grid;place-items:center;padding:24px var(--g) 48px}
-footer{position:relative;z-index:1;padding:16px var(--g) calc(24px + env(safe-area-inset-bottom,0px));color:#808088;font-size:12.5px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:6px;border:0;background:#6d6d74b3;color:#fff;font:600 16px Inter,Arial,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
-.btn.pri{background:#fff;color:#000}
-.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
-.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.card{width:min(100%,460px);background:#17171aee;border-radius:10px;padding:clamp(22px,4vw,36px)}
-.card.wide{width:min(100%,640px)}
-.card h1{font-size:30px}
-form.f{display:grid;gap:14px;margin-top:18px}
-label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mute)}
-input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #5a5a62;border-radius:4px;background:#101012;color:#fff;font:16px Inter,Arial,sans-serif}
-textarea{min-height:84px;resize:vertical}
+.logo{display:flex;align-items:center;gap:12px;min-height:44px;font-family:var(--disp);font-weight:var(--dw);font-size:var(--logo-fs);letter-spacing:var(--logo-ls);text-transform:var(--lt);line-height:1;color:var(--ink);text-decoration:none}
+.logo svg{width:15px;height:15px;flex:none;color:var(--acc)}
+.logo small{font-family:var(--font);font-size:10.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+main{flex:1;display:grid;place-items:center;padding:clamp(24px,4vw,48px) var(--g) 56px}
+footer{padding:16px var(--g) calc(24px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);color:var(--mute);font-size:12.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:var(--rb);border:1px solid var(--line2);background:transparent;color:var(--ink);font-family:var(--font);font-size:var(--bfs);font-weight:var(--bfw);letter-spacing:var(--bls);text-transform:var(--bt);text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);font-weight:var(--pfw)}
+.btn.sm{min-height:40px;padding:0 16px}
+.card{width:min(100%,480px);background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(24px,4vw,40px)}
+.card.wide{width:min(100%,680px)}
+.card h1{font-size:clamp(34px,4vw,44px)}
+form.f{display:grid;gap:16px;margin-top:20px}
+label{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--mute)}
+input,select,textarea{width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line2);border-radius:var(--rf);background:var(--field);color:var(--ink);font:16px var(--font)}
+select{background:var(--card)}
+textarea{min-height:88px;resize:vertical}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-@media(max-width:560px){.two{grid-template-columns:1fr}}
-.chk{display:flex;gap:10px;align-items:flex-start;color:#fff;font-weight:400;font-size:14px}
-.chk input{flex:none;width:20px;min-height:20px;height:20px;margin-top:1px;accent-color:var(--acc)}
-.err{background:#3a1410;border-left:3px solid #ff6b57;padding:10px 14px;border-radius:0 4px 4px 0;font-size:14.5px;margin:14px 0 0}
-.ok{background:#10233f;border-left:3px solid var(--acc);padding:10px 14px;border-radius:0 4px 4px 0;font-size:14.5px;margin:14px 0 0}
+@media(max-width:560px){.two{grid-template-columns:1fr}.logo small{display:none}}
+.chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:400;font-size:14px}
+.chk input{flex:none;width:20px;min-height:20px;height:20px;margin-top:1px;padding:0;accent-color:var(--pri)}
+.err,.ok{border:1px solid var(--line2);border-radius:var(--rf);padding:12px 16px;font-size:14.5px;margin:16px 0 0}
+.err{border-color:var(--bad);color:var(--bad)}
 .small{font-size:13px;color:var(--mute);margin:14px 0 0}
-.scene{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-.shade{position:fixed;inset:0;z-index:0;background:linear-gradient(0deg,#0a0a0b 4%,#0a0a0b99 42%,#0a0a0b40 100%)}
-.hero{position:relative;z-index:1;justify-self:start;align-self:end;max-width:820px}
-.hero h1{font-size:clamp(34px,5.6vw,70px);text-shadow:0 2px 20px #0008}
-.hero p{font-size:clamp(16px,1.6vw,20px);color:#e0e0e4;max-width:56ch;margin:16px 0 26px}
+.door{width:min(100%,1320px);align-self:start;display:grid;gap:clamp(22px,3vw,34px)}
+.plate{width:100%;height:clamp(190px,min(30vh,42vw),480px);overflow:hidden;background:#140b08}
+.scene{width:100%;height:100%;display:block}
+.hero{max-width:1100px}
+.hero h1{font-size:clamp(32px,4.2vw,54px);line-height:1.04;margin:0;text-wrap:balance}
+.hero p{font-size:clamp(16px,1.5vw,19px);color:var(--mute);max-width:56ch;margin:18px 0 28px}
+.hero p.lab{font-size:var(--lfs);max-width:none;margin:0 0 14px}
 .cta{display:flex;flex-wrap:wrap;gap:10px}
-.adm{width:min(100%,980px);align-self:start}
-.adm h1{font-size:clamp(30px,4vw,44px)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:1px;background:var(--line);border-radius:8px;overflow:hidden;margin:18px 0 24px}
-.kpi{background:var(--bg2);padding:14px 16px}
-.kpi b{display:block;font-family:Didot,'Bodoni Moda','Bodoni 72',Georgia,serif;font-size:34px;font-weight:700;line-height:1.1}
-.kpi span{color:var(--mute);font-size:13px}
-.panel{background:var(--bg2);border-radius:8px;padding:18px;margin-bottom:20px}
-.panel h2{font-size:18px;font-weight:600;letter-spacing:0}
-.row{display:grid;gap:6px;padding:14px 0;border-top:1px solid #ffffff14}
+.adm{width:min(100%,1040px);align-self:start}
+.adm h1{font-size:clamp(32px,4vw,40px)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:20px;margin:22px 0 20px}
+.kpi{background:var(--card);border-radius:var(--r);padding:22px 26px}
+.kpi b{display:block;font-family:var(--disp);font-size:40px;font-weight:var(--dw);line-height:1.1;letter-spacing:var(--dls)}
+.kpi span{color:var(--mute);font-size:14px}
+.panel{background:var(--card);border-radius:var(--r);padding:28px;margin-bottom:20px}
+.panel h2{font-size:21px;margin-bottom:6px}
+.row{display:grid;gap:6px;padding:14px 0;border-top:1px solid var(--line)}
+.panel h2+.row{border-top:0}
 .row p{margin:0;font-size:14.5px;overflow-wrap:anywhere}
-.row form{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 0}
-.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#ffffff1a}
+.row form{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
+.pill{font-size:12.5px;font-weight:600}
+@media(max-width:640px){.panel{padding:22px 18px}.kpis{gap:12px}}
 CSS;
 
 /* ---------- start ---------- */
@@ -344,7 +363,7 @@ if ($path === 'admin') {
         . '<div class="panel"><h2>Members</h2>' . $list($appr, [['suspend', 'Suspend access', false]], 'No members yet.') . '</div>'
         . '<div class="panel"><h2>Declined or suspended</h2>' . $list($off, [['approve', 'Approve', false], ['remove', 'Remove and delete details', false]], 'Nobody.') . '</div>'
         . '<div class="panel"><h2>Activity log</h2>' . implode('', array_map(fn($l) => '<div class="row"><p><span class="muted">' . e(date('j M, H:i', (int) $l['ts'])) . '</span> ' . e($l['who']) . ' ' . e($l['what']) . ' <span class="muted">· ' . e($l['ip']) . '</span></p></div>', $log)) . '</div>'
-        . '<p><a class="btn" href="/">Open Sidus</a></p></div>');
+        . '<p><a class="btn" href="/">Open Sidus</a></p></div>', 'desk');
     exit;
 }
 
@@ -354,7 +373,7 @@ if ($path !== '' && $path !== 'index.php') go('/');
 /* ---------- front door ---------- */
 if (!$me) {
     if (!$hasAdmin && strlen((string) $CFG['setup_token']) >= 20) go('/setup');
-    page('Welcome', SCENE . '<div class="shade"></div><div class="hero"><h1>Actors from everywhere in the world, and the international films they’re in.</h1><p>A private streaming platform for casting directors, buyers, programmers, sales agents, talent agents and press.</p><div class="cta"><a class="btn pri" href="/request">Request access</a><a class="btn" href="/login">Log in</a></div></div>', 'gate');
+    page('Welcome', '<div class="door"><div class="plate">' . SCENE . '</div><div class="hero"><p class="lab">Private screenings for the industry</p><h1>Actors from everywhere in the world, and the international films they’re in.</h1><p>A private screening room for casting directors, buyers, programmers, sales agents, talent agents and press.</p><div class="cta"><a class="btn pri" href="/request">Request access</a><a class="btn" href="/login">Log in</a></div></div></div>', 'gate');
     exit;
 }
 

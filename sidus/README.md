@@ -1,6 +1,6 @@
 # Sidus by 11:11
 
-A private streaming platform that promotes actors from everywhere in the world and the international films they're in. It is closed to the public: people request access, the 11:11 team approves them, and only then can they log in.
+A private screening platform that promotes actors from everywhere in the world and the international films they're in. It is closed to the public: people request access, the 11:11 team approves them, and only then can they log in.
 
 - Live: https://sidus.1111masterclass.com (IONOS web hosting)
 - Open demo with sample profiles: https://claude.ai/artifact/EAHSCxk3QFgJkW8hQKNMCo
@@ -23,18 +23,22 @@ A private streaming platform that promotes actors from everywhere in the world a
 | Sales agent | Adds films in the Studio with cast, credits, casting director and statement, festivals, press kit, box office and announcement. Sets who can watch and until when. Films go online after 11:11 approval. |
 | Actor | Has a profile page and can watch the films they're in. |
 | Talent agent | Keeps a roster and edits everything on an actor's page: biography, languages with levels, availability, where they can work, skills, booking contact, showreel link, roles, other credits, up to four headshots. Answers availability enquiries. |
-| Publicist / PR | Keeps a client list and manages their headshots and profiles. |
+| Publicist / PR | Keeps a client list, manages their headshots and profiles, and receives interview requests from journalists. |
+| Journalist or critic | Watches what is opened to the press, sees each actor's press contact and asks the publicist for an interview. |
 | Casting director | Watches, browses actors and casting directors, shortlists, asks about availability, and uses the Casting lab. Has a profile listing the titles they cast. |
-| Buyer, programmer, voter, press | Watch what the sales agent has opened to them. |
+| Buyer, programmer, voter | Watch what the sales agent has opened to them. |
 
 ## The application
 
-- **Home:** cycling hero, rows of titles, an Actors row, Announcements, Top 10, My list.
+- **Two looks.** The member side is a dark gallery: near-black ground, bone text, Didot-style titles, hairline rules, one large image and calm picture grids. No carousels and no hover previews. The back office (Studio, Roster, Admissions, Casting lab, and `/admin` on the server) is light: pale grey ground, white cards with rounded corners, system sans, blue kept for links and small buttons. Film and actor pages keep the member look wherever they are opened.
+- **Home:** one featured film, then Films (six, with collection shortcuts), Actors (five, with "Free now"), Industry and Announcements. The menu has four entries: Films, Actors, Industry, My list, plus the member's own desk.
+- **Films and Actors:** picture grids with filters. Films: collection, region, genre. Actors: actors or casting directors, free now, region, language.
+- **Industry:** Awards season (contenders by category, grouped as Film, Actress, Actor, Directing and craft, and filtered by country; a sales agent names the person as `Best Actress: Name`), Festivals (every selection with section, year and result), Box office (worldwide admissions by territory and by title; gross is added up only within one currency).
 - **Film page:** play, Add to my list, announcement, cast with roles, credits, casting supporting statement, festivals, press kit (stills, director's statement, downloadable press notes), box office by territory, More like this.
 - **Actor page:** headshots, booking details, showreel, credits on Sidus and elsewhere, festival record, total box office admissions. Booking contacts are shown only to casting directors, sales agents, the 11:11 team and the actor's own side.
 - **Casting lab:** pick a genre, a director and up to four actors; see an estimate of cinema admissions and the chance of a festival selection, with the working shown. It is a rough estimate from the released titles on Sidus (sample data), for comparing line-ups, not a forecast.
 - **Player:** subtitles, skip intro, resume, a moving mark with the viewer's name, pause when the window goes to the background.
-- **Typeface:** Didot for titles, headings and figures (Bodoni Moda where a device has no Didot); a plain sans for small labels and buttons.
+- **Typeface:** Bodoni Moda (Didot style, with optical sizes) for titles and figures on the member side, Inter for small text. Bodoni Moda has no Vietnamese letters, so those few letters come from Playfair Display. The back office uses the device's system sans, with Inter as the fallback.
 
 ## The server gate (live site)
 
@@ -48,7 +52,7 @@ What the gate does not do yet: films, profiles, lists, approvals of films and vi
 
 ## Sample content
 
-25 fictional titles from 25 countries, 51 actors, 16 casting directors. All films, companies, people, festivals and figures are made up.
+25 fictional titles from 25 countries, 50 actors, 16 casting directors. All films, companies, people, festivals and figures are made up.
 
 ## Tests
 

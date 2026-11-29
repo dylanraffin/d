@@ -64,6 +64,6 @@ Pas de conseil médical ni sur les compléments : pour une douleur, une blessure
 
 ## Sidus
 
-Plateforme privée de screeners pour les professionnels du cinéma et de la télé (votants, programmateurs, acheteurs, presse, distributeurs) : voir `sidus/README.md`.
+Plateforme privée de projections pour les professionnels du cinéma et de la télé (votants, programmateurs, acheteurs, presse, distributeurs) : voir `sidus/README.md`.
 
 **Ouvrir le prototype :** https://claude.ai/artifact/EAHSCxk3QFgJkW8hQKNMCo

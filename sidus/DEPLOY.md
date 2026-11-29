@@ -49,4 +49,4 @@ Also check:
 
 ## Updating later
 
-Run the build and upload `index.php`, `app.html` and the `fonts/` folder. Keep `config.php` and `/sidus-data` as they are: they hold the members.
+Run the build and upload `index.php`, `app.html` and the `fonts/` folder. Replace the whole `fonts/` folder: delete what is in it on the server first, because font files are renamed from time to time. Keep `config.php` and `/sidus-data` as they are: they hold the members.

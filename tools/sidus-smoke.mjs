@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Sidus smoke test: profile picker, streaming home (hero, rails, Top 10, hover card), browse filters, access request,
-   one-time terms + watermarked playback with subtitles, distributor studio, approval round trip.
+/* Sidus smoke test: demo door, gallery home (one film, then films and actors), film and actor lists with filters,
+   access request, one-time terms + watermarked playback with subtitles, the light back office, approval round trip.
    Fails on any JavaScript error. Screenshots go to $SHOTS if set. */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -45,36 +45,56 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.click('[data-demo="rosa@screenguild.org"]');
   await p.waitForTimeout(400);
   check((await p.textContent('.bill h1')) === 'The Salt Year', `${tag}: hero title`);
-  check((await p.$$('.bill-art svg')).length === 3, `${tag}: hero preview shots`);
-  check((await p.$$('.row')).length >= 10, `${tag}: at least 10 rows`);
-  check((await p.$$('.tile')).length >= 40, `${tag}: rails filled`);
-  check(!!(await p.$('.rail.top .topi')), `${tag}: Top 10 row`);
-  check((await p.$$('#annRow .acard')).length >= 4, `${tag}: announcements row`);
-  check(!(await p.$('.rows .row:first-child .tile.dim')), `${tag}: locked titles kept out of the first row`);
+  check((await p.$$('.bill-art svg')).length === 1 && /Watch|Resume/.test(await p.textContent('.bill .cta')), `${tag}: one featured film with a Watch button`);
+  check((await p.$$('#filmBand .tile')).length === 6 && !(await p.$('#filmBand .tile.dim')), `${tag}: six films on the home page, none of them locked`);
+  check((await p.$$('#actorBand .pcard')).length === 5, `${tag}: five actors on the home page`);
+  check((await p.$$('#annRow .acard')).length === 4, `${tag}: announcements`);
+  check(!(await p.$('.rail')) && (await p.$$('.tabs button')).length === 4, `${tag}: no carousels, four menu entries`);
+  check(await p.evaluate(() => !document.body.classList.contains('desk') && getComputedStyle(document.body).backgroundColor === 'rgb(11, 11, 12)'), `${tag}: member side uses the dark gallery look`);
   check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: horizontal page overflow`);
-  await shot('home');
-  if (shots) { await p.evaluate(() => scrollTo(0, innerHeight * .85)); await p.waitForTimeout(200); await shot('rails'); await p.evaluate(() => scrollTo(0, 0)); }
+  await shot('home', { fullPage: true });
 
-  // Hover card (pointer devices only)
-  if (w >= 600) {
-    await p.evaluate(() => scrollTo(0, innerHeight * .7));
-    await p.hover('.row:nth-child(3) .tile:nth-child(2)');
-    await p.waitForTimeout(800);
-    check(!!(await p.$('.hcard [data-play]')), `${tag}: hover card with play button`);
-    await shot('hover');
-    await p.mouse.move(5, 5);
-    await p.evaluate(() => scrollTo(0, 0));
-  }
-
-  // Browse page with filters
-  await p.click('[data-go="films"]');
-  await p.click('[data-region="asia"]');
-  check((await p.textContent('.page-h h1')) === 'Films' && (await p.$$('.grid .tile')).length >= 3, `${tag}: region filter`);
-  await shot('films');
-  await p.click('[data-go="series"]');
-  check((await p.$$('.grid .tile')).length >= 3, `${tag}: series page`);
+  // Industry: worldwide box office by territory, festivals, awards season
+  await p.click('#indBand [data-ind="box"]');
+  check((await p.textContent('.page-h h1')) === 'Box office' && (await p.textContent('.kpis')).includes('2,585,000') && (await p.$$('#boxTerr tbody tr')).length === 10, `${tag}: worldwide box office, ten territories`);
+  const fr = await p.textContent('#boxTerr tbody tr:has-text("France")');
+  check(fr.includes('195,300') && fr.includes('€1.4M') && fr.includes('Winter Market') && fr.includes('8%'), `${tag}: a territory adds up its titles (${fr})`);
+  check((await p.textContent('#boxTerr tbody tr:first-child')).includes('India') && (await p.textContent('#boxTitles tbody tr:first-child')).includes("The Cartographer's Daughter"), `${tag}: biggest territory and title come first`);
+  check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: box office page overflow`);
+  await shot('boxoffice', { fullPage: true });
+  await p.click('.tools [data-ind="fests"]');
+  check((await p.textContent('.page-h h1')) === 'Festivals' && (await p.textContent('#festTable')).includes('Lumen Film Festival') && (await p.$$('#festTable tbody tr')).length >= 8, `${tag}: festival selections`);
+  await shot('festivals');
+  await p.click('.tools [data-ind="awards"]');
+  check((await p.textContent('.page-h h1')) === 'Awards season' && (await p.$$('.cat')).length >= 5 && (await p.textContent('.cat:first-of-type')).includes('Best International Feature'), `${tag}: awards season by category`);
+  await p.click('#awTools [data-aw="actress"]');
+  check((await p.$$('.cat')).length === 1 && (await p.$$('.cat .pcard')).length === 2 && (await p.textContent('.cat')).includes('Noor Brandt') && (await p.textContent('.cat')).includes('Radhika Joshi'), `${tag}: awards by category: actress`);
+  await p.selectOption('#aCountry', 'Poland');
+  check((await p.$$('.cat .pcard')).length === 1 && (await p.textContent('.cat')).includes('The Salt Year · Poland'), `${tag}: awards by country`);
+  await p.click('#awTools [data-aw=""]');
+  check((await p.$$('.cat')).length === 2 && (await p.textContent('.page-h')).includes('from Poland'), `${tag}: one country, all categories`);
+  await p.selectOption('#aCountry', '');
+  await p.click('#awTools [data-aw="actor"]');
+  check((await p.$$('.cat .pcard')).length === 4 && (await p.textContent('#main')).includes('Kofi Asante'), `${tag}: awards by category: actor`);
+  await p.click('#awTools [data-aw="film"]');
+  check((await p.$$('.cat .tile')).length >= 8 && !(await p.$('.cat .pcard')), `${tag}: awards by category: film`);
+  await shot('awards');
+  await p.click('#awTools [data-aw=""]');
   await p.click('[data-go="home"]');
-  await p.waitForTimeout(200);
+
+  // Films page: collections and filters
+  await p.click('#filmBand [data-coll="fyc"]');
+  check((await p.textContent('.page-h h1')) === 'Films' && (await p.getAttribute('.tools [data-coll="fyc"]', 'aria-pressed')) === 'true' && (await p.$$('.grid .tile')).length >= 3, `${tag}: a collection chosen on the home page opens the films list`);
+  await p.click('.tools [data-coll=""]');
+  await p.selectOption('#fRegion', 'asia');
+  check((await p.$$('.grid .tile')).length >= 3 && (await p.$$('.grid .tile')).length < 25, `${tag}: region filter`);
+  await p.selectOption('#fRegion', '');
+  check((await p.$$('.grid .tile')).length === 25, `${tag}: all 25 titles listed`);
+  check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: films page overflow`);
+  await shot('films');
+  await p.click('.tools [data-coll="series"]');
+  check((await p.$$('.grid .tile')).length >= 3 && (await p.textContent('.grid')).includes('episodes'), `${tag}: series`);
+  await p.click('.tools [data-coll=""]');
 
   // Locked title -> one-click request
   await p.click('.thumb[data-open="kestrel"]');
@@ -123,6 +143,8 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.click('[data-demo="maya@northlight.film"]');
   await p.waitForTimeout(300);
   check(!!(await p.$('.studio')), `${tag}: studio opens for rights holder`);
+  check(await p.evaluate(() => document.body.classList.contains('desk') && getComputedStyle(document.body).backgroundColor === 'rgb(245, 245, 247)' && getComputedStyle(document.querySelector('.panel')).borderRadius === '28px'), `${tag}: back office uses the light look`);
+  check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: studio overflow`);
   await shot('studio', { fullPage: true });
   const reqs = await p.$$('.req');
   check(reqs.length === 3, `${tag}: 3 pending requests, got ${reqs.length}`);
@@ -152,12 +174,19 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.click('#meBtn'); await p.click('[data-act="logout"]');
   await p.click('[data-demo="rosa@screenguild.org"]');
   const newId = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v9')).titles.find(t => t.title === 'Smoke Signal').id);
-  check(!(await p.$(`.thumb[data-open="${newId}"]`)), `${tag}: a submitted film stays offline until approved`);
+  await p.click('[data-go="films"]');
+  check((await p.$$('.grid .tile')).length === 25 && !(await p.$(`.thumb[data-open="${newId}"]`)), `${tag}: a submitted film stays offline until approved`);
   await p.click('.thumb[data-open="kestrel"]');
   check(!!(await p.$('.m-art [data-play="kestrel"]')), `${tag}: approval grants access`);
+  check(await p.evaluate(() => getComputedStyle(document.querySelector('.modal')).backgroundColor === 'rgb(16, 16, 17)'), `${tag}: film page in the member look`);
   await p.click('[data-close]');
-  check(!!(await p.$('.rail.ppl .pcard')), `${tag}: actors row on home`);
-  await p.click('.rail.ppl .pcard:has-text("Noor Brandt")');
+  await p.click('[data-go="home"]');
+  await p.click('#actorBand [data-tfree="1"]');
+  check((await p.textContent('.page-h h1')) === 'Actors' && (await p.$$('.pgrid .pcard')).length >= 2 && (await p.$$('.pgrid .pcard')).length < 20 && (await p.$$('.pgrid .st.now')).length === (await p.$$('.pgrid .pcard')).length, `${tag}: "Free now" lists only actors who are free`);
+  await p.click('.tools [data-tfree="0"]');
+  await p.selectOption('#tLang', 'Polish');
+  check((await p.$$('.pgrid .pcard')).length >= 2 && (await p.textContent('.pgrid')).includes('Noor Brandt'), `${tag}: language filter`);
+  await p.click('.pgrid .pcard:has-text("Noor Brandt")');
   const bk = await p.textContent('#sec-book');
   check(bk.includes('Polish (native)') && bk.includes('Shown to casting directors') && !bk.includes('oskar@brennervale.com'), `${tag}: booking details shown, contact kept for casting and sales`);
   await p.click('[data-close]');
@@ -202,7 +231,11 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await shot('lab', { fullPage: true });
   await p.click('[data-act="labsave"]');
   check((await p.$$('#lab-out .req')).length === 1, `${tag}: line-up saved`);
-  await p.click('[data-go="home"]'); await p.click('.thumb[data-open="salt"]');
+  check(await p.evaluate(() => document.body.classList.contains('desk')), `${tag}: casting lab is part of the back office`);
+  await p.click('#lab-out [data-open]');
+  check(await p.evaluate(() => getComputedStyle(document.querySelector('.modal')).backgroundColor === 'rgb(16, 16, 17)' && getComputedStyle(document.querySelector('.modal h2')).color === 'rgb(235, 230, 220)'), `${tag}: a film page opened from the back office keeps the member look`);
+  await p.click('[data-close]');
+  await p.click('[data-go="home"]'); await p.click('.bill [data-open="salt"]');
   check((await p.textContent('#sec-fest')).includes('Best First Feature'), `${tag}: festivals on the film page`);
   await p.click('[data-close]');
 
@@ -238,10 +271,21 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.click('#pF button[type=submit]');
   check((await p.textContent('.studio table')).includes('Berlin, Germany'), `${tag}: actor edits own profile`);
 
+  // Journalist: sees the publicist's contact and asks for an interview
+  await p.click('#meBtn'); await p.click('[data-act="logout"]');
+  await p.click('[data-demo="jun@ccweekly.com"]');
+  await p.click('[data-go="talent"]');
+  await p.click('.pgrid .pcard:has-text("Noor Brandt")');
+  check((await p.textContent('#sec-book')).includes('claire@lumierepr.com') && !(await p.$('[data-act="enquire"]')), `${tag}: journalist sees the press contact, not the casting buttons`);
+  await p.click('[data-act="interview"]');
+  check((await p.textContent('.p-top .cta')).includes('Interview requested'), `${tag}: interview request recorded`);
+  await p.click('[data-close]');
+
   // PR: client list and headshots
   await p.click('#meBtn'); await p.click('[data-act="logout"]');
   await p.click('[data-demo="claire@lumierepr.com"]');
   check((await p.textContent('.st-head h1')) === 'Your clients' && (await p.$$('.studio tbody tr')).length === 3, `${tag}: PR client list`);
+  check((await p.$$('.req')).length === 2 && (await p.textContent('.st-grid')).includes('asked to interview') && (await p.textContent('.st-grid')).includes('Jun Watanabe'), `${tag}: the publicist receives interview requests`);
   await p.click('[data-act="editp"]');
   await p.setInputFiles('#p-file', [{ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHxcCAr7cJ3kAAAAASUVORK5CYII=', 'base64') }, { name: 'b.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHxcCAr7cJ3kAAAAASUVORK5CYII=', 'base64') }]);
   await p.waitForSelector('#p-shots .shot:nth-child(2)');
@@ -264,6 +308,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.click('#meBtn'); await p.click('[data-act="logout"]');
   await p.click('[data-demo="ines@duartecasting.pt"]');
   check(!!(await p.$('.bill')) && !!(await p.$('[data-go="talent"]')), `${tag}: approved guest signs in`);
+  await p.click('[data-go="films"]');
   check(!!(await p.$(`.thumb[data-open="${newId}"]`)), `${tag}: approved film is online for viewers`);
   await ctx.close();
 }
