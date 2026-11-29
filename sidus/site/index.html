@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Actors from everywhere in the world, and the international films they're in. A private streaming platform for the film industry.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0a0b">
+<meta property="og:title" content="Sidus by 11:11">
+<meta property="og:description" content="Actors from everywhere in the world, and the international films they're in. A private streaming platform for the film industry.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%225%22%20fill%3D%22%230a0a0b%22%2F%3E%3Cpath%20transform%3D%22translate(4%204)%20scale(.667)%22%20fill%3D%22%233d7bff%22%20d%3D%22M12%200c.8%207%204.2%2010.6%2012%2012-7.8%201.4-11.2%205-12%2012-.8-7-4.2-10.6-12-12C7.8%2010.6%2011.2%207%2012%200z%22%2F%3E%3C%2Fsvg%3E">
+<title>Sidus by 11:11</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE a streaming service: international films for industry viewers, with the screener machinery kept out of sight
+   IDEA the home screen of a streaming app; you press play, the distributor's rules work quietly behind it
+   PICTURE full-bleed hero that cycles preview shots of the featured film, rails of wide thumbnails that expand on hover
+   COLOUR true black #0a0a0b, white ink, grey controls, one electric blue #3d7bff for brand, progress and badges
+   TYPE Inter 800 for titles, 400/600 for text, sentence case
+   LAYOUT hero ~78vh with title bottom-left, rails of 16:9 tiles peeking at the right edge; phone: tall hero, two-and-a-bit tiles per row */
+:root{color-scheme:dark;--bg:#0a0a0b;--bg2:#17171a;--panel:#26262b;--line:#34343a;--ink:#fff;--mute:#a9a9b2;--acc:#3d7bff;--warn:#ffb020;--gl:max(4vw,16px,env(safe-area-inset-left,0px));--gr:max(4vw,16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);margin:0}
+body{color:var(--ink);font:15px/1.5 Inter,'Helvetica Neue',Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;font-weight:800;line-height:1.02;letter-spacing:-.01em}
+.btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 24px;border-radius:6px;border:0;background:#6d6d74b3;font-weight:600;font-size:16px;white-space:nowrap}
+.btn:hover{background:#6d6d7480}
+.btn.pri{background:#fff;color:#000}
+.btn.pri:hover{background:#ffffffc7}
+.btn.line{background:transparent;border:1px solid #ffffff66}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.btn[disabled]{opacity:.6;cursor:default}
+.btn svg{width:20px;height:20px;flex:none}
+.btn:focus-visible,.thumb:focus-visible,.rb:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible,.prof:focus-visible,.tabs button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rb{width:40px;height:40px;border-radius:50%;border:2px solid #ffffff80;background:#2a2a2ecc;display:grid;place-items:center;padding:0;flex:none}
+.rb:hover{border-color:#fff}
+.rb.w{background:#fff;color:#000;border-color:#fff}
+.rb svg{width:18px;height:18px}
+.muted{color:var(--mute)}
+.box{display:inline-block;border:1px solid #ffffff66;border-radius:3px;padding:0 5px;font-size:12px;line-height:1.5;white-space:nowrap}
+.badge{position:absolute;left:0;top:10px;background:#2a5fd6;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:0 3px 3px 0}
+.badge.warn{background:var(--warn);color:#000}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#ffffff1a;white-space:nowrap}
+.pill.warn{background:#ffb02026;color:var(--warn)}
+.pill.no{color:var(--mute)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+/* nav */
+.nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px clamp(12px,2.6vw,34px);padding:calc(env(safe-area-inset-top,0px) + 14px) var(--gr) 12px var(--gl);background:linear-gradient(#000000cc,#00000000);transition:background .3s}
+.nav.solid{background:var(--bg)}
+.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:24px;letter-spacing:.05em;color:var(--acc);background:none;border:0;padding:0}
+.logo svg{width:18px;height:18px}
+.logo small{font-size:12px;font-weight:500;letter-spacing:.02em;color:#d0d0d6;align-self:flex-end;margin:0 0 4px 1px;white-space:nowrap}
+.tabs{display:flex;gap:2px}
+.tabs button{background:none;border:0;padding:6px 9px;color:#e5e5e5;font-size:14px}
+.tabs button[aria-current=true]{color:#fff;font-weight:600}
+.tabs button:hover{color:#b3b3b3}
+.nav .sp{flex:1}
+.search{position:relative;width:min(250px,28vw)}
+.search input{width:100%;height:36px;padding:0 10px 0 34px;border:1px solid #ffffff59;border-radius:4px;background:#000000b3;font-size:16px}
+.search input::placeholder{color:var(--mute)}
+.search svg{position:absolute;left:9px;top:9px;width:18px;height:18px}
+.me{width:36px;height:36px;border-radius:5px;border:0;padding:0;overflow:hidden;flex:none;background:none}
+.me svg,.sq svg{width:100%;height:100%;display:block}
+.menu{position:fixed;z-index:30;right:var(--gr);top:calc(env(safe-area-inset-top,0px) + 60px);width:min(290px,calc(100vw - 32px));background:#000000eb;border:1px solid var(--line);border-radius:6px;padding:16px}
+.menu p{margin:0 0 4px}
+@media(max-width:700px){.nav .sp{display:none}.search{flex:1;width:auto}.tabs{order:5;width:100%;overflow-x:auto;scrollbar-width:none}.tabs button{padding:4px 12px 4px 0;white-space:nowrap}.logo{font-size:21px}}
+/* hero */
+.bill{position:relative;height:clamp(560px,78vh,860px);overflow:hidden;display:flex;align-items:flex-end}
+.bill-art{position:absolute;inset:0;background:#000}
+.bill-art svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform-origin:68% 45%;animation:fade 18s linear infinite,kb 18s linear infinite}
+.bill-art svg:nth-child(1){animation-delay:-1.2s}
+.bill-art svg:nth-child(2){animation-delay:4.8s}
+.bill-art svg:nth-child(3){animation-delay:10.8s}
+@keyframes fade{0%{opacity:0}6%{opacity:1}34%{opacity:1}40%{opacity:0}100%{opacity:0}}
+@keyframes kb{0%{transform:scale(1)}40%{transform:scale(1.1) translateX(-1.2%)}100%{transform:scale(1.1) translateX(-1.2%)}}
+.bill-shade{position:absolute;inset:0;background:linear-gradient(77deg,#000000d9 0%,#00000080 38%,#00000000 68%),linear-gradient(0deg,var(--bg) 0%,#0a0a0b00 26%)}
+.bill-in{position:relative;padding:0 var(--gr) clamp(64px,12vh,120px) var(--gl);max-width:680px}
+.brandline{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#d9d9de}
+.brandline svg{width:16px;height:16px;color:var(--acc)}
+.bill h1{font-size:clamp(44px,6.4vw,88px);line-height:.95;margin:0 0 8px;text-shadow:0 2px 20px #0008}
+.orig{font-size:16px;color:#d0d0d6;margin:0 0 14px}
+.rank{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;margin:0 0 12px}
+.t10{display:grid;place-items:center;width:30px;height:34px;background:#2a5fd6;border-radius:3px;font-size:9px;font-weight:800;line-height:1;text-align:center;text-transform:uppercase}
+.t10 b{font-size:13px;display:block}
+.log{font-size:clamp(15px,1.35vw,18px);max-width:52ch;margin:0 0 20px;text-shadow:0 1px 8px #000a;text-wrap:pretty}
+.cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bill-side{position:absolute;right:0;bottom:clamp(64px,12vh,120px);background:#33333399;border-left:3px solid #dcdcdc;padding:6px 40px 6px 12px;font-size:14px}
+@media(max-width:700px){.bill-side{display:none}.bill-in{padding-bottom:70px}.bill{height:clamp(520px,74svh,700px)}}
+/* rails */
+main{padding-bottom:40px}
+.rows{position:relative;z-index:2;margin-top:-34px}
+.row{margin:0 0 clamp(22px,3vw,40px)}
+.row h2{font-size:clamp(16px,1.5vw,21px);font-weight:600;letter-spacing:0;padding:0 var(--gr) 10px var(--gl)}
+.railw{position:relative}
+.rail{--n:2.25;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - var(--gl) - var(--gr) - (var(--n) - 1)*6px)/var(--n));gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--gl);padding:2px var(--gr) 4px var(--gl);scrollbar-width:none}
+@media(min-width:600px){.rail{--n:3.25}}
+@media(min-width:900px){.rail{--n:4.25}}
+@media(min-width:1200px){.rail{--n:5.25}}
+@media(min-width:1600px){.rail{--n:6.25}}
+.rail.top{grid-auto-columns:clamp(190px,21vw,290px);gap:2px}
+.rail::-webkit-scrollbar,.tabs::-webkit-scrollbar,.filters::-webkit-scrollbar{display:none}
+.topi{display:grid;grid-template-columns:44% 56%;align-items:end;scroll-snap-align:start}
+.topi .n{font-size:clamp(120px,14.5vw,200px);font-weight:800;line-height:.76;color:#000;-webkit-text-stroke:3px #595959;text-align:right;margin-right:-16px;letter-spacing:-.06em}
+.arrow{position:absolute;top:2px;bottom:4px;width:var(--gl);min-width:40px;border:0;background:#0a0a0b99;color:#fff;font-size:34px;opacity:0;transition:opacity .2s;z-index:4}
+.arrow.l{left:0}.arrow.r{right:0}
+.railw:hover .arrow{opacity:1}
+@media(hover:none){.arrow{display:none}}
+.tile{position:relative;scroll-snap-align:start}
+.thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:4px;overflow:hidden;background:var(--bg2)}
+.tile.poster .thumb{aspect-ratio:2/3}
+.thumb svg{width:100%;height:100%;display:block}
+.thumb .lk{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:#000c;display:grid;place-items:center}
+.thumb .lk svg{width:13px;height:13px}
+.bar{position:absolute;left:5%;right:5%;bottom:5px;height:3px;background:#ffffff59;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.tile.dim .thumb svg{filter:saturate(.35) brightness(.6)}
+/* hover card */
+.hcard{position:absolute;z-index:15;background:#181818;border-radius:8px;overflow:hidden;box-shadow:0 10px 40px #000e;animation:pop .22s ease-out both}
+@keyframes pop{from{transform:scale(.72);opacity:0}to{transform:none;opacity:1}}
+.h-art{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;overflow:hidden;background:#000}
+.h-art svg{width:100%;height:100%;display:block;animation:kb 14s linear infinite alternate}
+.h-b{padding:14px 16px 16px}
+.h-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.h-meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 6px;font-size:14px;color:#d2d2d2}
+.h-g{margin:0;font-size:14px}
+/* pages */
+.page{padding:calc(env(safe-area-inset-top,0px) + 108px) var(--gr) 30px var(--gl)}
+.page-h{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-bottom:14px}
+.page-h h1{font-size:clamp(28px,3.6vw,42px)}
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--gr)) 22px calc(-1*var(--gl));padding:2px var(--gr) 2px var(--gl)}
+.chip{flex:none;min-height:34px;padding:0 14px;border-radius:99px;border:1px solid #ffffff59;background:transparent;font-size:13px;color:#e5e5e5}
+.chip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:34px 6px}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 6px}}
+.empty{grid-column:1/-1;padding:40px 0;color:var(--mute)}
+.foot{padding:20px var(--gr) calc(30px + env(safe-area-inset-bottom,0px)) var(--gl);color:#808088;font-size:12.5px}
+/* modal */
+.scrim{position:fixed;inset:0;z-index:40;background:#000000b3;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:max(4vh,16px) 12px}
+.modal{position:relative;width:min(880px,100%);background:#181818;border-radius:10px;overflow:hidden;margin-bottom:40px;box-shadow:0 20px 60px #000}
+.modal.narrow{width:min(500px,100%)}
+.x{position:absolute;right:14px;top:14px;z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:#181818;font-size:22px;line-height:1}
+.m-art{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.m-art>svg{position:absolute;inset:0;width:100%;height:100%}
+.m-art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#181818 0%,#18181800 45%)}
+.m-art .ttl{position:absolute;left:clamp(18px,5%,44px);right:18px;bottom:clamp(18px,7%,44px);z-index:2}
+.m-art h2{font-size:clamp(30px,5.4vw,60px);text-shadow:0 2px 16px #000a}
+.m-art .orig{margin:6px 0 16px}
+.m-body{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;padding:6px clamp(18px,5%,44px) 22px}
+.m-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 10px;color:#d2d2d2}
+.avail{font-size:13.5px;color:var(--mute);margin:0 0 14px}
+.m-body p{margin:0 0 12px}
+.side p{font-size:14px;margin:0 0 10px;overflow-wrap:anywhere}
+.side span{color:#888890}
+.sec{padding:0 clamp(18px,5%,44px) 26px}
+.sec h3{font-size:22px;font-weight:600;margin:0 0 14px}
+.eps{list-style:none;margin:0;padding:0;border-top:1px solid #404040}
+.eps li{display:grid;grid-template-columns:1.6em 118px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 8px;border-bottom:1px solid #404040}
+.eps li.on{background:#2c2c2f;border-radius:4px}
+.eps li.na{opacity:.5}
+.eps .no{font-size:22px;color:#d2d2d2;text-align:center}
+.eps .et{aspect-ratio:16/9;border-radius:4px;overflow:hidden}
+.eps .et svg{width:100%;height:100%;display:block}
+.eps b{font-weight:600;display:block}
+@media(max-width:560px){.eps li{grid-template-columns:1.2em 84px minmax(0,1fr);gap:10px}.eps li>:last-child{display:none}}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:14px}
+.mc{background:#2c2c2f;border-radius:6px;overflow:hidden}
+.mc .thumb{border-radius:0}
+.mc div{padding:12px 14px 14px;font-size:13.5px;color:#d2d2d2}
+.mc .h-meta{font-size:13px;margin-bottom:8px}
+.pad{padding:28px}
+.pad h2{font-size:26px;margin:0 0 10px}
+.terms{max-height:210px;overflow:auto;background:#101012;border-radius:6px;padding:14px;font-size:13.5px;color:#c7c7cf;margin:14px 0 16px}
+.terms p{margin:0 0 8px}
+@media(max-width:700px){.m-body{grid-template-columns:1fr;gap:10px}.pad{padding:22px 18px}}
+/* who's watching */
+.who{min-height:100svh;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + 80px) var(--gr) 40px var(--gl);position:relative}
+.who .logo{position:absolute;left:var(--gl);top:calc(env(safe-area-inset-top,0px) + 18px)}
+.who-in{width:min(760px,100%);text-align:center}
+.who h1{font-size:clamp(30px,4.6vw,54px);font-weight:500;margin-bottom:8px}
+.profs{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,2.4vw,28px);margin:28px 0 22px}
+.prof{display:grid;gap:10px;width:clamp(92px,14vw,150px);border:0;background:none;padding:0;color:#808088;text-align:center}
+.prof .sq{aspect-ratio:1;border-radius:6px;overflow:hidden;border:3px solid transparent;display:grid;place-items:center;font-size:54px;background:#17171a}
+.prof:hover{color:#fff}
+.prof:hover .sq{border-color:#fff}
+.prof b{font-weight:400;font-size:clamp(14px,1.5vw,19px);display:block}
+.prof small{font-size:12px;line-height:1.3;display:block}
+.f{display:grid;gap:12px;text-align:left}
+.f label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mute)}
+.f input,.f select,.f textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid #5a5a62;border-radius:4px;background:#101012;font-size:16px;color:#fff}
+.f textarea{min-height:76px;resize:vertical}
+.f .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.f .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.chk{display:flex!important;align-items:center;gap:8px;color:#fff!important;font-size:14px!important;font-weight:400!important}
+.chk input{flex:none;width:18px!important;min-height:18px!important;height:18px;accent-color:var(--acc)}
+/* studio */
+.studio{padding:calc(env(safe-area-inset-top,0px) + 108px) var(--gr) 30px var(--gl);max-width:1340px}
+.st-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px}
+.st-head h1{font-size:clamp(30px,4vw,46px)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:1px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:26px}
+.kpi{background:var(--bg2);padding:16px 18px}
+.kpi b{display:block;font-size:40px;font-weight:800;line-height:1.05}
+.kpi span{color:var(--mute);font-size:13px}
+.st-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:var(--bg2);border-radius:8px;padding:18px}
+.panel>h2{font-size:17px;font-weight:600;letter-spacing:0;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid #ffffff12;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.tt{display:flex;align-items:center;gap:10px}
+.tt .th{width:64px;aspect-ratio:16/9;border-radius:3px;overflow:hidden;flex:none}
+.tt .th svg{width:100%;height:100%;display:block}
+.tt b{display:block;line-height:1.2;font-weight:600}
+.tt small{color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cbar{display:flex;align-items:center;gap:8px;min-width:110px}
+.cbar i{flex:1;height:5px;border-radius:3px;background:#ffffff1f;overflow:hidden}
+.cbar i b{display:block;height:100%;background:var(--acc)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+td .acts{flex-wrap:nowrap}
+.req{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid #ffffff12}
+.req:last-child{border-bottom:0}
+.req p{margin:0;font-size:14px}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:14px}
+.feed li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.av{width:30px;height:30px;border-radius:4px;display:grid;place-items:center;font-size:11px;font-weight:700;background:#34343a}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px}
+.ed .prev{position:sticky;top:0}
+.ed .prev .p{aspect-ratio:16/9;border-radius:4px;overflow:hidden}
+.ed .prev svg{width:100%;height:100%;display:block}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.swatches button{width:28px;height:28px;border-radius:50%;border:2px solid transparent}
+.swatches button[aria-pressed=true]{border-color:#fff}
+/* talent */
+.rail.ppl{--n:3.3}
+@media(min-width:600px){.rail.ppl{--n:4.3}}
+@media(min-width:900px){.rail.ppl{--n:6.3}}
+@media(min-width:1200px){.rail.ppl{--n:8.3}}
+.pcard{display:grid;gap:8px;align-content:start;border:0;background:none;padding:0;text-align:left;scroll-snap-align:start}
+.pcard .ph{position:relative;display:block;aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:var(--bg2)}
+.pcard .ph svg,.p-ph svg{width:100%;height:100%;display:block}
+.pcard:hover .ph,.pcard:focus-visible .ph{outline:2px solid #fff}
+.pcard:focus-visible,.lnk:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pcard b{font-weight:600;font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard small{color:var(--mute);font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(45%,150px),1fr));gap:22px 10px}
+.sub{font-size:21px;font-weight:600;letter-spacing:0;margin:36px 0 14px}
+.p-top{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:28px;padding:clamp(18px,5%,44px);padding-bottom:24px}
+.p-ph{aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:#000}
+.p-top h2{font-size:clamp(30px,4.6vw,50px);margin-bottom:12px}
+.p-top .brandline{margin-top:6px}
+@media(max-width:640px){.p-top{grid-template-columns:1fr;gap:18px}.p-ph{max-width:200px}}
+.lnk{background:none;border:0;padding:0;color:#fff;text-decoration:underline;text-underline-offset:3px}
+.tt .th.sq{width:38px;aspect-ratio:4/5}
+.prof.wait{opacity:.55}
+.okmsg{max-width:560px;margin:0 auto 18px;padding:14px 16px;border-radius:6px;background:#17171a;border-left:3px solid var(--acc);text-align:left}
+.apply{max-width:580px;margin:0 auto;background:#17171a;border-radius:8px;padding:clamp(18px,3vw,28px)}
+.apply h2{font-size:24px}
+@media(max-width:980px){.st-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12.5px}.stack td.first::before{display:none}}
+@media(max-width:640px){.ed{grid-template-columns:1fr}.ed .prev{position:static;max-width:240px}.f .two,.f .three{grid-template-columns:1fr}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12.5px}.stack td.first::before{display:none}}
+/* player */
+.player{position:fixed;inset:0;z-index:60;background:#000;user-select:none;-webkit-user-select:none}
+.player canvas,.player video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.tile-wm{position:absolute;inset:0;pointer-events:none}
+.wm{position:absolute;pointer-events:none;font:500 clamp(10px,1.1vw,13px)/1.35 Inter,sans-serif;color:#fff;opacity:.26;text-shadow:0 1px 2px #000;transition:left 1.6s ease,top 1.6s ease;white-space:nowrap}
+.shield{position:absolute;inset:0;display:grid;place-items:center;background:#000e;backdrop-filter:blur(30px);text-align:center;padding:24px}
+.ctl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#000a,#0000 22%,#0000 68%,#000d);transition:opacity .3s}
+.ctl.hide{opacity:0;cursor:none}
+.ctl-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 16px) var(--gr) 0 var(--gl)}
+.ctl-top b{font-size:20px;font-weight:600}
+.ctl-bot{padding:0 var(--gr) calc(env(safe-area-inset-bottom,0px) + 16px) var(--gl);display:grid;gap:6px}
+.scrub{width:100%;accent-color:var(--acc);height:24px}
+.ctl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ic{width:46px;height:46px;border-radius:50%;border:0;background:transparent;color:#fff;display:grid;place-items:center}
+.ic:hover{background:#ffffff1f}
+.ic svg{width:26px;height:26px}
+.cc{min-height:40px;padding:0 14px;border-radius:4px;border:1px solid #ffffff66;background:#0008;font-size:13px}
+.skip{position:absolute;right:var(--gr);bottom:calc(env(safe-area-inset-bottom,0px) + 110px);z-index:2;min-height:44px;padding:0 22px;border-radius:4px;border:1px solid #fff;background:#000000b3;font-weight:600}
+.sess{font-size:12px;color:#ffffff99}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;background:#fff;color:#000;font-weight:600;font-size:14px;padding:12px 18px;border-radius:4px;max-width:calc(100vw - 32px)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.bill-art svg:nth-child(1){opacity:1}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DAY = 864e5, LS = 'sidus.v5';
+const iso = d => new Date(d).toISOString().slice(0, 10);
+const addDays = n => iso(Date.now() + n * DAY);
+const daysLeft = s => Math.ceil((new Date(s + 'T23:59:59') - Date.now()) / DAY);
+const fmtDate = s => new Date(s + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const uid = () => Math.random().toString(36).slice(2, 9);
+const hash = s => { let h = 9; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0; return h % 2147483646 + 1; };
+const rng = seed => { let s = seed % 2147483647 || 7; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+const hm = min => `${Math.floor(min / 60) ? Math.floor(min / 60) + 'h ' : ''}${min % 60}m`;
+const clock = sec => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+const ago = ts => { const m = Math.round((Date.now() - ts) / 6e4); return m < 60 ? `${Math.max(m, 1)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+const initials = n => String(n || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+
+const SHORT = { voter: 'Voters', programmer: 'Programmers', buyer: 'Buyers', press: 'Press', casting: 'Casting', rights: 'Sales agents' };
+const ROLES = { voter: 'Awards voter', programmer: 'Festival programmer', buyer: 'Acquisitions buyer', press: 'Press & critics', casting: 'Casting director', rights: 'Sales agent', agent: 'Talent agent', actor: 'Actor', admin: '11:11 team' };
+const WATCH = ['voter', 'programmer', 'buyer', 'press', 'casting'];
+const landing = r => r === 'admin' ? 'admin' : r === 'rights' ? 'studio' : r === 'agent' || r === 'actor' ? 'roster' : 'home';
+const COLL = { fyc: 'Award contenders', festival: 'Festival favourites', market: 'Market premieres', series: 'Series' };
+const REGIONS = { europe: 'Europe', asia: 'Asia & Pacific', americas: 'Latin America', africa: 'Middle East & Africa' };
+const GEN = { drama: 'Dramas', thrill: 'Thrillers, horror & sci-fi', doc: 'Documentaries', comedy: 'Comedy & romance', family: 'Animation & family' };
+const SUBL = { en: 'English', fr: 'French', es: 'Spanish', de: 'German', pt: 'Portuguese' };
+const LINES = {
+  en: ['Where were you last night?', "The boat won't wait for us.", 'I told you not to come back here.', 'Listen. Do you hear that?', 'Everything we had is gone.', 'Then we start again.'],
+  fr: ['Où étais-tu hier soir ?', 'Le bateau ne nous attendra pas.', "Je t'avais dit de ne pas revenir.", 'Écoute. Tu entends ?', "Tout ce qu'on avait a disparu.", 'Alors on recommence.'],
+  es: ['¿Dónde estabas anoche?', 'El barco no nos va a esperar.', 'Te dije que no volvieras aquí.', 'Escucha. ¿Lo oyes?', 'Todo lo que teníamos se perdió.', 'Entonces empezamos de nuevo.'],
+  de: ['Wo warst du gestern Nacht?', 'Das Boot wartet nicht auf uns.', 'Ich sagte, du sollst nicht zurückkommen.', 'Hör zu. Hörst du das?', 'Alles, was wir hatten, ist weg.', 'Dann fangen wir neu an.'],
+  pt: ['Onde estavas ontem à noite?', 'O barco não vai esperar por nós.', 'Disse-te para não voltares aqui.', 'Ouve. Estás a ouvir?', 'Tudo o que tínhamos desapareceu.', 'Então recomeçamos.']
+};
+const KINDS = ['Feature', 'Documentary', 'Animation', 'Series', 'Short'];
+const MOTIFS = ['sun', 'orbit', 'peaks', 'waves', 'rooms', 'bird', 'lantern', 'figure'];
+const PAL = { ember: ['#140b08', '#ff5a1f', '#ffd2a6'], tide: ['#03141c', '#1fa7c9', '#c8f1ff'], moss: ['#0b140c', '#59b36b', '#e3f5c8'], rose: ['#1a0a12', '#e8457a', '#ffd1df'], gold: ['#14110a', '#e6b422', '#fff1c2'], ice: ['#0a0f1a', '#6f8cff', '#dfe6ff'], clay: ['#170e0a', '#c56b45', '#f6d9c6'], mono: ['#0d0d0f', '#9ea3ad', '#ffffff'] };
+const I = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3.5v17l15-8.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 9l7 7 7-7"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>',
+  fwd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>',
+  full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.8 7 4.2 10.6 12 12-7.8 1.4-11.2 5-12 12-.8-7-4.2-10.6-12-12C7.8 10.6 11.2 7 12 0z"/></svg>'
+};
+const face = col => `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${col}"/><circle cx="13" cy="16" r="2.2" fill="#fff"/><circle cx="27" cy="16" r="2.2" fill="#fff"/><path d="M11 25c5 5 13 5 18 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+
+/* ---------- sample catalogue: fictional international films ---------- */
+const A = (mode, roles = [], invites = []) => ({ mode, roles, invites });
+const NL = 'Northlight Pictures', MF = 'Meridian Films';
+const T0 = [
+  { id: 'salt', title: 'The Salt Year', orig: 'Rok soli', country: 'Poland', region: 'europe', lang: 'Polish', subs: ['en', 'fr', 'de'], kind: 'Feature', genre: 'Drama', g: 'drama', year: 2026, runtime: 118, coll: 'fyc', dist: NL, motif: 'sun', pal: 'ember', featured: true, logline: "After her father's boat is seized, a teenage deckhand on the Baltic coast spends one winter learning the trade that ruined him.", director: 'Ilse Wardęga', cast: 'Noor Brandt, Paweł Ostrowski, Agnieszka Lis', cats: ['Best International Feature', 'Best Actress'], access: A('all'), exp: 48, maxPlays: 3, nda: false },
+  { id: 'longtable', title: 'The Long Table', orig: 'La mesa larga', country: 'Spain', region: 'europe', lang: 'Spanish, Basque', subs: ['en', 'fr', 'de', 'pt'], kind: 'Series', genre: 'Comedy-drama', g: 'comedy', year: 2026, runtime: 48, coll: 'series', dist: NL, motif: 'lantern', pal: 'gold', eps: ['Txoko', 'The Inheritance', 'Salt Cod', 'Sunday', 'The Critic', 'Last Service'], epsIn: 3, logline: 'Four siblings inherit a failing restaurant in San Sebastián and one impossible rule: nobody eats alone.', director: 'Maite Arregui', cast: 'Iker Zabala, Nerea Otaño, Carmen Ruiz', cats: ['Outstanding International Series'], access: A('all'), exp: 55, maxPlays: 4, nda: false },
+  { id: 'paperboats', title: 'Paper Boats', orig: 'Thuyền giấy', country: 'Vietnam', region: 'asia', lang: 'Vietnamese', subs: ['en', 'fr'], kind: 'Feature', genre: 'Family drama', g: 'family', year: 2026, runtime: 96, coll: 'festival', dist: NL, motif: 'waves', pal: 'moss', laurel: 'Official Selection, Generation', logline: 'During the Mekong flood season, a boy sails his grandmother’s letters downriver to the sister she has not seen in fifty years.', director: 'Trần Minh Anh', cast: 'Lê Bảo Nam, Nguyễn Thị Hoa', cats: [], access: A('all'), exp: 33, maxPlays: 3, nda: false },
+  { id: 'orbit', title: 'Low Orbit', orig: 'Órbita baja', country: 'Mexico', region: 'americas', lang: 'Spanish', subs: ['en', 'fr', 'pt'], kind: 'Feature', genre: 'Science fiction', g: 'thrill', year: 2026, runtime: 104, coll: 'festival', dist: NL, motif: 'orbit', pal: 'ice', laurel: 'Official Selection, Midnight section', logline: 'Two maintenance engineers on a decommissioned space station receive a transmission that should not exist.', director: 'Karina Aróstegui', cast: 'Lena Huerta, Samuel Ibarra', cats: [], access: A('roles', ['programmer', 'press', 'voter']), exp: 21, maxPlays: 2, nda: true },
+  { id: 'kestrel', title: 'Kestrel', orig: 'Crécerelle', country: 'France', region: 'europe', lang: 'French, Catalan', subs: ['en', 'es', 'de'], kind: 'Feature', genre: 'Thriller', g: 'thrill', year: 2026, runtime: 97, coll: 'market', dist: NL, motif: 'bird', pal: 'clay', sales: 'North America, UK & Ireland, ANZ, Japan', logline: 'A wildlife ranger in the Pyrenees discovers the falcon nests she protects are cover for something far more valuable.', director: 'Marc Duval', cast: 'Anaïs Roux, Tomàs Abril', cats: [], access: A('roles', ['buyer']), exp: 12, maxPlays: 2, nda: true },
+  { id: 'rooms', title: 'A Map of Small Rooms', orig: 'Mapa dos Quartos Pequenos', country: 'Portugal', region: 'europe', lang: 'Portuguese', subs: ['en', 'fr', 'es'], kind: 'Documentary', genre: 'Documentary', g: 'doc', year: 2025, runtime: 88, coll: 'fyc', dist: NL, motif: 'rooms', pal: 'gold', logline: 'Inside a Lisbon apartment block scheduled for demolition, eleven households film their last year at home.', director: 'Inês Calado', cast: '', cats: ['Best Documentary Feature'], access: A('all'), exp: 48, maxPlays: 3, nda: false },
+  { id: 'ferry', title: 'Night Ferry', orig: 'Gece Vapuru', country: 'Türkiye', region: 'africa', lang: 'Turkish', subs: ['en', 'de', 'fr'], kind: 'Series', genre: 'Crime thriller', g: 'thrill', year: 2026, runtime: 52, coll: 'series', dist: MF, motif: 'waves', pal: 'ice', eps: ['Karaköy', 'The Passenger', 'Fog', 'Two Shores', 'Ledger', 'Low Tide', 'Kadıköy', 'Dawn Crossing'], epsIn: 2, logline: 'A Bosphorus ferry captain finds a passenger’s phone ringing in an empty cabin, and answers it.', director: 'Selin Aksoy', cast: 'Deniz Kaya, Elif Yıldız, Murat Şen', cats: [], access: A('roles', ['voter', 'press', 'buyer']), exp: 44, maxPlays: 4, nda: true },
+  { id: 'nightjar', title: 'Nightjar', orig: '夜鷹 (Yotaka)', country: 'Japan', region: 'asia', lang: 'Japanese', subs: ['en', 'fr'], kind: 'Feature', genre: 'Horror', g: 'thrill', year: 2026, runtime: 92, coll: 'market', dist: MF, motif: 'figure', pal: 'rose', sales: 'Worldwide excl. Japan and France', logline: 'A night-shift nurse at a rural hospice in Tōhoku realises her patients are all describing the same visitor.', director: 'Ren Okabe', cast: 'Haruka Mori, Kenta Ishii', cats: [], access: A('roles', ['buyer', 'programmer']), exp: 9, maxPlays: 1, nda: true },
+  { id: 'lantern', title: 'The Lantern Keepers', orig: '등불지기 (Deungbul-jigi)', country: 'South Korea', region: 'asia', lang: 'Korean', subs: ['en', 'fr', 'es', 'pt'], kind: 'Animation', genre: 'Animation', g: 'family', year: 2026, runtime: 81, coll: 'fyc', dist: MF, motif: 'lantern', pal: 'tide', logline: 'In a city where the lights go out one street at a time, two siblings set out to find the last lamplighter.', director: 'Seo-yeon Park', cast: 'Voices of Ha-eun Kim, Min-jun Lee', cats: ['Best Animated Feature', 'Best Original Score'], access: A('all'), exp: 48, maxPlays: 3, nda: false },
+  { id: 'redearth', title: 'Red Earth', orig: 'Terra Vermelha', country: 'Brazil', region: 'americas', lang: 'Portuguese', subs: ['en', 'es', 'fr'], kind: 'Series', genre: 'Drama series', g: 'drama', year: 2026, runtime: 57, coll: 'series', dist: MF, motif: 'sun', pal: 'clay', eps: ['The Fence', 'Harvest', 'Brothers', 'The Road North', 'Smoke', 'Title Deed'], epsIn: 2, logline: 'Two brothers on opposite sides of a land dispute in Mato Grosso discover their father sold the same farm twice.', director: 'Rafael Monteiro', cast: 'Caio Brandão, Luana Reis, Zé Amaro', cats: ['Outstanding International Series'], access: A('all'), exp: 38, maxPlays: 4, nda: false },
+  { id: 'glass', title: 'Glasshouse Summer', orig: 'Glashaussommer', country: 'Germany', region: 'europe', lang: 'German', subs: ['en', 'fr', 'es'], kind: 'Feature', genre: 'Comedy-drama', g: 'comedy', year: 2026, runtime: 109, coll: 'festival', dist: NL, motif: 'peaks', pal: 'moss', laurel: 'Official Selection, Competition', logline: "Three estranged sisters return to run their late mother's failing orchid nursery for one chaotic season.", director: 'Ruth Abendroth', cast: 'Clara Weber, Mina Sato, Johanna Pieck', cats: [], access: A('roles', ['programmer', 'press', 'voter']), exp: 30, maxPlays: 2, nda: true },
+  { id: 'north', title: 'Ninety Days North', orig: 'Nitti dager nordover', country: 'Norway', region: 'europe', lang: 'Norwegian, Kalaallisut', subs: ['en', 'de'], kind: 'Documentary', genre: 'Documentary', g: 'doc', year: 2026, runtime: 95, coll: 'festival', dist: MF, motif: 'peaks', pal: 'mono', laurel: 'World premiere, Documentary competition', logline: 'A sled-dog musher and her teenage son attempt the Arctic crossing that killed her mentor.', director: 'Anders Holm', cast: '', cats: [], access: A('roles', ['programmer', 'press']), exp: 18, maxPlays: 2, nda: true },
+  { id: 'quiet', title: 'The Quiet Floor', orig: 'Den stille etage', country: 'Denmark', region: 'europe', lang: 'Danish', subs: ['en', 'fr', 'de', 'es'], kind: 'Series', genre: 'Drama series', g: 'drama', year: 2026, runtime: 54, coll: 'series', dist: NL, motif: 'rooms', pal: 'ice', eps: ['Monday Edition', 'The Buyer', 'Night Desk', 'Proofs', 'The Leak', 'Front Page', 'Last Run', 'Thirty'], epsIn: 1, logline: 'A night-shift newsroom in Aarhus fights to keep the paper alive in the week it is sold.', director: 'Grete Østergaard', cast: 'Theo Marsk, Freja Dahl, Luis Ortega', cats: ['Outstanding International Series', 'Lead Actor'], access: A('roles', ['voter', 'press']), exp: 60, maxPlays: 4, nda: false },
+  { id: 'motel', title: 'Harvest Moon Motel', orig: '中秋旅館', country: 'Taiwan', region: 'asia', lang: 'Mandarin, Taiwanese', subs: ['en', 'fr', 'es'], kind: 'Feature', genre: 'Comedy', g: 'comedy', year: 2026, runtime: 103, coll: 'festival', dist: NL, motif: 'orbit', pal: 'gold', laurel: 'Audience award nominee', logline: 'On the busiest night of the year, a roadside motel in Taichung double-books a wedding party and a funeral.', director: 'Lin Yu-chen', cast: 'Chen Wei-ting, Hsu An, Grandma Lai', cats: [], access: A('all'), exp: 29, maxPlays: 3, nda: false },
+  { id: 'undertow', title: 'Undertow', orig: 'Resaca', country: 'Argentina', region: 'americas', lang: 'Spanish', subs: ['en', 'pt'], kind: 'Short', genre: 'Drama', g: 'drama', year: 2026, runtime: 19, coll: 'festival', dist: MF, motif: 'waves', pal: 'tide', laurel: 'Official Selection, Shorts', logline: "A lifeguard's last shift of the season in Mar del Plata, and the swimmer she cannot stop watching.", director: 'Belén Kowalski', cast: 'Olivia Navarro', cats: [], access: A('all'), exp: 25, maxPlays: 3, nda: false },
+  { id: 'borrowed', title: 'Borrowed Light', orig: 'Luce in prestito', country: 'Italy', region: 'europe', lang: 'Italian', subs: ['en', 'de', 'fr'], kind: 'Feature', genre: 'Romance', g: 'comedy', year: 2025, runtime: 112, coll: 'market', dist: NL, motif: 'figure', pal: 'gold', sales: 'North America, Germany, Japan', logline: 'A projectionist in Trieste and a blind radio host fall in love over a summer of late-night broadcasts.', director: 'Paolo Ricci', cast: 'Elena Sorrentino, Giacomo Adami', cats: [], access: A('invite', [], ['@halcyonreleasing.com', '@vantagedistribution.com']), exp: 5, maxPlays: 1, nda: true },
+  { id: 'water', title: 'High Water Mark', orig: 'Ìkún Omi', country: 'Nigeria', region: 'africa', lang: 'Yoruba, English', subs: ['en', 'fr'], kind: 'Feature', genre: 'Drama', g: 'drama', year: 2026, runtime: 101, coll: 'fyc', dist: NL, motif: 'waves', pal: 'clay', logline: 'When a flood buries their valley, a retired schoolteacher organises the evacuation nobody else will.', director: 'Femi Adébáyọ̀', cast: 'Funmi Hollis, Kofi Asante', cats: ['Best International Feature', 'Best Actor'], access: A('roles', ['voter']), exp: 48, maxPlays: 3, nda: false },
+  { id: 'dust', title: 'The Dust Season', orig: 'فصل گرد و خاک (Fasl-e Gard)', country: 'Iran', region: 'africa', lang: 'Persian', subs: ['en', 'fr', 'de'], kind: 'Feature', genre: 'Drama', g: 'drama', year: 2026, runtime: 99, coll: 'festival', dist: MF, motif: 'sun', pal: 'gold', laurel: 'Official Selection, Competition', logline: 'In a border town emptied by drought, a schoolgirl keeps the weather station running for a father who never comes back.', director: 'Laleh Moradi', cast: 'Nazanin Farahani, Reza Kian', cats: [], access: A('roles', ['programmer', 'press', 'voter']), exp: 27, maxPlays: 2, nda: true },
+  { id: 'static', title: 'Static', orig: 'Ruido blanco', country: 'Chile', region: 'americas', lang: 'Spanish', subs: ['en', 'pt', 'fr'], kind: 'Feature', genre: 'Thriller', g: 'thrill', year: 2026, runtime: 94, coll: 'market', dist: NL, motif: 'peaks', pal: 'ice', sales: 'Worldwide excl. Latin America', logline: 'A radio astronomer in the Atacama picks up a signal from the valley below: her own voice, recorded tomorrow.', director: 'Matías Fuentealba', cast: 'Paulina Rojas, Benjamín Soto', cats: [], access: A('roles', ['buyer', 'programmer', 'press']), exp: 16, maxPlays: 2, nda: true },
+  { id: 'naksha', title: "The Cartographer's Daughter", orig: 'नक़्शा (Naqsha)', country: 'India', region: 'asia', lang: 'Hindi, Marathi', subs: ['en', 'fr', 'es'], kind: 'Feature', genre: 'Drama', g: 'drama', year: 2026, runtime: 126, coll: 'fyc', dist: MF, motif: 'peaks', pal: 'ember', logline: 'A surveyor’s daughter retraces her late father’s last survey of the Western Ghats and finds the village he left off the map.', director: 'Aditi Kulkarni', cast: 'Radhika Joshi, Vikram Sane', cats: ['Best International Feature'], access: A('all'), exp: 40, maxPlays: 3, nda: false },
+  { id: 'honey', title: 'Honey Season', orig: 'თაფლის სეზონი', country: 'Georgia', region: 'europe', lang: 'Georgian', subs: ['en', 'de'], kind: 'Feature', genre: 'Comedy-drama', g: 'comedy', year: 2025, runtime: 91, coll: 'festival', dist: MF, motif: 'sun', pal: 'gold', laurel: 'Official Selection, East of the West', logline: 'A widowed beekeeper outside Tbilisi takes in a runaway bride and forty stolen hives.', director: 'Nino Japaridze', cast: 'Tamar Gelashvili, Luka Beridze', cats: [], access: A('roles', ['programmer', 'press', 'voter']), exp: 23, maxPlays: 2, nda: false },
+  { id: 'shore', title: 'The Third Shore', orig: 'الضفة الثالثة', country: 'Egypt', region: 'africa', lang: 'Arabic', subs: ['en', 'fr'], kind: 'Feature', genre: 'Drama', g: 'drama', year: 2026, runtime: 114, coll: 'fyc', dist: MF, motif: 'figure', pal: 'tide', logline: 'A Nile felucca pilot agrees to carry a stranger to Aswan and learns, bend by bend, why no other boat would.', director: 'Yasmine El-Sayed', cast: 'Omar Hafez, Salma Nour', cats: ['Best International Feature', 'Best Director'], access: A('roles', ['voter', 'press', 'programmer']), exp: 46, maxPlays: 3, nda: false },
+  { id: 'lullaby', title: 'Ice Road Lullaby', orig: 'Jäätien kehtolaulu', country: 'Finland', region: 'europe', lang: 'Finnish, Sámi', subs: ['en', 'de', 'fr'], kind: 'Documentary', genre: 'Documentary', g: 'doc', year: 2026, runtime: 79, coll: 'fyc', dist: MF, motif: 'orbit', pal: 'mono', logline: 'One winter with the last crew who plough a road across a frozen lake to an island of twelve people.', director: 'Aino Valkeapää', cast: '', cats: ['Best Documentary Feature'], access: A('all'), exp: 42, maxPlays: 3, nda: false },
+  { id: 'cumbia', title: 'Cumbia for the End of the World', orig: 'Cumbia para el fin del mundo', country: 'Colombia', region: 'americas', lang: 'Spanish', subs: ['en', 'pt', 'fr'], kind: 'Feature', genre: 'Musical comedy', g: 'comedy', year: 2026, runtime: 108, coll: 'market', dist: MF, motif: 'lantern', pal: 'rose', sales: 'Worldwide excl. Colombia and Spain', logline: 'With a comet due on Saturday, a Barranquilla wedding band decides the last gig on Earth should be their best.', director: 'Juliana Restrepo', cast: 'Andrés Polo, Yuli Mosquera', cats: [], access: A('roles', ['buyer', 'voter']), exp: 20, maxPlays: 2, nda: true },
+  { id: 'market', title: 'Winter Market', orig: 'Marché d’hiver', country: 'Senegal', region: 'africa', lang: 'Wolof, French', subs: ['en', 'es'], kind: 'Feature', genre: 'Comedy', g: 'comedy', year: 2025, runtime: 94, coll: 'market', dist: NL, motif: 'lantern', pal: 'ember', sales: 'Worldwide excl. West Africa and France', logline: 'A Dakar fabric seller bets her stall on a wedding order from a client who may not exist.', director: 'Aminata Diallo', cast: 'Awa Ndiaye, Moussa Faye', cats: [], access: A('roles', ['buyer', 'programmer']), exp: 15, maxPlays: 2, nda: true }
+];
+const DEMO = [
+  { email: 'rosa@screenguild.org', name: 'Rosa Lindqvist', company: 'Screen Guild', role: 'voter', col: '#e0572f' },
+  { email: 'daniel@halcyonreleasing.com', name: 'Daniel Achterberg', company: 'Halcyon Releasing', role: 'buyer', col: '#1f9d8a' },
+  { email: 'maya@northlight.film', name: 'Maya Coren', company: 'Northlight Pictures', role: 'rights', col: '#3d7bff' },
+  { email: 'leila@haddadcasting.com', name: 'Leila Haddad', company: 'Haddad Casting', role: 'casting', col: '#b8459a' },
+  { email: 'oskar@brennervale.com', name: 'Oskar Brenner', company: 'Brenner & Vale Talent', role: 'agent', col: '#c9952a' },
+  { email: 'noor@noorbrandt.com', name: 'Noor Brandt', company: 'Brenner & Vale Talent', role: 'actor', col: '#6a5ae0' },
+  { email: 'admissions@sidus.example', name: '11:11 Team', company: 'Admissions', role: 'admin', col: '#5a5a62' }
+];
+/* actors with full profiles, all on the demo talent agent's roster */
+const AG = 'oskar@brennervale.com';
+const CUR = {
+  'Noor Brandt': { based: 'Gdańsk, Poland', age: '17–24', langs: ['Polish', 'English', 'German'], role: 'Marta, the deckhand', user: 'noor@noorbrandt.com', bio: 'Trained at the Łódź Film School. The Salt Year is her first lead; she learned to crew a fishing boat for the role.' },
+  'Paweł Ostrowski': { based: 'Warsaw, Poland', age: '45–58', langs: ['Polish', 'Russian'], role: 'Henryk, her father', bio: 'Thirty years on stage in Warsaw before turning to screen work. Plays fathers, foremen and men with something to hide.' },
+  'Lena Huerta': { based: 'Mexico City, Mexico', age: '28–38', langs: ['Spanish', 'English'], role: 'Engineer Sol Ibáñez', bio: 'A former engineer turned actor. Known for stillness on camera, and for doing her own wire work in Low Orbit.' },
+  'Anaïs Roux': { based: 'Toulouse, France', age: '30–40', langs: ['French', 'Catalan', 'English'], role: 'Ranger Élodie Marty', bio: 'Raised in the Pyrenees, which is why Kestrel was written for her. Climbs, rides and handles birds of prey.' },
+  'Haruka Mori': { based: 'Sendai, Japan', age: '25–35', langs: ['Japanese', 'English'], role: 'Nurse Aoi', bio: 'Stage-trained in Tokyo. Works across horror and quiet drama; Nightjar was shot almost entirely on her face.' },
+  'Iker Zabala': { based: 'San Sebastián, Spain', age: '35–45', langs: ['Spanish', 'Basque', 'French'], role: 'Andoni, the eldest', bio: 'Comic lead of The Long Table and a trained chef, which saved the production a food stylist.' },
+  'Deniz Kaya': { based: 'Istanbul, Türkiye', age: '40–52', langs: ['Turkish', 'English', 'German'], role: 'Captain Yusuf', bio: 'A fixture of Turkish television for two decades. Night Ferry is his first series as lead and co-producer.' },
+  'Radhika Joshi': { based: 'Pune, India', age: '26–36', langs: ['Hindi', 'Marathi', 'English'], role: 'Meera, the daughter', bio: 'Works in Marathi theatre and Hindi film. Trekked the full survey route before the shoot.' }
+};
+const SEEDV = [
+  ['Amara Okafor', 'Halcyon Releasing', 'buyer', 'amara@halcyonreleasing.com'], ['Priya Raman', 'Vantage Distribution', 'buyer', 'priya@vantagedistribution.com'],
+  ['Tomás Ferreira', 'Lumen Film Festival', 'programmer', 'tomas@lumenfest.org'], ['Claire Dubois', 'Harbourfront IFF', 'programmer', 'claire@harbourfront-iff.org'],
+  ['Jun Watanabe', 'Critics Circle Weekly', 'press', 'jun@ccweekly.com'], ['Sam Whitlock', 'The Reel Review', 'press', 'sam@reelreview.net'],
+  ['Hélène Marchetti', 'Screen Guild', 'voter', 'helene@screenguild.org'], ['Kwame Mensah', 'Screen Guild', 'voter', 'kwame@screenguild.org'],
+  ['Ingrid Solberg', 'Screen Guild', 'voter', 'ingrid@screenguild.org'], ['Diego Alvarez', 'Halcyon Releasing', 'buyer', 'diego@halcyonreleasing.com']
+];
+const COLS = ['#e0572f', '#1f9d8a', '#3d7bff', '#b8459a', '#c9952a', '#6a5ae0'];
+const userCol = u => (DEMO.find(d => d.email === u.email) || {}).col || COLS[hash(u.email) % COLS.length];
+
+/* ---------- state ---------- */
+let S;
+let saveWarned = false;
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { if (!saveWarned) { saveWarned = true; setTimeout(() => toast('This browser could not save your changes. They will be lost when you close the page.'), 0); } } };
+const me = () => S.me && S.users[S.me];
+const dur = t => t.runtime * 60;
+const vw = (t, u) => S.views[t.id]?.[u.email];
+const isOwner = (t, u) => u.role === 'rights' && u.company === t.dist;
+const isNew = t => (Date.now() - new Date(t.added + 'T12:00')) / DAY <= 9;
+const person = id => S.people.find(p => p.id === id);
+const byName = n => S.people.find(p => p.name.toLowerCase() === String(n).toLowerCase());
+const castNames = t => (t.cast || '').replace(/^Voices of /i, '').split(',').map(s => s.trim()).filter(Boolean);
+const canEditP = (p, u) => (u.role === 'agent' && p.agent === u.email) || (u.role === 'actor' && p.user === u.email);
+const pubPeople = () => S.people.filter(p => p.bio || p.agent || p.user || p.credits.some(c => (S.titles.find(t => t.id === c.titleId) || {}).status === 'live'));
+const slCount = id => Object.values(S.short).filter(a => a.includes(id)).length;
+const newPerson = (name, t = {}, id) => ({ id: id || 'p' + hash(name).toString(36), name, country: t.country || '', region: t.region || 'europe', langs: (t.lang || '').split(',').map(s => s.trim()).filter(Boolean), based: '', age: '', bio: '', agent: '', agency: '', user: '', credits: [], photo: '', pal: Object.keys(PAL)[hash(name || 'x') % 8] });
+function syncCast(t, people = S.people) {
+  const names = castNames(t), has = (p, n) => p.name.toLowerCase() === n.toLowerCase();
+  people.forEach(p => { if (!names.some(n => has(p, n))) p.credits = p.credits.filter(c => c.titleId !== t.id); });
+  names.forEach((n, i) => {
+    let p = people.find(x => has(x, n)); if (!p) { p = newPerson(n, t); people.push(p); }
+    if (!p.credits.some(c => c.titleId === t.id)) p.credits.push({ titleId: t.id, role: i === 0 ? 'Lead role' : 'Supporting role' });
+  });
+}
+function canSee(t, u) {
+  if (!u) return false;
+  if (isOwner(t, u) || u.role === 'admin') return true;
+  if ((u.role === 'actor' || u.role === 'agent') && S && S.people.some(p => (p.user === u.email || p.agent === u.email) && p.credits.some(c => c.titleId === t.id))) return true;
+  const a = t.access, e = u.email.toLowerCase();
+  if (a.mode === 'all') return true;
+  if (a.mode === 'roles' && a.roles.includes(u.role)) return true;
+  return (a.invites || []).some(x => { x = x.trim().toLowerCase(); return x && (x === e || (x[0] === '@' && e.endsWith(x))); });
+}
+function status(t, u) {
+  const v = vw(t, u), d = daysLeft(t.expires);
+  if (isOwner(t, u) || u.role === 'admin') return { k: 'owner', ok: true, v, d, left: Infinity, resumable: !!(v && v.pos > 30) };
+  if (t.status !== 'live') return { k: 'paused', msg: 'Not available right now', v, d };
+  if (d < 0) return { k: 'expired', msg: 'This title has left Sidus', v, d };
+  if (v && v.revoked) return { k: 'revoked', msg: 'No longer available to you', v, d };
+  if (!canSee(t, u)) {
+    const rq = S.requests.filter(r => r.titleId === t.id && r.email === u.email).pop();
+    if (rq && rq.status === 'pending') return { k: 'pending', msg: 'Requested. The distributor will reply soon.', v, d };
+    if (rq && rq.status === 'denied') return { k: 'denied', msg: 'The distributor declined your request', v, d };
+    return { k: 'locked', msg: 'Available on request', v, d };
+  }
+  const left = t.maxPlays ? t.maxPlays - (v?.plays || 0) : Infinity;
+  const resumable = !!(v && v.pos > 30 && v.pos < dur(t) - 30);
+  if (left <= 0 && !resumable) return { k: 'used', msg: 'You have watched this as many times as the distributor allows', v, d, left };
+  return { k: 'ok', ok: true, v, d, left, resumable };
+}
+function seed() {
+  const st = { v: 5, apps: [], me: null, users: {}, titles: [], views: {}, requests: [], terms: {}, lists: {}, people: [], short: {}, enq: [], pviews: {} };
+  DEMO.forEach(u => st.users[u.email] = { email: u.email, name: u.name, company: u.company, role: u.role });
+  SEEDV.forEach(([name, company, role, email]) => st.users[email] = { email, name, company, role });
+  const forCasting = a => a.mode === 'roles' && (a.roles.includes('voter') || a.roles.includes('press')) ? ['casting'] : [];
+  st.titles = T0.map(({ exp, ...t }, i) => ({ ...t, access: { mode: t.access.mode, roles: [...t.access.roles, ...forCasting(t.access)], invites: [...t.access.invites] }, expires: addDays(exp), added: addDays(-2 - i * 3), status: 'live', video: false }));
+  const r = rng(42);
+  st.titles.forEach(t => {
+    st.views[t.id] = {};
+    SEEDV.forEach(([, , , email]) => {
+      if (!canSee(t, st.users[email]) || r() < .35) return;
+      const D = t.runtime * 60, frac = r() < .55 ? .92 + r() * .08 : .1 + r() * .7;
+      st.views[t.id][email] = { plays: 1 + (r() < .3 ? 1 : 0), pos: frac > .9 ? 0 : Math.round(D * frac), maxPos: Math.round(D * frac), last: Date.now() - Math.round(r() * 18 * DAY + 3600e3), revoked: false };
+    });
+  });
+  st.views.salt['rosa@screenguild.org'] = { plays: 1, pos: 2480, maxPos: 2480, last: Date.now() - 20 * 3600e3, revoked: false };
+  st.views.longtable['rosa@screenguild.org'] = { plays: 1, pos: 1130, maxPos: 1130, last: Date.now() - 44 * 3600e3, revoked: false };
+  st.requests = [
+    { id: uid(), titleId: 'kestrel', email: 'tomas@lumenfest.org', ts: Date.now() - 5 * 3600e3, status: 'pending' },
+    { id: uid(), titleId: 'borrowed', email: 'jun@ccweekly.com', ts: Date.now() - 26 * 3600e3, status: 'pending' }
+  ];
+  /* talent: every cast name becomes a profile; the curated ones are represented by the demo agent */
+  st.titles.forEach(t => syncCast(t, st.people));
+  st.people.forEach(p => { const c = CUR[p.name]; if (!c) return; Object.assign(p, { based: c.based, age: c.age, langs: c.langs, bio: c.bio, user: c.user || '', agent: AG, agency: 'Brenner & Vale Talent' }); p.credits[0].role = c.role; st.pviews[p.id] = 12 + Math.floor(r() * 60); });
+  const pid = n => 'p' + hash(n).toString(36);
+  st.users['marta@casacasting.mx'] = { email: 'marta@casacasting.mx', name: 'Marta Villaseñor', company: 'Casa Casting', role: 'casting' };
+  st.users['tobias@nordcast.dk'] = { email: 'tobias@nordcast.dk', name: 'Tobias Lund', company: 'Nordcast', role: 'casting' };
+  st.short = { 'marta@casacasting.mx': [pid('Noor Brandt'), pid('Lena Huerta'), pid('Iker Zabala')], 'tobias@nordcast.dk': [pid('Noor Brandt'), pid('Deniz Kaya')] };
+  st.enq = [
+    { id: uid(), personId: pid('Noor Brandt'), from: 'marta@casacasting.mx', ts: Date.now() - 3 * 3600e3, status: 'new' },
+    { id: uid(), personId: pid('Haruka Mori'), from: 'tobias@nordcast.dk', ts: Date.now() - 30 * 3600e3, status: 'new' }
+  ];
+  st.apps = [
+    { id: uid(), name: 'Camille Fontaine', email: 'camille@fontainecasting.fr', company: 'Fontaine Casting', role: 'casting', country: 'France', link: 'fontainecasting.fr', note: 'Casting a French and Senegalese co-production that shoots in Dakar next spring.', ts: Date.now() - 4 * 3600e3, status: 'pending' },
+    { id: uid(), name: 'Kenji Morita', email: 'kenji@aozorafilms.jp', company: 'Aozora Films', role: 'buyer', country: 'Japan', link: 'aozorafilms.jp', note: 'We release twelve European and Latin American titles a year in Japan.', ts: Date.now() - 22 * 3600e3, status: 'pending' },
+    { id: uid(), name: 'Thandi Mokoena', email: 'thandi@mokoena.co.za', company: 'Independent', role: 'actor', country: 'South Africa', link: '', note: 'Stage and screen actor in Johannesburg, looking for international representation.', ts: Date.now() - 50 * 3600e3, status: 'pending' }
+  ];
+  return st;
+}
+
+/* ---------- generated key art ---------- */
+function motif(m, W, H, p, r, cx, id) {
+  const [bg, c, l] = p, U = Math.min(W, H), hz = H * .64; let o = '';
+  const f = n => n.toFixed(1);
+  const stars = n => { let s = ''; if (W < 800) n = Math.ceil(n * .3); for (let i = 0; i < n; i++) s += `<circle cx="${f(r() * W)}" cy="${f(r() * hz * .9)}" r="${f(r() * U * .004 + .5)}" fill="${l}" opacity="${(.25 + r() * .6).toFixed(2)}"/>`; return s; };
+  if (m === 'sun') {
+    o += stars(40); const R = U * .27, cy = hz - R * .3;
+    o += `<circle cx="${cx}" cy="${f(cy)}" r="${f(R)}" fill="${c}"/>`;
+    for (let i = 0; i < 6; i++) o += `<rect x="0" y="${f(cy + R * (.12 + i * .15))}" width="${W}" height="${f(R * (.02 + i * .022))}" fill="${bg}" opacity=".92"/>`;
+    o += `<rect x="0" y="${f(hz)}" width="${W}" height="${f(H - hz)}" fill="${bg}"/><rect x="${f(cx - R * .7)}" y="${f(hz)}" width="${f(R * 1.4)}" height="${f(H - hz)}" fill="${c}" opacity=".14"/>`;
+    for (let i = 0; i < 14; i++) { const y = hz + (H - hz) * (i / 14) ** 1.6; o += `<line x1="0" x2="${W}" y1="${f(y)}" y2="${f(y)}" stroke="${c}" stroke-opacity="${(.5 - i * .03).toFixed(2)}" stroke-width="${f(1 + i * .3)}"/>`; }
+  } else if (m === 'orbit') {
+    o += stars(110); const cy = H * .44, R = U * .13;
+    for (let i = 1; i <= 5; i++) o += `<ellipse cx="${cx}" cy="${f(cy)}" rx="${f(U * .11 * i)}" ry="${f(U * .036 * i)}" fill="none" stroke="${l}" stroke-opacity="${(.55 - i * .08).toFixed(2)}" stroke-width="${f(U * .003)}" transform="rotate(-14 ${cx} ${f(cy)})"/>`;
+    o += `<clipPath id="${id}c"><circle cx="${cx}" cy="${f(cy)}" r="${f(R)}"/></clipPath><circle cx="${cx}" cy="${f(cy)}" r="${f(R)}" fill="${c}"/><circle cx="${f(cx + R * .45)}" cy="${f(cy + R * .35)}" r="${f(R)}" fill="${bg}" opacity=".55" clip-path="url(#${id}c)"/>`;
+    o += `<circle cx="${f(cx - U * .3)}" cy="${f(cy + U * .06)}" r="${f(U * .022)}" fill="${l}"/>`;
+  } else if (m === 'peaks') {
+    o += stars(30) + `<circle cx="${f(cx)}" cy="${f(H * .27)}" r="${f(U * .075)}" fill="${l}" opacity=".92"/>`;
+    for (let k = 0; k < 4; k++) {
+      const base = H * (.5 + k * .12), amp = H * (.24 - k * .035), n = 5 + k * 2; let d = `M0 ${H} L0 ${f(base)}`;
+      for (let i = 0; i <= n; i++) d += ` L${f(W * i / n)} ${f(base - amp * (.35 + r() * .65) * (i % 2 ? 1 : .3))}`;
+      o += `<path d="${d} L${W} ${H}Z" fill="${mix(mix(c, l, .3), bg, k / 3.3)}"/>`;
+    }
+  } else if (m === 'waves') {
+    o += stars(20) + `<circle cx="${f(cx)}" cy="${f(H * .27)}" r="${f(U * .09)}" fill="${l}"/>`;
+    for (let k = 0; k < 9; k++) {
+      const y0 = H * .42 + k * H * .07, a = U * (.014 + k * .006), fr = (2 + r() * 2) * Math.PI * 2 / W, ph = r() * 6; let d = `M0 ${H} L0 ${f(y0)}`;
+      for (let x = 0; x <= W; x += W / 60) d += ` L${f(x)} ${f(y0 + Math.sin(x * fr + ph) * a)}`;
+      o += `<path d="${d} L${W} ${H}Z" fill="${mix(mix(c, l, .25), bg, k / 9)}"/>`;
+    }
+  } else if (m === 'rooms') {
+    o += stars(30); const bw = Math.min(W * .8, U * .66), bh = H * .78, x0 = cx - bw / 2, y0 = H - bh, cols = 6, rows = 10, gx = bw / cols, gy = bh / rows;
+    o += `<rect x="${f(x0)}" y="${f(y0)}" width="${f(bw)}" height="${f(bh)}" fill="${mix(bg, c, .16)}"/>`;
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const lit = r() < .3; o += `<rect x="${f(x0 + j * gx + gx * .18)}" y="${f(y0 + i * gy + gy * .2)}" width="${f(gx * .64)}" height="${f(gy * .55)}" fill="${lit ? (r() < .5 ? c : l) : mix(bg, c, .06)}"/>`; }
+  } else if (m === 'bird') {
+    const by = H * .42; o += `<circle cx="${f(cx)}" cy="${f(by)}" r="${f(U * .31)}" fill="${c}"/>`;
+    let d = `M0 ${H} L0 ${f(H * .8)}`; for (let i = 0; i <= 8; i++) d += ` L${f(W * i / 8)} ${f(H * (.74 + r() * .1))}`; o += `<path d="${d} L${W} ${H}Z" fill="${bg}"/>`;
+    const s = U * .0045, P = [[-62, -4], [-30, -10], [-8, -12], [0, -20], [8, -12], [30, -10], [62, -4], [14, 4], [8, 26], [0, 30], [-8, 26], [-14, 4]];
+    o += `<path d="M${P.map(([x, y]) => f(cx + x * s) + ' ' + f(by + y * s)).join(' L')}Z" fill="${bg}"/>`;
+  } else if (m === 'lantern') {
+    o += `<radialGradient id="${id}g"><stop offset="0" stop-color="${l}" stop-opacity=".9"/><stop offset=".35" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>` + stars(50);
+    for (let i = 0; i < 16; i++) { const x = cx + (r() - .5) * W * .8, y = H * (.12 + r() * .55), s = U * (.012 + r() * .02); o += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(s * 4)}" fill="url(#${id}g)"/><rect x="${f(x - s * .6)}" y="${f(y - s)}" width="${f(s * 1.2)}" height="${f(s * 1.8)}" rx="${f(s * .4)}" fill="${l}"/>`; }
+    let x = 0; while (x < W) { const w = U * (.05 + r() * .09), h = H * (.12 + r() * .2); o += `<rect x="${f(x)}" y="${f(H - h)}" width="${f(w + 1)}" height="${f(h)}" fill="${bg}"/>`; x += w; }
+  } else {
+    o += stars(60) + `<circle cx="${f(cx)}" cy="${f(H * .38)}" r="${f(U * .22)}" fill="${l}"/><rect x="0" y="${f(hz)}" width="${W}" height="${f(H - hz)}" fill="${bg}"/>`;
+    const s = U * .0032, fy = hz;
+    o += `<circle cx="${f(cx)}" cy="${f(fy - 46 * s)}" r="${f(6 * s)}" fill="${bg}"/><path d="M${f(cx - 9 * s)} ${f(fy - 38 * s)} L${f(cx + 9 * s)} ${f(fy - 38 * s)} L${f(cx + 7 * s)} ${f(fy - 12 * s)} L${f(cx + 5 * s)} ${f(fy)} L${f(cx - 5 * s)} ${f(fy)} L${f(cx - 7 * s)} ${f(fy - 12 * s)}Z" fill="${bg}"/>`;
+    o += `<rect x="${f(cx - U * .2)}" y="${f(hz)}" width="${f(U * .4)}" height="${f(H - hz)}" fill="${c}" opacity=".16"/><rect x="${f(cx - 3 * s)}" y="${f(hz)}" width="${f(6 * s)}" height="${f((H - hz) * .5)}" fill="${c}" opacity=".35"/>`;
+  }
+  return o;
+}
+const DIM = { wide: [1600, 900], tall: [700, 1000], thumb: [640, 360], poster: [400, 600] };
+const wrap = (s, n) => { const lines = []; String(s).split(/\s+/).forEach(w => { const L = lines[lines.length - 1]; if (L && (L + ' ' + w).length <= n) lines[lines.length - 1] = L + ' ' + w; else lines.push(w); }); return lines; };
+let artN = 0;
+function art(t, mode = 'thumb', text = true) {
+  const [W, H] = DIM[mode], p = PAL[t.pal] || PAL.ember, r = rng(hash(t.id + (t.title || '')) + (t.seed || 0)), id = 'k' + (artN++);
+  const cx = mode === 'wide' || mode === 'thumb' ? W * .7 : W * .5, FF = `font-family="Inter,Arial,sans-serif"`;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${mix(p[0], p[1], .38)}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>`;
+  s += motif(t.motif, W, H, p, r, cx, id);
+  if (text && mode === 'poster') {
+    const lines = wrap(String(t.title || 'Untitled'), 11), fs = Math.min(70, W * .86 / (Math.max(...lines.map(l => l.length)) * .64)), lh = fs * .98;
+    s += `<defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id}s)"/>`;
+    lines.forEach((l, i) => s += `<text x="${W / 2}" y="${(H - 40 - (lines.length - 1 - i) * lh).toFixed(0)}" text-anchor="middle" ${FF} font-weight="800" font-size="${fs.toFixed(0)}" fill="#fff">${esc(l)}</text>`);
+  } else if (text && mode === 'thumb') {
+    const lines = wrap(String(t.title || 'Untitled'), 13).slice(0, 3), fs = Math.min(54, W * .52 / (Math.max(...lines.map(l => l.length)) * .6)), lh = fs * 1.02;
+    s += `<defs><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".78"/><stop offset=".62" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id}s)"/>`;
+    lines.forEach((l, i) => s += `<text x="30" y="${(H - 56 - (lines.length - 1 - i) * lh).toFixed(0)}" ${FF} font-weight="800" font-size="${fs.toFixed(0)}" fill="#fff">${esc(l)}</text>`);
+  }
+  return s + '</svg>';
+}
+const scene = (t, k) => ({ ...t, motif: k % 3 === 0 ? t.motif : MOTIFS[(hash(t.id) + k) % MOTIFS.length], seed: k * 97 });
+function portrait(p) {
+  if (p.photo) return `<img src="${esc(p.photo)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`;
+  const [bg, c, l] = PAL[p.pal] || PAL.ember, h = hash(p.name || 'x'), id = 'q' + (artN++), skin = mix(bg, c, .46), dark = mix(bg, '#000000', .35);
+  const hair = h % 3 === 0 ? `<path d="M118 214c-10-92 36-130 82-130s94 34 82 130c-16-56-46-72-82-72s-64 18-82 72z" fill="${dark}"/>` : h % 3 === 1 ? `<path d="M112 330c-22-150 20-250 88-250s112 100 88 250c-10-60-12-150-88-150s-76 90-88 150z" fill="${dark}"/>` : `<path d="M124 190c0-70 40-100 76-100s76 30 76 100c-24-36-48-44-76-44s-52 8-76 44z" fill="${dark}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="${id}" cx=".72" cy=".22" r=".95"><stop offset="0" stop-color="${mix(bg, c, .6)}"/><stop offset="1" stop-color="${bg}"/></radialGradient></defs><rect width="400" height="500" fill="url(#${id})"/>
+    <path d="M30 500c0-104 74-168 170-168s170 64 170 168z" fill="${mix(bg, c, .26)}"/><rect x="170" y="276" width="60" height="84" rx="22" fill="${mix(bg, c, .36)}"/><ellipse cx="200" cy="208" rx="78" ry="98" fill="${skin}"/>${hair}
+    <path d="M268 150c20 40 20 92 2 130" stroke="${l}" stroke-opacity=".5" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M318 372c22 16 38 44 46 84" stroke="${l}" stroke-opacity=".3" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+}
+
+/* ---------- shell ---------- */
+const app = $('#app');
+const VIEWS = ['home', 'films', 'series', 'talent', 'mylist', 'studio', 'roster', 'admin'];
+let view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home', q = '', region = '', genre = '', menuOpen = false, addProf = false;
+function toast(msg) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), 2600); }
+function go(v) { view = v; q = ''; region = ''; genre = ''; menuOpen = false; try { history.replaceState(null, '', v === 'home' ? location.pathname + location.search : '#' + v); } catch (e) { } render(); scrollTo(0, 0); }
+
+function render() {
+  killHover();
+  const u = me();
+  if (!u) return renderWho();
+  if (view === 'studio' && u.role !== 'rights') view = 'home';
+  if (view === 'roster' && !['agent', 'actor'].includes(u.role)) view = 'home';
+  if (view === 'admin' && u.role !== 'admin') view = 'home';
+  const tabs = [['home', 'Home'], ['films', 'Films'], ['series', 'Series'], ['talent', 'Talent'], ['mylist', 'My list']].concat(u.role === 'rights' ? [['studio', 'Studio']] : u.role === 'agent' ? [['roster', 'Roster']] : u.role === 'actor' ? [['roster', 'My profile']] : u.role === 'admin' ? [['admin', 'Admissions']] : []);
+  const desk = view === 'studio' || view === 'roster' || view === 'admin', page = view !== 'home' || q;
+  app.innerHTML = `<nav class="nav" id="nav"><button class="logo" data-go="home" aria-label="Sidus by 11:11, home">${I.star}<span>SIDUS</span><small>by 11:11</small></button>
+    <div class="tabs">${tabs.map(([k, l]) => `<button data-go="${k}" aria-current="${view === k}">${l}</button>`).join('')}</div><div class="sp"></div>
+    ${!desk ? `<label class="search">${I.search}<input id="q" type="search" placeholder="${view === 'talent' ? 'Names, countries, languages' : 'Titles, people, countries'}" value="${esc(q)}" aria-label="Search"></label>` : ''}
+    <button class="me" id="meBtn" aria-label="Account">${face(userCol(u))}</button></nav>
+    ${menuOpen ? `<div class="menu" id="menu"><p><b>${esc(u.name)}</b></p><p class="muted">${esc(u.company)}<br>${esc(ROLES[u.role])}<br>${esc(u.email)}</p><hr><div class="cta"><button class="btn sm" data-act="logout">Switch profile</button><button class="btn sm line" data-act="reset">Reset demo</button></div></div>` : ''}
+    <main id="main">${view === 'studio' ? studioHTML(u) : view === 'roster' ? rosterHTML(u) : view === 'admin' ? adminHTML(u) : view === 'talent' ? talentHTML(u) : page ? pageHTML(u) : homeHTML(u)}</main>
+    <footer class="foot">Sidus by 11:11, prototype. Films, people, companies and viewing figures are sample content. Playback is a generated stand-in unless the distributor uploaded a file. Profiles and data stay in this browser.</footer>`;
+  const nav = $('#nav'); const onScroll = () => nav.classList.toggle('solid', scrollY > 30 || page || view === 'studio'); onScroll(); window.onscroll = onScroll;
+  const qi = $('#q'); if (qi) qi.oninput = () => { q = qi.value; const pos = qi.selectionStart; render(); const n = $('#q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } };
+}
+
+/* ---------- tiles, rails, hover card ---------- */
+function tile(t, u, poster) {
+  const st = status(t, u), v = st.v, pc = v ? Math.min(100, Math.round(v.pos / dur(t) * 100)) : 0;
+  const badge = !st.ok ? `<span class="lk">${I.lock}</span>` : st.d <= 7 ? '<span class="badge warn">Leaving soon</span>' : isNew(t) ? '<span class="badge">New</span>' : '';
+  return `<div class="tile${poster ? ' poster' : ''}${st.ok ? '' : ' dim'}" data-id="${esc(t.id)}"><button class="thumb" data-open="${esc(t.id)}" aria-label="${esc(t.title)}, ${esc(t.country)}${st.ok ? '' : ', available on request'}">${art(t, poster ? 'poster' : 'thumb')}${badge}${st.resumable && pc ? `<span class="bar"><i style="width:${pc}%"></i></span>` : ''}</button></div>`;
+}
+const arrows = inner => `<div class="railw"><button class="arrow l" data-scroll="-1" aria-label="Scroll left">‹</button>${inner}<button class="arrow r" data-scroll="1" aria-label="Scroll right">›</button></div>`;
+function rail(title, list, u) {
+  if (!list.length) return '';
+  return `<section class="row"><h2>${esc(title)}</h2>${arrows(`<div class="rail">${list.map(t => tile(t, u)).join('')}</div>`)}</section>`;
+}
+const visible = u => S.titles.filter(t => t.status === 'live' || isOwner(t, u));
+function topList(u) {
+  const score = t => Object.values(S.views[t.id] || {}).reduce((s, v) => s + v.plays + v.maxPos / dur(t), 0);
+  return visible(u).filter(t => status(t, u).ok).sort((a, b) => score(b) - score(a)).slice(0, 10);
+}
+const subCodes = t => (t.subs || []).map(s => s.toUpperCase()).join(' ');
+const metaLine = t => `<span>${t.year}</span><span>${t.kind === 'Series' && t.eps ? t.eps.length + ' episodes' : hm(t.runtime)}</span><span class="box">${esc(t.country)}</span>${t.subs && t.subs.length ? `<span class="box">Subs ${esc(subCodes(t))}</span>` : ''}`;
+function listBtn(t, u) { const inL = (S.lists[u.email] || []).includes(t.id); return `<button class="rb" data-act="list" data-id="${esc(t.id)}" aria-label="${inL ? 'Remove from' : 'Add to'} My list">${inL ? I.check : I.plus}</button>`; }
+function mainBtn(t, u, big) {
+  const st = status(t, u), id = esc(t.id);
+  if (st.ok) return big ? `<button class="btn pri" data-play="${id}">${I.play}${st.resumable ? 'Resume' : 'Play'}</button>` : `<button class="rb w" data-play="${id}" aria-label="Play ${esc(t.title)}">${I.play}</button>`;
+  if (st.k === 'locked') return big ? `<button class="btn pri" data-act="request" data-id="${id}">${I.lock}Request access</button>` : `<button class="rb" data-act="request" data-id="${id}" aria-label="Request access">${I.lock}</button>`;
+  return big ? `<button class="btn" disabled>${st.k === 'pending' ? 'Requested' : 'Unavailable'}</button>` : '';
+}
+let hovT = 0, hovEl = null;
+function killHover() { clearTimeout(hovT); if (hovEl) { hovEl.remove(); hovEl = null; } }
+function showHover(el) {
+  killHover();
+  const u = me(), t = u && S.titles.find(x => x.id === el.dataset.id);
+  if (!t || $('#scrim') || $('.player') || !el.isConnected) return;
+  const r = el.getBoundingClientRect(), W = document.documentElement.clientWidth, w = Math.min(Math.max(r.width * 1.45, 310), 400, W - 24);
+  const left = Math.max(12, Math.min(W - w - 12, r.left + r.width / 2 - w / 2));
+  const top = Math.max(scrollY + 70, r.top + scrollY + r.height / 2 - w * 9 / 32 - 34);
+  const st = status(t, u), v = st.v, pc = v ? Math.min(100, Math.round(v.pos / dur(t) * 100)) : 0;
+  const d = hovEl = document.createElement('div'); d.className = 'hcard'; d.style.cssText = `left:${left}px;top:${top}px;width:${w}px;transform-origin:${Math.round((r.left + r.width / 2 - left) / w * 100)}% 40%`;
+  d.innerHTML = `<button class="h-art" data-open="${esc(t.id)}" aria-label="${esc(t.title)}">${art(t, 'thumb')}${st.resumable && pc ? `<span class="bar"><i style="width:${pc}%"></i></span>` : ''}</button>
+    <div class="h-b"><div class="h-row">${mainBtn(t, u)}${listBtn(t, u)}<span style="flex:1"></span><button class="rb" data-open="${esc(t.id)}" aria-label="More info">${I.down}</button></div>
+    <p class="h-meta">${metaLine(t)}</p><p class="h-g">${esc(t.genre)}, in ${esc(t.lang)}${st.ok ? '' : ` <span class="muted">· ${esc(st.msg)}</span>`}</p></div>`;
+  document.body.append(d);
+  d.addEventListener('mouseleave', killHover);
+}
+const canHover = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
+document.addEventListener('mouseover', e => {
+  const t = e.target.closest && e.target.closest('.tile'); if (!t || t.contains(e.relatedTarget) || !canHover() || t.closest('#scrim')) return;
+  clearTimeout(hovT); hovT = setTimeout(() => showHover(t), 420);
+});
+document.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('.tile'); if (t && !t.contains(e.relatedTarget)) clearTimeout(hovT); });
+document.addEventListener('scroll', e => { if (hovEl && e.target !== document) killHover(); }, true);
+
+/* ---------- home ---------- */
+function homeHTML(u) {
+  const all = visible(u), ok = all.filter(t => status(t, u).ok), top = topList(u), wide = innerWidth > 720;
+  const feat = ok.find(t => t.featured) || top[0] || ok[0] || all[0];
+  let bill = '';
+  if (feat) {
+    const rank = top.indexOf(feat) + 1;
+    bill = `<header class="bill" id="bill"><div class="bill-art">${[0, 1, 2].map(k => art(scene(feat, k), wide ? 'wide' : 'tall', false)).join('')}</div><div class="bill-shade"></div><div class="bill-in">
+      <p class="brandline">${I.star}<span>${feat.kind === 'Series' ? 'Series' : feat.kind === 'Documentary' ? 'Documentary' : 'Film'}</span></p><h1>${esc(feat.title)}</h1><p class="orig">${esc(feat.orig)}</p>
+      ${rank ? `<p class="rank"><span class="t10">Top<b>10</b></span>No. ${rank} on Sidus this week</p>` : ''}
+      <p class="log">${esc(feat.logline)}</p>
+      <div class="cta">${mainBtn(feat, u, true)}<button class="btn" data-open="${esc(feat.id)}">${I.info}More info</button></div></div>
+      <div class="bill-side">${esc(feat.lang)} · subs ${esc(subCodes(feat))}</div></header>`;
+  }
+  const L = S.lists[u.email] || [];
+  const cont = ok.filter(t => status(t, u).resumable).sort((a, b) => vw(b, u).last - vw(a, u).last);
+  const newest = [...ok].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 12);
+  const soon = ok.filter(t => status(t, u).d <= 14).sort((a, b) => a.expires.localeCompare(b.expires));
+  const locked = all.filter(t => ['locked', 'pending', 'denied'].includes(status(t, u).k));
+  const topRow = top.length >= 3 ? `<section class="row"><h2>Top 10 on Sidus this week</h2>${arrows(`<div class="rail top">${top.map((t, i) => `<div class="topi"><span class="n" aria-hidden="true">${i + 1}</span>${tile(t, u, true)}</div>`).join('')}</div>`)}</section>` : '';
+  const okIds = new Set(ok.map(t => t.id)), faces = S.people.filter(p => p.credits.some(c => okIds.has(c.titleId))).sort((a, b) => !!b.bio - !!a.bio || b.credits.length - a.credits.length).slice(0, 18);
+  const facesRow = prail('Actors from around the world', faces, u), cd = true;
+  return bill + `<div class="rows">${rail('Continue watching for ' + u.name.split(' ')[0], cont, u)}${cd ? facesRow : ''}${rail('New on Sidus', newest, u)}${topRow}
+    ${rail('Award contenders', ok.filter(t => t.coll === 'fyc'), u)}${rail('Market premieres', ok.filter(t => t.coll === 'market'), u)}${rail('My list', all.filter(t => L.includes(t.id)), u)}
+    ${rail('Series from around the world', ok.filter(t => t.kind === 'Series'), u)}${cd ? '' : facesRow}${rail('Festival favourites', ok.filter(t => t.coll === 'festival'), u)}${rail('Leaving soon', soon, u)}
+    ${Object.keys(GEN).map(k => rail(GEN[k], ok.filter(t => t.g === k), u)).join('')}
+    ${Object.keys(REGIONS).map(k => rail('From ' + REGIONS[k], ok.filter(t => t.region === k), u)).join('')}
+    ${rail('Available on request', locked, u)}</div>`;
+}
+function pageHTML(u) {
+  const L = S.lists[u.email] || [], s = q.trim().toLowerCase();
+  let list = visible(u);
+  if (s) list = list.filter(t => [t.title, t.orig, t.country, t.lang, t.genre, t.kind, t.director, t.cast, t.dist, REGIONS[t.region], GEN[t.g], (t.cats || []).join(' ')].join(' ').toLowerCase().includes(s));
+  else if (view === 'series') list = list.filter(t => t.kind === 'Series');
+  else if (view === 'films') list = list.filter(t => t.kind !== 'Series');
+  else if (view === 'mylist') list = list.filter(t => L.includes(t.id));
+  if (region) list = list.filter(t => t.region === region);
+  if (genre) list = list.filter(t => t.g === genre);
+  list.sort((a, b) => status(b, u).ok - status(a, u).ok);
+  const head = s ? 'Search' : { films: 'Films', series: 'Series', mylist: 'My list', home: 'Browse' }[view];
+  const chip = (attr, k, l, on) => `<button class="chip" data-${attr}="${k}" aria-pressed="${on}">${l}</button>`;
+  const filters = view === 'mylist' && !s ? '' : `<div class="filters" role="group" aria-label="Filters">${chip('region', '', 'All regions', !region)}${Object.entries(REGIONS).map(([k, l]) => chip('region', k, l, region === k)).join('')}${Object.entries(GEN).map(([k, l]) => chip('genre', k, l, genre === k)).join('')}</div>`;
+  const nC = new Set(list.map(t => t.country)).size;
+  const sl = (S.short[u.email] || []).map(person).filter(Boolean), pm = s ? pubPeople().filter(p => [p.name, p.country, p.based, p.langs.join(' ')].join(' ').toLowerCase().includes(s)).slice(0, 12) : [];
+  const extra = (view === 'mylist' && !s && sl.length ? `<h2 class="sub">Shortlisted talent</h2><div class="pgrid">${sl.map(p => pcard(p, u)).join('')}</div>` : '') + (pm.length ? `<h2 class="sub">Talent</h2><div class="pgrid">${pm.map(p => pcard(p, u)).join('')}</div>` : '');
+  return `<section class="page"><div class="page-h"><h1>${esc(head)}</h1><span class="muted">${list.length} title${list.length === 1 ? '' : 's'}${nC ? ' from ' + nC + ' countr' + (nC === 1 ? 'y' : 'ies') : ''}${s ? ` for “${esc(q)}”` : ''}</span></div>${filters}
+    <div class="grid">${list.map(t => tile(t, u)).join('') || `<p class="empty">${s || region || genre ? 'Nothing matches. Try a country, a language or a director.' : 'Your list is empty. Add titles with the + button.'}</p>`}</div>${extra}</section>`;
+}
+/* ---------- talent ---------- */
+function pcard(p, u) {
+  const sl = (S.short[u.email] || []).includes(p.id);
+  return `<button class="pcard" data-person="${esc(p.id)}" aria-label="${esc(p.name)}"><span class="ph">${portrait(p)}${sl ? '<span class="badge">Shortlisted</span>' : ''}</span><span><b>${esc(p.name)}</b><small>${esc(p.based || p.country)}</small></span></button>`;
+}
+function prail(title, list, u) {
+  if (!list.length) return '';
+  return `<section class="row"><h2>${esc(title)}</h2>${arrows(`<div class="rail ppl">${list.map(p => pcard(p, u)).join('')}</div>`)}</section>`;
+}
+function talentHTML(u) {
+  const s = q.trim().toLowerCase();
+  let list = pubPeople();
+  if (region) list = list.filter(p => p.region === region);
+  if (s) list = list.filter(p => [p.name, p.country, p.based, p.langs.join(' '), p.agency, p.bio].join(' ').toLowerCase().includes(s));
+  list.sort((a, b) => !!b.bio - !!a.bio || b.credits.length - a.credits.length || a.name.localeCompare(b.name));
+  const chip = (k, l) => `<button class="chip" data-region="${k}" aria-pressed="${region === k}">${l}</button>`;
+  const nC = new Set(list.map(p => p.country)).size;
+  return `<section class="page"><div class="page-h"><h1>Talent</h1><span class="muted">${list.length} actor${list.length === 1 ? '' : 's'}${nC ? ' from ' + nC + ' countr' + (nC === 1 ? 'y' : 'ies') : ''}${s ? ` for “${esc(q)}”` : ''}</span></div>
+    <div class="filters" role="group" aria-label="Region">${chip('', 'All regions')}${Object.entries(REGIONS).map(([k, l]) => chip(k, l)).join('')}</div>
+    <div class="pgrid">${list.map(p => pcard(p, u)).join('') || '<p class="empty">Nobody matches. Try a name, a country or a language.</p>'}</div></section>`;
+}
+let curPerson = null; const seenP = new Set();
+function openPerson(id) {
+  const u = me(), p = person(id); if (!p) return;
+  curPerson = id;
+  const mine = canEditP(p, u);
+  if (!mine && !seenP.has(u.email + id)) { seenP.add(u.email + id); S.pviews[id] = (S.pviews[id] || 0) + 1; save(); }
+  const ag = p.agent && S.users[p.agent], sl = (S.short[u.email] || []).includes(id), asked = S.enq.some(e => e.personId === id && e.from === u.email);
+  const canCast = u.role === 'casting' || u.role === 'rights', pid = esc(p.id);
+  const rep = ag ? `Represented by ${ag.name}, ${ag.company}. Contact: ${ag.email}` : p.agency ? `Represented by ${p.agency}` : p.user ? `No agent listed. Contact: ${p.user}` : 'No representation listed on Sidus yet.';
+  const creds = p.credits.map(c => [S.titles.find(t => t.id === c.titleId), c.role]).filter(([t]) => t && (t.status === 'live' || isOwner(t, u)));
+  modal(`<div class="p-top"><div class="p-ph">${portrait(p)}</div><div>
+    <p class="brandline">${I.star}<span>Actor</span></p><h2>${esc(p.name)}</h2>
+    <p class="m-meta">${p.based || p.country ? `<span>${esc(p.based || p.country)}</span>` : ''}${p.age ? `<span class="box">Playing age ${esc(p.age)}</span>` : ''}${p.langs.map(l => `<span class="box">${esc(l)}</span>`).join('')}</p>
+    <p style="font-size:16px;margin:0 0 18px">${esc(p.bio || `${p.name} appears in ${creds.length} title${creds.length === 1 ? '' : 's'} on Sidus. This profile has not been completed yet.`)}</p>
+    <div class="cta"><button class="btn pri" data-act="reel" data-id="${pid}">${I.play}Showreel</button>${canCast ? `<button class="btn" data-act="short" data-id="${pid}">${sl ? I.check + 'Shortlisted' : I.plus + 'Shortlist'}</button>${ag || p.user ? `<button class="btn" data-act="enquire" data-id="${pid}"${asked ? ' disabled' : ''}>${asked ? 'Enquiry sent' : 'Ask about availability'}</button>` : ''}` : ''}${mine ? `<button class="btn" data-act="editp" data-id="${pid}">Edit profile</button>` : ''}</div>
+    <p class="avail" style="margin:14px 0 0">${esc(rep)}</p></div></div>
+    ${creds.length ? `<div class="sec"><h3>On Sidus</h3><div class="mgrid">${creds.map(([t, role]) => `<div class="mc"><button class="thumb" data-open="${esc(t.id)}" aria-label="${esc(t.title)}">${art(t, 'thumb')}</button><div><b style="color:#fff">${esc(role)}</b><p class="h-meta" style="margin:6px 0 0">${metaLine(t)}</p></div></div>`).join('')}</div></div>` : ''}`);
+}
+function playReel(id) {
+  const u = me(), p = person(id), t0 = S.titles.find(t => p.credits.some(c => c.titleId === t.id)) || {};
+  closeModal();
+  openPlayer({ id: 'reel-' + p.id, title: p.name, orig: 'Showreel', country: p.country, dist: p.agent && S.users[p.agent] ? S.users[p.agent].company : 'Sidus', runtime: 2, motif: t0.motif || 'figure', pal: t0.pal || p.pal, subs: [], kind: 'Reel', cast: '', director: '' }, u, { pos: 0, maxPos: 0 }, null);
+}
+const shrink = file => new Promise((res, rej) => { const im = new Image(), url = URL.createObjectURL(file); im.onload = () => { const k = Math.min(1, 520 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .82)); }; im.onerror = rej; im.src = url; });
+function editPerson(id) {
+  const u = me(), ex = id && person(id), p = ex ? JSON.parse(JSON.stringify(ex)) : newPerson('', {}, 'p' + uid());
+  let file = null, dropPhoto = false;
+  const on = p.credits.map(c => (S.titles.find(t => t.id === c.titleId) || {}).title).filter(Boolean);
+  const d = modal(`<div class="pad"><h2>${ex ? 'Edit profile' : 'Add a talent'}</h2><form id="pF" class="f">
+    <div class="two"><label>Name <input id="p-name" required maxlength="60" value="${esc(p.name)}"></label><label>Based in <input id="p-based" maxlength="60" value="${esc(p.based)}"></label></div>
+    <div class="three"><label>Country of origin <input id="p-country" maxlength="40" value="${esc(p.country)}"></label><label>Region <select id="p-region">${Object.entries(REGIONS).map(([k, l]) => `<option value="${k}"${k === p.region ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Playing age <input id="p-age" maxlength="12" placeholder="25–35" value="${esc(p.age)}"></label></div>
+    <label>Languages, comma separated <input id="p-langs" maxlength="120" value="${esc(p.langs.join(', '))}"></label>
+    <label>Biography <textarea id="p-bio" maxlength="400">${esc(p.bio)}</textarea></label>
+    <label>Headshot, optional <input id="p-file" type="file" accept="image/*"></label>
+    <p class="muted" style="margin:-4px 0 0;font-size:13px">Film credits are added automatically when a sales agent lists this name in a title's cast.${on.length ? ' On Sidus now: ' + esc(on.join(', ')) + '.' : ''}</p>
+    <div class="acts"><button class="btn pri" type="submit">${ex ? 'Save profile' : 'Add to roster'}</button>${ex && p.photo ? '<button class="btn" type="button" id="p-rm">Remove headshot</button>' : ''}</div></form></div>`);
+  d.querySelector('.modal').style.width = 'min(660px,100%)';
+  const val = s => $(s, d).value.trim();
+  $('#p-file', d).onchange = e => { file = e.target.files[0] || null; };
+  const rm = $('#p-rm', d); if (rm) rm.onclick = () => { dropPhoto = true; rm.textContent = 'Headshot will be removed'; rm.disabled = true; };
+  $('#pF', d).onsubmit = async e => {
+    e.preventDefault();
+    const dup = !ex && byName(val('#p-name'));
+    if (dup && dup.agent && dup.agent !== u.email) return toast(`${dup.name} is already represented on Sidus`);
+    const tgt = ex || dup || p;
+    Object.assign(tgt, { name: val('#p-name'), based: val('#p-based'), country: val('#p-country'), region: $('#p-region', d).value, age: val('#p-age'), langs: val('#p-langs').split(',').map(s => s.trim()).filter(Boolean), bio: val('#p-bio') });
+    if (dropPhoto) tgt.photo = '';
+    if (file) { try { tgt.photo = await shrink(file); } catch (err) { toast('That image could not be read'); } }
+    if (u.role === 'agent') { tgt.agent = u.email; tgt.agency = u.company; }
+    if (u.role === 'actor' && !tgt.user) tgt.user = u.email;
+    if (!S.people.includes(tgt)) S.people.push(tgt);
+    save(); closeModal(); render(); toast(ex ? 'Profile saved' : `${tgt.name} added to your roster`);
+  };
+}
+function rosterHTML(u) {
+  const isAg = u.role === 'agent', mine = S.people.filter(p => canEditP(p, u));
+  const enq = S.enq.filter(e => e.status === 'new' && mine.some(p => p.id === e.personId));
+  const views = mine.reduce((s, p) => s + (S.pviews[p.id] || 0), 0), sls = mine.reduce((s, p) => s + slCount(p.id), 0), creds = mine.reduce((s, p) => s + p.credits.length, 0);
+  const who = e => S.users[e] || { name: e, company: '', role: '' };
+  return `<section class="studio"><div class="st-head"><div><p class="muted" style="margin:0 0 6px">${isAg ? 'Roster · ' + esc(u.company) : 'Actor'}</p><h1>${isAg ? 'Your talents' : 'Your profile'}</h1></div>${isAg ? `<button class="btn pri" data-act="newp">${I.plus}Add a talent</button>` : ''}</div>
+    <div class="kpis">${isAg ? `<div class="kpi"><b>${mine.length}</b><span>Talents</span></div>` : ''}<div class="kpi"><b>${creds}</b><span>Credits on Sidus</span></div><div class="kpi"><b>${views}</b><span>Profile views</span></div><div class="kpi"><b>${sls}</b><span>Casting shortlists</span></div><div class="kpi"><b>${enq.length}</b><span>Enquiries waiting</span></div></div>
+    <div class="st-grid"><div class="panel"><h2>${isAg ? 'Talents' : 'Profile'} <span class="muted" style="font-weight:400">${mine.length}</span></h2>
+      ${mine.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Titles on Sidus</th><th>Profile views</th><th>Shortlists</th><th></th></tr></thead><tbody>
+      ${mine.map(p => `<tr><td class="first"><div class="tt"><span class="th sq">${portrait(p)}</span><span><b>${esc(p.name)}</b><small>${esc(p.based || p.country)}${p.age ? ' · ' + esc(p.age) : ''}</small></span></div></td>
+        <td data-l="Titles on Sidus"><span>${p.credits.map(c => esc((S.titles.find(t => t.id === c.titleId) || {}).title || '')).filter(Boolean).join(', ') || '<span class="muted">None yet</span>'}</span></td>
+        <td data-l="Profile views" class="num">${S.pviews[p.id] || 0}</td><td data-l="Shortlists" class="num">${slCount(p.id)}</td>
+        <td data-l=""><span class="acts"><button class="btn sm" data-person="${esc(p.id)}">View</button><button class="btn sm" data-act="editp" data-id="${esc(p.id)}">Edit</button></span></td></tr>`).join('')}
+      </tbody></table></div>` : `<p class="muted">${isAg ? 'No talents yet. Add an actor, and their film credits link up as soon as a sales agent lists them in a cast.' : 'No profile yet.'}</p>`}</div>
+    <div class="panel"><h2>Casting enquiries</h2>${enq.length ? enq.map(e => { const w = who(e.from), p = person(e.personId); return `<div class="req"><p><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}${w.role ? ' · ' + esc(ROLES[w.role]) : ''}</span></p><p>asked about <b>${esc(p.name)}</b>'s availability · <span class="muted">${ago(e.ts)}</span></p><p class="muted">Reply to ${esc(w.email || e.from)}</p><span class="acts"><button class="btn sm pri" data-act="answered" data-id="${esc(e.id)}">Mark as answered</button></span></div>`; }).join('') : '<p class="muted" style="margin:0">Nothing waiting. Casting directors can ask about availability from any profile.</p>'}</div></div></section>`;
+}
+
+/* ---------- title page ---------- */
+let opener = null;
+function modal(html, cls = '') {
+  const keep = $('#scrim') ? opener : document.activeElement;
+  closeModal(true); killHover(); opener = keep;
+  const d = document.createElement('div'); d.className = 'scrim'; d.id = 'scrim';
+  d.innerHTML = `<div class="modal ${cls}" role="dialog" aria-modal="true" tabindex="-1" style="outline:0"><button class="x" data-close aria-label="Close">×</button>${html}</div>`;
+  document.body.append(d); document.body.style.overflow = 'hidden';
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) closeModal(); });
+  d.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const f = $$('button:not([disabled]),input,select,textarea', d).filter(x => x.offsetParent !== null); if (!f.length) return;
+    const a = document.activeElement, first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (a === first || !f.includes(a))) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  });
+  d.firstElementChild.focus({ preventScroll: true });
+  return d;
+}
+function closeModal(keep) {
+  const d = $('#scrim'); if (d) d.remove(); document.body.style.overflow = '';
+  if (keep) return;
+  if (d && opener && opener.isConnected) { try { opener.focus({ preventScroll: true }); } catch (e) { } }
+  opener = null;
+}
+let curTitle = null;
+function openTitle(id) {
+  const u = me(), t = S.titles.find(x => x.id === id); if (!t) return;
+  curTitle = id;
+  const st = status(t, u), v = st.v;
+  const avail = st.ok ? (st.k === 'owner' ? (t.status === 'review' ? 'Waiting for 11:11 approval. Not online yet.' : t.status === 'declined' ? 'Declined by 11:11. Not online.' : (u.role === 'admin' ? 'Online. ' : 'Your title. ') + 'Viewers can watch until ' + fmtDate(t.expires) + '.') : `Available to you until ${fmtDate(t.expires)}${t.maxPlays ? ` · ${Math.max(0, st.left)} of ${t.maxPlays} plays left` : ''}${v && v.maxPos ? ` · ${Math.min(100, Math.round(v.maxPos / dur(t) * 100))}% watched` : ''}`) : st.msg;
+  const side = [['Cast', t.cast], ['Director', t.director], ['Genre', t.genre], ['Original language', t.lang], ['Subtitles', (t.subs || []).map(s => SUBL[s] || s).join(', ')], ['Awards', (t.cats || []).join(', ')], ['Rights available', t.sales], ['Distributor', t.dist]].filter(([, x]) => x);
+  const eps = t.kind === 'Series' && t.eps ? `<div class="sec"><h3>Episodes</h3><ol class="eps">${t.eps.map((e, i) => { const inS = i < (t.epsIn || 1); return `<li class="${inS ? (i === 0 ? 'on' : '') : 'na'}"><span class="no">${i + 1}</span><span class="et">${art(scene(t, i), 'thumb', false)}</span><span><b>${esc(e)}</b><span class="muted">${inS ? 'Included in this screener' : 'Not yet sent by the distributor'}</span></span><span class="muted">${t.runtime}m</span></li>`; }).join('')}</ol></div>` : '';
+  const cp = S.people.filter(p => p.credits.some(c => c.titleId === t.id));
+  const more = visible(u).filter(x => x.id !== t.id).map(x => [x, (x.region === t.region ? 2 : 0) + (x.g === t.g ? 3 : 0) + (x.kind === t.kind ? 1 : 0) + (status(x, u).ok ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([x]) => x);
+  modal(`<div class="m-art">${art(scene(t, 0), 'wide', false)}<div class="ttl"><h2>${esc(t.title)}</h2><p class="orig">${esc(t.orig)}</p><div class="cta">${mainBtn(t, u, true)}${st.ok && st.resumable && st.left > 0 ? `<button class="btn" data-play="${esc(t.id)}" data-restart="1">Start over</button>` : ''}${listBtn(t, u)}</div></div></div>
+    <div class="m-body"><div><p class="m-meta">${metaLine(t)}${t.laurel ? `<span class="box">${esc(t.laurel)}</span>` : ''}</p><p class="avail">${esc(avail)}</p><p style="font-size:16px">${esc(t.logline)}</p></div>
+      <aside class="side">${side.map(([k, x]) => `<p><span>${k}:</span> ${k === 'Cast' ? (/^Voices of /i.test(x) ? 'Voices of ' : '') + castNames(t).map(n => { const p = byName(n); return p ? `<button class="lnk" data-person="${esc(p.id)}">${esc(n)}</button>` : esc(n); }).join(', ') : esc(x)}</p>`).join('')}</aside></div>
+    ${eps}
+    ${cp.length ? `<div class="sec"><h3>Cast</h3><div class="pgrid">${cp.map(p => pcard(p, u)).join('')}</div></div>` : ''}
+    ${more.length ? `<div class="sec"><h3>More like this</h3><div class="mgrid">${more.map(x => `<div class="mc"><button class="thumb" data-open="${esc(x.id)}" aria-label="${esc(x.title)}">${art(x, 'thumb')}</button><div><p class="h-meta">${metaLine(x)}</p>${esc(x.logline)}</div></div>`).join('')}</div></div>` : ''}`);
+}
+function termsThen(t, fn) {
+  const u = me();
+  if (!t.nda || S.terms[u.email] || isOwner(t, u)) return fn();
+  const d = modal(`<div class="pad"><h2>Before your first private screener</h2><p class="muted">Some distributors share titles in confidence. You agree once, and Sidus won't ask again.</p>
+    <div class="terms"><p>Screeners are for you alone, in your professional capacity. Don't share your profile or a link.</p><p>Don't record, capture or rebroadcast any part of a title.</p><p>Each play carries a mark identifying you and your session.</p><p>Respect any review embargo the distributor sets. They may withdraw a title at any time.</p></div>
+    <div class="cta"><button class="btn pri" id="termsOk">Agree and play</button><button class="btn" data-close>Not now</button></div></div>`, 'narrow');
+  $('#termsOk', d).onclick = () => { S.terms[u.email] = Date.now(); save(); closeModal(); fn(); };
+}
+
+/* ---------- video storage (IndexedDB, uploaded files) ---------- */
+const idb = () => new Promise((res, rej) => { try { const r = indexedDB.open('sidus', 1); r.onupgradeneeded = () => r.result.createObjectStore('videos'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+const vidPut = async (k, blob) => { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('videos', 'readwrite'); tx.objectStore('videos').put(blob, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); };
+const vidGet = async k => { const db = await idb(); return new Promise(res => { const r = db.transaction('videos').objectStore('videos').get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); };
+const vidDel = async k => { try { const db = await idb(); db.transaction('videos', 'readwrite').objectStore('videos').delete(k); } catch (e) { } };
+
+/* ---------- player ---------- */
+const IMG = {};
+function sceneImg(t, k) {
+  const key = t.id + ':' + t.pal + ':' + t.motif + ':' + k; if (IMG[key]) return IMG[key];
+  const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(art(scene(t, k), 'wide', false));
+  return IMG[key] = im;
+}
+async function play(id, restart) {
+  const u = me(), t = S.titles.find(x => x.id === id); if (!t) return;
+  const st = status(t, u); if (!st.ok) return toast(st.msg || 'Not available');
+  termsThen(t, async () => {
+    closeModal(); killHover();
+    S.views[t.id] = S.views[t.id] || {};
+    const v = S.views[t.id][u.email] || (S.views[t.id][u.email] = { plays: 0, pos: 0, maxPos: 0, last: Date.now(), revoked: false });
+    if (restart || !st.resumable) { if (!isOwner(t, u)) v.plays++; v.pos = 0; }
+    v.last = Date.now(); save();
+    const blob = t.video ? await vidGet(t.id).catch(() => null) : null;
+    openPlayer(t, u, v, blob);
+  });
+}
+function openPlayer(t, u, v, blob) {
+  const sid = 'SID-' + uid().toUpperCase(), el = document.createElement('div');
+  const tracks = ['off', ...(t.subs || [])]; let sub = tracks.includes('en') ? 'en' : tracks[1] || 'off';
+  el.className = 'player'; el.tabIndex = -1;
+  el.innerHTML = `${blob ? '<video playsinline disablepictureinpicture controlslist="nodownload noplaybackrate"></video>' : '<canvas></canvas>'}<div class="tile-wm"></div><div class="wm"></div>
+    ${blob ? '' : '<button class="skip" data-skip>Skip intro</button>'}
+    <div class="ctl" id="ctl"><div class="ctl-top"><button class="ic" data-x aria-label="Back to browse">${I.down.replace('<svg', '<svg style="transform:rotate(90deg)"')}</button><span class="sess">${esc(sid)}</span></div>
+    <div class="ctl-bot"><input class="scrub" type="range" min="0" max="1000" value="0" aria-label="Seek"><div class="ctl-row"><button class="ic" data-pp aria-label="Play or pause">${I.pause}</button><button class="ic" data-sk="-10" aria-label="Back 10 seconds">${I.back}</button><button class="ic" data-sk="10" aria-label="Forward 10 seconds">${I.fwd}</button><span class="num" id="tc">0:00 / 0:00</span><span style="flex:1;text-align:center;padding:0 8px"><b style="font-weight:600">${esc(t.title)}</b>${t.kind === 'Series' && t.eps ? ` <span class="muted">E1 ${esc(t.eps[0])}</span>` : ''}</span>${blob ? '' : `<button class="cc" data-cc aria-label="Subtitles"></button>`}<button class="ic" data-fs aria-label="Fullscreen">${I.full}</button></div></div></div>`;
+  document.body.append(el); document.body.style.overflow = 'hidden'; el.focus();
+  const ccBtn = $('[data-cc]', el), skipBtn = $('[data-skip]', el), ccLabel = () => { if (ccBtn) ccBtn.textContent = 'Subtitles: ' + (sub === 'off' ? 'Off' : SUBL[sub] || sub); };
+  ccLabel();
+  const tileSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240"><text x="20" y="130" transform="rotate(-20 210 120)" fill="#fff" fill-opacity=".05" font-family="sans-serif" font-size="14">${esc(u.email)} · ${esc(sid)}</text></svg>`;
+  $('.tile-wm', el).style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(tileSvg)}")`;
+  const wm = $('.wm', el), stamp = () => { const n = new Date(); wm.innerHTML = `${esc(u.name)} · ${esc(u.company)}<br>${esc(sid)} · ${n.toISOString().slice(0, 16).replace('T', ' ')} UTC`; wm.style.left = (6 + Math.random() * 58) + '%'; wm.style.top = (10 + Math.random() * 62) + '%'; };
+  stamp(); const wmT = setInterval(stamp, 7000);
+  const video = $('video', el), cv = $('canvas', el), ctx = cv && cv.getContext('2d');
+  let D = dur(t), time = v.pos || 0, playing = true, raf = 0, lastF = performance.now(), saveT = 0, shield = null;
+  const noise = document.createElement('canvas'); noise.width = noise.height = 128;
+  { const nx = noise.getContext('2d'), im = nx.createImageData(128, 128); for (let i = 0; i < im.data.length; i += 4) { const g = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = g; im.data[i + 3] = 255; } nx.putImageData(im, 0, 0); }
+  const pat = ctx && ctx.createPattern(noise, 'repeat');
+  if (video) { const url = URL.createObjectURL(blob); video.src = url; video.onloadedmetadata = () => { D = video.duration || D; video.currentTime = Math.min(time, D - 1); video.play().catch(() => { playing = false; sync(); }); }; video.oncontextmenu = e => e.preventDefault(); el._url = url; }
+  const credits = ['Directed by', t.director || '—', '', 'Starring', ...(t.cast || '').split(',').map(s => s.trim()).filter(Boolean), '', 'A production from ' + t.country, 'Distributed by ' + t.dist];
+  function drawFilm() {
+    const W = cv.width = cv.clientWidth * Math.min(devicePixelRatio, 2), H = cv.height = cv.clientHeight * Math.min(devicePixelRatio, 2);
+    const fh = Math.min(H, W / 2.39), fy = (H - fh) / 2, sc = W / 1000;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, fy, W, fh); ctx.clip();
+    let film = false;
+    if (time < 8) {
+      const a = Math.min(1, time / 2, (8 - time) / 1.5); ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+      ctx.font = `500 ${14 * sc}px Inter, sans-serif`; ctx.fillText(t.dist + ' presents', W / 2, H / 2 - 44 * sc);
+      ctx.font = `800 ${52 * sc}px Inter, sans-serif`; ctx.fillText(t.title, W / 2, H / 2 + 14 * sc);
+      ctx.font = `400 ${18 * sc}px Inter, sans-serif`; ctx.fillText(t.orig || '', W / 2, H / 2 + 48 * sc);
+    } else if (time > D - 50) {
+      const k = (time - (D - 50)) / 50; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+      credits.forEach((c, i) => { const y = fy + fh + 40 * sc + i * 34 * sc - k * (fh + credits.length * 34 * sc + 80 * sc); ctx.font = `${i % 2 ? 600 : 400} ${17 * sc}px Inter, sans-serif`; ctx.globalAlpha = i % 3 === 0 ? .65 : 1; ctx.fillText(c, W / 2, y); });
+    } else {
+      film = true;
+      const SL = 72, tt = time - 8, k = Math.floor(tt / SL), qq = (tt % SL) / SL;
+      const shot = (kk, q2, al) => { const im = sceneImg(t, kk % 8); if (!im.complete || !im.naturalWidth) return; const s = Math.max(W / 1600, fh / 900) * (1.06 + .1 * q2); const dw = 1600 * s, dh = 900 * s; ctx.globalAlpha = al; ctx.drawImage(im, (W - dw) / 2 + (kk % 2 ? 1 : -1) * (q2 - .5) * W * .05, fy + (fh - dh) / 2, dw, dh); };
+      shot(k, qq, 1); if (qq > .96) shot(k + 1, 0, (qq - .96) / .04);
+    }
+    ctx.globalAlpha = .07; ctx.fillStyle = pat; ctx.translate(Math.random() * 128, Math.random() * 128); ctx.fillRect(-128, -128, W + 256, H + 256); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1; const g = ctx.createRadialGradient(W / 2, H / 2, fh * .3, W / 2, H / 2, W * .65); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = g; ctx.fillRect(0, fy, W, fh);
+    ctx.restore();
+    if (film && sub !== 'off' && LINES[sub] && (time % 7) < 4.6) {
+      const line = LINES[sub][Math.floor(time / 7) % LINES[sub].length], fs = Math.max(15, 22 * sc);
+      ctx.font = `500 ${fs}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = fs * .22; ctx.strokeStyle = 'rgba(0,0,0,.9)'; ctx.fillStyle = '#fff';
+      const y = Math.min(H - fs * .8, fy + fh - fs * .9); ctx.strokeText(line, W / 2, y); ctx.fillText(line, W / 2, y);
+    }
+  }
+  const tc = $('#tc', el), scrub = $('.scrub', el), pp = $('[data-pp]', el);
+  function sync() { tc.textContent = `${clock(time)} / ${clock(D)}`; if (document.activeElement !== scrub) scrub.value = Math.round(time / D * 1000); pp.innerHTML = playing ? I.pause : I.play; if (skipBtn) skipBtn.hidden = time >= 8; }
+  function persist() { v.pos = time >= D - 30 ? 0 : Math.round(time); v.maxPos = Math.max(v.maxPos || 0, Math.round(time)); v.last = Date.now(); save(); }
+  function frame(now) {
+    const dt = Math.min(.25, (now - lastF) / 1000); lastF = now;
+    if (video) { time = video.currentTime || time; if (video.ended) playing = false; }
+    else { if (playing && !shield) time = Math.min(D, time + dt); if (time >= D) playing = false; drawFilm(); }
+    if ((saveT += dt) > 3) { saveT = 0; persist(); }
+    sync(); raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const setPlay = p => { playing = p; if (video) p ? video.play().catch(() => { }) : video.pause(); sync(); };
+  const seek = s => { time = Math.max(0, Math.min(D - .5, s)); if (video) video.currentTime = time; if (!playing && time < D) setPlay(true); };
+  const ctl = $('#ctl', el); let hideT; const wake = () => { ctl.classList.remove('hide'); clearTimeout(hideT); hideT = setTimeout(() => playing && ctl.classList.add('hide'), 2800); };
+  el.addEventListener('pointermove', wake); el.addEventListener('pointerdown', wake); wake();
+  const guard = on => { if (on && !shield) { shield = document.createElement('div'); shield.className = 'shield'; shield.innerHTML = '<div><p style="font-size:26px;font-weight:800;margin:0">Paused</p><p class="muted">Playback stops while this window is in the background.<br>Tap to continue.</p></div>'; el.append(shield); if (video) video.pause(); shield.onclick = () => guard(false); } else if (!on && shield) { shield.remove(); shield = null; if (video && playing) video.play().catch(() => { }); } };
+  const onVis = () => document.hidden && guard(true), onBlur = () => guard(true);
+  document.addEventListener('visibilitychange', onVis); window.addEventListener('blur', onBlur);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  function close() { persist(); cancelAnimationFrame(raf); clearInterval(wmT); clearTimeout(hideT); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onBlur); document.removeEventListener('keydown', onKey); if (el._url) URL.revokeObjectURL(el._url); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { } el.remove(); document.body.style.overflow = ''; render(); }
+  function onKey(e) { if (e.key === 'Escape' && !document.fullscreenElement) close(); else if (e.key === ' ' || e.key === 'k') { e.preventDefault(); setPlay(!playing); } else if (e.key === 'ArrowRight') seek(time + 10); else if (e.key === 'ArrowLeft') seek(time - 10); else if (e.key === 'c' && ccBtn) ccBtn.click(); wake(); }
+  document.addEventListener('keydown', onKey);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) { if (e.target === ctl) setPlay(!playing); return; }
+    if (b.hasAttribute('data-x')) close(); else if (b.hasAttribute('data-pp')) setPlay(!playing); else if (b.dataset.sk) seek(time + +b.dataset.sk);
+    else if (b.hasAttribute('data-skip')) seek(8.1);
+    else if (b.hasAttribute('data-cc')) { sub = tracks[(tracks.indexOf(sub) + 1) % tracks.length]; ccLabel(); }
+    else if (b.hasAttribute('data-fs')) { try { document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen().catch(() => { }); } catch (err) { } }
+  });
+  scrub.oninput = () => seek(scrub.value / 1000 * D);
+}
+
+/* ---------- studio ---------- */
+function studioHTML(u) {
+  const mine = S.titles.filter(t => t.dist === u.company);
+  const vs = mine.flatMap(t => Object.entries(S.views[t.id] || {}).map(([email, v]) => ({ t, email, v })));
+  const uniq = new Set(vs.filter(x => Date.now() - x.v.last < 30 * DAY).map(x => x.email)).size;
+  const comp = vs.length ? Math.round(vs.reduce((s, x) => s + Math.min(1, x.v.maxPos / dur(x.t)), 0) / vs.length * 100) : 0;
+  const reqs = S.requests.filter(r => r.status === 'pending' && mine.some(t => t.id === r.titleId));
+  const live = mine.filter(t => t.status === 'live' && daysLeft(t.expires) >= 0).length;
+  const nC = new Set(mine.map(t => t.country)).size;
+  const accessLabel = t => t.access.mode === 'all' ? 'All members' : t.access.mode === 'roles' ? t.access.roles.map(r => SHORT[r]).join(', ') : 'Invite list';
+  const stats = t => { const e = Object.values(S.views[t.id] || {}); return { n: e.length, c: e.length ? Math.round(e.reduce((s, v) => s + Math.min(1, v.maxPos / dur(t)), 0) / e.length * 100) : 0, p: e.reduce((s, v) => s + v.plays, 0) }; };
+  const feed = vs.sort((a, b) => b.v.last - a.v.last).slice(0, 7);
+  const who = e => S.users[e] || { name: e, company: '', role: '' };
+  return `<section class="studio"><div class="st-head"><div><p class="muted" style="margin:0 0 6px">Studio · ${esc(u.company)}</p><h1>Your titles</h1><p class="muted" style="margin:8px 0 0">A new title goes online once the 11:11 team has approved it.</p></div><button class="btn pri" data-act="new">${I.plus}Add a title</button></div>
+    <div class="kpis"><div class="kpi"><b>${live}</b><span>Live titles</span></div><div class="kpi"><b>${nC}</b><span>Countries of origin</span></div><div class="kpi"><b>${uniq}</b><span>Viewers, last 30 days</span></div><div class="kpi"><b>${comp}%</b><span>Average completion</span></div><div class="kpi"><b>${reqs.length}</b><span>Requests waiting</span></div></div>
+    <div class="st-grid"><div class="panel"><h2>Titles <span class="muted" style="font-weight:400">${mine.length}</span></h2>
+      ${mine.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Title</th><th>Available until</th><th>Audience</th><th>Viewers</th><th>Completion</th><th></th></tr></thead><tbody>
+      ${mine.map(t => { const s = stats(t), d = daysLeft(t.expires); return `<tr><td class="first"><div class="tt"><span class="th">${art(t, 'thumb', false)}</span><span><b>${esc(t.title)}</b><small>${esc(t.country)} · ${esc(t.lang)}${t.video ? ' · file uploaded' : ''}</small></span></div></td>
+        <td data-l="Available until" class="num">${t.status === 'review' ? '<span class="pill warn">In review</span>' : t.status === 'declined' ? '<span class="pill no">Declined</span>' : t.status === 'paused' ? '<span class="pill no">Paused</span>' : d < 0 ? '<span class="pill no">Ended</span>' : d <= 7 ? `<span class="pill warn">${d} d left</span>` : esc(fmtDate(t.expires))}</td>
+        <td data-l="Audience"><span>${esc(accessLabel(t))}${t.access.invites.length && t.access.mode !== 'invite' ? ` <span class="muted">+${t.access.invites.length}</span>` : t.access.mode === 'invite' ? ` <span class="muted">(${t.access.invites.length})</span>` : ''}</span></td>
+        <td data-l="Viewers" class="num"><span>${s.n} <span class="muted">· ${s.p} plays</span></span></td>
+        <td data-l="Completion"><span class="cbar"><i><b style="width:${s.c}%"></b></i><span class="num">${s.c}%</span></span></td>
+        <td data-l=""><span class="acts"><button class="btn sm" data-act="viewers" data-id="${esc(t.id)}">Viewers</button><button class="btn sm" data-act="edit" data-id="${esc(t.id)}">Edit</button>${t.status === 'review' ? '' : t.status === 'declined' ? `<button class="btn sm" data-act="resubmit" data-id="${esc(t.id)}">Resubmit</button>` : `<button class="btn sm" data-act="pause" data-id="${esc(t.id)}">${t.status === 'paused' ? 'Resume' : 'Pause'}</button>`}</span></td></tr>`; }).join('')}
+      </tbody></table></div>` : `<p class="muted">Nothing here yet. Add a title, set its country, language and subtitles, and choose who can watch it and until when.</p>`}</div>
+    <div style="display:grid;gap:22px"><div class="panel"><h2>Access requests</h2>${reqs.length ? reqs.map(r => { const w = who(r.email), t = S.titles.find(x => x.id === r.titleId); return `<div class="req"><p><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}${w.role ? ' · ' + esc(ROLES[w.role]) : ''}</span></p><p>wants to watch <b>${esc(t.title)}</b> · <span class="muted">${ago(r.ts)}</span></p><span class="acts"><button class="btn sm pri" data-act="approve" data-id="${esc(r.id)}">Approve</button><button class="btn sm" data-act="deny" data-id="${esc(r.id)}">Decline</button></span></div>`; }).join('') : '<p class="muted" style="margin:0">Nothing waiting.</p>'}</div>
+      <div class="panel"><h2>Recent viewing</h2>${feed.length ? `<ul class="feed">${feed.map(x => { const w = who(x.email); return `<li><span class="av">${esc(initials(w.name))}</span><span><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}</span><br>${Math.min(100, Math.round(x.v.maxPos / dur(x.t) * 100))}% of ${esc(x.t.title)} · <span class="muted">${ago(x.v.last)}</span></span></li>`; }).join('')}</ul>` : '<p class="muted" style="margin:0">Plays appear here as they happen.</p>'}</div></div></div></section>`;
+}
+function viewersModal(id) {
+  const t = S.titles.find(x => x.id === id), rows = Object.entries(S.views[t.id] || {}).sort((a, b) => b[1].last - a[1].last);
+  const d = modal(`<div class="pad"><h2>${esc(t.title)}: viewers</h2><p class="muted">${rows.length} viewer${rows.length === 1 ? '' : 's'}. Withdrawing access stops playback at the viewer's next attempt.</p>
+    ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Viewer</th><th>Plays</th><th>Watched</th><th>Last</th><th></th></tr></thead><tbody>${rows.map(([e, v]) => { const w = S.users[e] || { name: e, company: '', role: '' }; const c = Math.min(100, Math.round(v.maxPos / dur(t) * 100)); return `<tr><td class="first"><b>${esc(w.name)}</b><br><small class="muted">${esc(w.company)}${w.role ? ' · ' + esc(ROLES[w.role]) : ''}</small></td><td data-l="Plays" class="num">${v.plays}${t.maxPlays ? ' / ' + t.maxPlays : ''}</td><td data-l="Watched"><span class="cbar"><i><b style="width:${c}%"></b></i><span class="num">${c}%</span></span></td><td data-l="Last" class="num">${ago(v.last)}</td><td data-l=""><button class="btn sm" data-act="revoke" data-id="${esc(t.id)}" data-e="${esc(e)}">${v.revoked ? 'Restore' : 'Withdraw'}</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p>No plays yet.</p>'}</div>`);
+  d.querySelector('.modal').style.width = 'min(760px,100%)';
+}
+function editModal(id) {
+  const u = me(), ex = S.titles.find(x => x.id === id);
+  const t = ex ? JSON.parse(JSON.stringify(ex)) : { id: 'u' + uid(), title: '', orig: '', country: '', region: 'europe', lang: '', subs: ['en'], kind: 'Feature', genre: '', g: 'drama', year: new Date().getFullYear(), runtime: 100, coll: 'fyc', dist: u.company, motif: MOTIFS[Math.floor(Math.random() * 8)], pal: Object.keys(PAL)[Math.floor(Math.random() * 8)], logline: '', director: '', cast: '', cats: [], access: A('roles', ['voter']), expires: addDays(30), maxPlays: 3, nda: true, status: 'live', video: false };
+  let file = null;
+  const opt = (o, sel) => Object.entries(o).map(([k, l]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${l}</option>`).join('');
+  const d = modal(`<div class="pad"><h2>${ex ? 'Edit title' : 'Add a title'}</h2><div class="ed"><form id="edF" class="f">
+    <div class="two"><label>English title <input id="e-title" required maxlength="60" value="${esc(t.title)}"></label><label>Original title <input id="e-orig" maxlength="80" value="${esc(t.orig)}"></label></div>
+    <div class="three"><label>Country <input id="e-country" required maxlength="40" value="${esc(t.country)}"></label><label>Region <select id="e-region">${opt(REGIONS, t.region)}</select></label><label>Original language <input id="e-lang" maxlength="60" value="${esc(t.lang)}"></label></div>
+    <div><span class="muted" style="font-size:13px;font-weight:600">Subtitles</span><div id="e-subs" style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px">${Object.entries(SUBL).map(([k, l]) => `<label class="chk"><input type="checkbox" value="${k}"${(t.subs || []).includes(k) ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>
+    <div class="three"><label>Format <select id="e-kind">${KINDS.map(k => `<option${k === t.kind ? ' selected' : ''}>${k}</option>`).join('')}</select></label><label>Year <input id="e-year" type="number" min="1900" max="2100" value="${t.year}"></label><label>Runtime, min <input id="e-rt" type="number" min="1" max="600" value="${t.runtime}"></label></div>
+    <div class="three"><label>Genre <input id="e-genre" maxlength="40" value="${esc(t.genre)}"></label><label>Genre row <select id="e-g">${opt(GEN, t.g)}</select></label><label>Collection <select id="e-coll">${opt(COLL, t.coll)}</select></label></div>
+    <label>Synopsis <textarea id="e-log" maxlength="280">${esc(t.logline)}</textarea></label>
+    <div class="two"><label>Director <input id="e-dir" maxlength="80" value="${esc(t.director)}"></label><label>Cast, comma separated <input id="e-cast" maxlength="160" value="${esc(t.cast)}"></label></div>
+    <p class="muted" style="margin:-6px 0 0;font-size:13px">Each cast name gets a talent profile, or links to the actor's existing one.</p>
+    <label>Award categories, comma separated <input id="e-cats" maxlength="200" value="${esc((t.cats || []).join(', '))}"></label>
+    <label>Who can watch <select id="e-mode">${opt({ all: 'All members', roles: 'Members with these roles', invite: 'Invite list only' }, t.access.mode)}</select></label>
+    <div id="e-roles" style="display:flex;flex-wrap:wrap;gap:6px 16px">${Object.entries(ROLES).filter(([k]) => WATCH.includes(k)).map(([k, l]) => `<label class="chk"><input type="checkbox" value="${k}"${t.access.roles.includes(k) ? ' checked' : ''}> ${l}</label>`).join('')}</div>
+    <label>Invite list: emails or whole domains like @company.com, one per line <textarea id="e-inv">${esc(t.access.invites.join('\n'))}</textarea></label>
+    <div class="three"><label>Available until <input id="e-exp" type="date" value="${t.expires}"></label><label>Plays per viewer <input id="e-plays" type="number" min="0" max="20" value="${t.maxPlays}"></label><label class="chk" style="align-self:end;min-height:44px"><input id="e-nda" type="checkbox"${t.nda ? ' checked' : ''}> Confidential</label></div>
+    <label>Video file, optional <input id="e-file" type="file" accept="video/*"></label><p class="muted" style="margin:-6px 0 0;font-size:13px">${t.video ? 'A file is uploaded. Choosing another replaces it.' : 'Without a file, the player shows a generated stand-in.'} Files are kept in this browser for the prototype.</p>
+    <div class="acts"><button class="btn pri" type="submit">${ex ? 'Save changes' : 'Submit for approval'}</button>${ex ? `<button class="btn" type="button" id="e-del">Delete</button>` : ''}${t.video ? `<button class="btn" type="button" id="e-rmv">Remove file</button>` : ''}</div>
+  </form><div class="prev"><div class="p" id="e-prev"></div><p class="muted" style="font-size:13px;margin:12px 0 6px">Artwork</p><div class="swatches" id="e-pal">${Object.entries(PAL).map(([k, p]) => `<button type="button" data-pal="${k}" aria-label="${k}" aria-pressed="${k === t.pal}" style="background:${p[1]}"></button>`).join('')}</div>
+  <label class="f" style="margin-top:10px"><select id="e-motif" aria-label="Motif">${MOTIFS.map(m => `<option${m === t.motif ? ' selected' : ''}>${m}</option>`).join('')}</select></label></div></div></div>`);
+  d.querySelector('.modal').style.width = 'min(940px,100%)';
+  const val = s => $(s, d).value;
+  const read = () => { t.title = val('#e-title').trim(); t.orig = val('#e-orig').trim() || t.title; t.country = val('#e-country').trim(); t.region = val('#e-region'); t.lang = val('#e-lang').trim() || 'Original language'; t.subs = $$('#e-subs input:checked', d).map(i => i.value); t.kind = val('#e-kind'); t.year = +val('#e-year') || t.year; t.runtime = Math.max(1, +val('#e-rt') || 90); t.genre = val('#e-genre').trim() || t.kind; t.g = val('#e-g'); t.coll = val('#e-coll'); t.logline = val('#e-log').trim(); t.director = val('#e-dir').trim(); t.cast = val('#e-cast').trim(); t.cats = val('#e-cats').split(',').map(s => s.trim()).filter(Boolean); t.access = { mode: val('#e-mode'), roles: $$('#e-roles input:checked', d).map(i => i.value), invites: val('#e-inv').split(/[\n,]/).map(s => s.trim()).filter(Boolean) }; t.expires = val('#e-exp') || t.expires; t.maxPlays = Math.max(0, +val('#e-plays') || 0); t.nda = $('#e-nda', d).checked; t.motif = val('#e-motif'); };
+  const prev = () => { read(); $('#e-prev', d).innerHTML = art({ ...t, title: t.title || 'Untitled' }, 'thumb'); $('#e-roles', d).hidden = t.access.mode !== 'roles'; };
+  prev(); $('#edF', d).addEventListener('input', prev); $('#e-motif', d).onchange = prev;
+  $('#e-pal', d).onclick = e => { const b = e.target.closest('[data-pal]'); if (!b) return; t.pal = b.dataset.pal; $$('#e-pal button', d).forEach(x => x.setAttribute('aria-pressed', x === b)); prev(); };
+  $('#e-file', d).onchange = e => { file = e.target.files[0] || null; };
+  const del = $('#e-del', d); if (del) del.onclick = () => { if (del.dataset.c) { S.titles = S.titles.filter(x => x.id !== t.id); delete S.views[t.id]; S.requests = S.requests.filter(r => r.titleId !== t.id); S.people.forEach(p => p.credits = p.credits.filter(c => c.titleId !== t.id)); vidDel(t.id); save(); closeModal(); render(); toast('Title deleted'); } else { del.dataset.c = 1; del.textContent = 'Tap again to delete'; } };
+  const rmv = $('#e-rmv', d); if (rmv) rmv.onclick = () => { vidDel(t.id); ex.video = false; save(); rmv.remove(); toast('File removed'); };
+  $('#edF', d).onsubmit = async e => {
+    e.preventDefault(); read(); if (!t.title || !t.country) return;
+    if (t.access.mode === 'roles' && !t.access.roles.length) return toast('Pick at least one role, or choose another audience');
+    if (file) { try { await vidPut(t.id, file); t.video = true; } catch (err) { toast('This browser could not store the file'); } }
+    if (ex) Object.assign(ex, t); else S.titles.unshift({ ...t, status: 'review', added: addDays(0) });
+    syncCast(t);
+    save(); closeModal(); render(); toast(ex ? 'Saved' : `${t.title} was sent to 11:11 for approval`);
+  };
+}
+
+/* ---------- who's watching ---------- */
+let applied = '';
+function admit(a) {
+  S.users[a.email] = { email: a.email, name: a.name, company: a.company, role: a.role };
+  if (a.role === 'actor') { const p = byName(a.name); if (p) { if (!p.user) p.user = a.email; } else S.people.push({ ...newPerson(a.name, { country: a.country }, 'p' + uid()), user: a.email }); }
+}
+function renderWho() {
+  const mine = S.apps.filter(a => a.mine), guests = mine.filter(a => a.status === 'approved' && S.users[a.email]), pend = mine.filter(a => a.status !== 'approved');
+  const prof = (email, name, role, company, col) => `<button class="prof" data-demo="${esc(email)}"><span class="sq">${face(col)}</span><b>${esc(name.split(' ')[0])}</b><small>${esc(ROLES[role])}<br>${esc(company)}</small></button>`;
+  app.innerHTML = `<section class="who"><span class="logo">${I.star}<span>SIDUS</span><small>by 11:11</small></span><div class="who-in"><h1>Who's watching?</h1><p class="muted" style="margin:0">Actors from everywhere in the world, and the international films they're in.</p>
+    <div class="profs">${DEMO.map(u => prof(u.email, u.name, u.role, u.company, u.col)).join('')}${guests.map(a => prof(a.email, a.name, a.role, a.company, COLS[hash(a.email) % COLS.length])).join('')}
+      ${pend.map(a => `<div class="prof wait"><span class="sq">${face('#3a3a40')}</span><b>${esc(a.name.split(' ')[0])}</b><small>${a.status === 'declined' ? 'Application declined' : 'Application under review'}</small></div>`).join('')}
+      <button class="prof" data-act="addprof"><span class="sq">+</span><b>Apply for access</b><small>Industry guests</small></button></div>
+    ${applied ? `<p class="okmsg" role="status">Application received, ${esc(applied)}. The 11:11 team reviews every request, and your profile appears here once it is approved.</p>` : ''}
+    ${addProf ? `<form id="applyF" class="f apply"><h2>Apply as an industry guest</h2><p class="muted" style="margin:0">Sidus is open to people working in film and television. Tell us who you are and the 11:11 team will review your application.</p>
+    <div class="two"><label>Full name <input id="a-name" required maxlength="60" autocomplete="name"></label><label>Work email <input id="a-email" type="email" required maxlength="80" autocomplete="email"></label></div>
+    <div class="two"><label>Company or organisation <input id="a-co" required maxlength="60" autocomplete="organization"></label><label>I am applying as <select id="a-role">${Object.entries(ROLES).filter(([k]) => k !== 'admin').map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label></div>
+    <div class="two"><label>Country <input id="a-country" required maxlength="40" autocomplete="country-name"></label><label>Professional link <input id="a-link" maxlength="160" placeholder="Company site, IMDb or LinkedIn page"></label></div>
+    <label>What brings you to Sidus? <textarea id="a-note" maxlength="400" placeholder="e.g. Casting a co-production shooting in Lisbon next spring"></textarea></label>
+    <label class="chk"><input type="checkbox" id="a-ok" required> I work in the film or television industry and accept the confidentiality terms for screeners.</label>
+    <div class="acts"><button class="btn pri" type="submit">Send application</button><button class="btn" type="button" data-act="addprof">Cancel</button></div></form>` : ''}
+    <p class="muted" style="font-size:13px;margin:22px 0 0">Prototype: sample profiles and no real sign-in yet. Open the 11:11 profile to review applications.</p></div></section>`;
+  const f = $('#applyF'); if (f) f.onsubmit = e => {
+    e.preventDefault(); const v = id => $(id).value.trim(), email = v('#a-email').toLowerCase();
+    if (S.users[email] || S.apps.some(a => a.email === email && a.status === 'pending')) return toast(S.users[email] ? 'That email already has a profile on Sidus' : 'An application from that email is already waiting');
+    S.apps.push({ id: uid(), name: v('#a-name'), email, company: v('#a-co'), role: $('#a-role').value, country: v('#a-country'), link: v('#a-link'), note: v('#a-note'), ts: Date.now(), status: 'pending', mine: true });
+    applied = v('#a-name').split(' ')[0]; addProf = false; save(); render(); scrollTo(0, 0);
+  };
+}
+function adminHTML(u) {
+  const wait = S.apps.filter(a => a.status === 'pending').sort((a, b) => a.ts - b.ts), done = S.apps.filter(a => a.status !== 'pending').sort((a, b) => b.ts - a.ts);
+  const n = k => S.apps.filter(a => a.status === k).length, films = S.titles.filter(t => t.status === 'review');
+  return `<section class="studio"><div class="st-head"><div><p class="muted" style="margin:0 0 6px">Admissions · 11:11</p><h1>Approvals</h1></div></div>
+    <div class="kpis"><div class="kpi"><b>${films.length}</b><span>Films to approve</span></div><div class="kpi"><b>${wait.length}</b><span>Guests to review</span></div><div class="kpi"><b>${n('approved')}</b><span>Approved</span></div><div class="kpi"><b>${n('declined')}</b><span>Declined</span></div><div class="kpi"><b>${Object.keys(S.users).length}</b><span>Members</span></div><div class="kpi"><b>${S.people.length}</b><span>Actor profiles</span></div><div class="kpi"><b>${S.titles.length}</b><span>Titles</span></div></div>
+    <div class="st-grid"><div style="display:grid;gap:22px"><div class="panel" id="filmQ"><h2>Films waiting to go online <span class="muted" style="font-weight:400">${films.length}</span></h2>
+      ${films.map(t => `<div class="req"><div class="tt"><span class="th">${art(t, 'thumb', false)}</span><span><b>${esc(t.title)}</b><small>${esc(t.country)} · ${esc(t.lang)} · ${hm(t.runtime)} · submitted by ${esc(t.dist)}</small></span></div>${t.logline ? `<p>${esc(t.logline)}</p>` : ''}<p class="muted">${t.cast ? 'Cast: ' + esc(t.cast) + '. ' : ''}${t.video ? 'Video file uploaded.' : 'No video file yet.'}</p><span class="acts"><button class="btn sm" data-open="${esc(t.id)}">Preview</button><button class="btn sm pri" data-act="film-ok" data-id="${esc(t.id)}">Approve and put online</button><button class="btn sm" data-act="film-no" data-id="${esc(t.id)}">Decline</button></span></div>`).join('') || '<p class="muted" style="margin:0">No films waiting. Titles submitted by sales agents land here before they go online.</p>'}</div>
+    <div class="panel" id="guestQ"><h2>Guest applications <span class="muted" style="font-weight:400">${wait.length}</span></h2>
+      ${wait.map(a => `<div class="req"><p><b>${esc(a.name)}</b> <span class="muted">${esc(ROLES[a.role] || a.role)} · ${esc(a.company)} · ${esc(a.country)}</span></p>${a.note ? `<p>“${esc(a.note)}”</p>` : ''}<p class="muted" style="overflow-wrap:anywhere">${esc(a.email)}${a.link ? ' · ' + esc(a.link) : ''} · applied ${ago(a.ts)}</p><span class="acts"><button class="btn sm pri" data-act="app-ok" data-id="${esc(a.id)}">Approve</button><button class="btn sm" data-act="app-no" data-id="${esc(a.id)}">Decline</button></span></div>`).join('') || '<p class="muted" style="margin:0">No applications waiting.</p>'}</div></div>
+    <div class="panel"><h2>Decided</h2>${done.map(a => `<div class="req"><p><b>${esc(a.name)}</b> <span class="muted">${esc(ROLES[a.role] || a.role)} · ${esc(a.company)}</span></p><p><span class="pill ${a.status === 'approved' ? '' : 'no'}">${a.status === 'approved' ? 'Approved' : 'Declined'}</span></p></div>`).join('') || '<p class="muted" style="margin:0">Approved and declined applications appear here.</p>'}</div></div></section>`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-go],[data-open],[data-play],[data-act],[data-demo],[data-scroll],[data-region],[data-genre],[data-person],#meBtn');
+  if (!b || b.closest('.player')) { if (menuOpen && !e.target.closest('#menu')) { menuOpen = false; render(); } return; }
+  clearTimeout(hovT);
+  if (b.id === 'meBtn') { menuOpen = !menuOpen; return render(); }
+  if (b.dataset.demo) { S.me = b.dataset.demo; save(); return go(landing(S.users[S.me].role)); }
+  if (b.dataset.go) return go(b.dataset.go);
+  if (b.hasAttribute('data-region')) { region = b.dataset.region; if (!region) genre = ''; return render(); }
+  if (b.hasAttribute('data-genre')) { genre = genre === b.dataset.genre ? '' : b.dataset.genre; return render(); }
+  if (b.dataset.scroll) { const r = b.parentElement.querySelector('.rail'); return r.scrollBy({ left: +b.dataset.scroll * r.clientWidth * .85, behavior: 'smooth' }); }
+  if (b.dataset.open) return openTitle(b.dataset.open);
+  if (b.dataset.person) return openPerson(b.dataset.person);
+  if (b.dataset.play) return play(b.dataset.play, !!b.dataset.restart);
+  const a = b.dataset.act, u = me(), id = b.dataset.id, inModal = !!b.closest('#scrim');
+  if (a === 'short') { const L = S.short[u.email] = S.short[u.email] || []; const i = L.indexOf(id); i < 0 ? L.push(id) : L.splice(i, 1); save(); const y = scrollY; render(); scrollTo(0, y); toast(i < 0 ? 'Added to your shortlist' : 'Removed from your shortlist'); return openPerson(id); }
+  if (a === 'enquire') { const p = person(id); S.enq.push({ id: uid(), personId: id, from: u.email, ts: Date.now(), status: 'new' }); save(); toast(`Enquiry sent to ${p.agent && S.users[p.agent] ? S.users[p.agent].name : p.name}`); return openPerson(id); }
+  if (a === 'reel') return playReel(id);
+  if (a === 'editp') return editPerson(id);
+  if (a === 'newp') return editPerson(null);
+  if (a === 'answered') { S.enq.find(x => x.id === id).status = 'answered'; save(); toast('Marked as answered'); return render(); }
+  if (a === 'addprof') { addProf = !addProf; applied = ''; render(); const n = $('#a-name'); if (n) { n.focus(); n.scrollIntoView({ block: 'center' }); } return; }
+  if (a === 'film-ok' || a === 'film-no' || a === 'resubmit') { const t = S.titles.find(x => x.id === id); t.status = a === 'film-ok' ? 'live' : a === 'film-no' ? 'declined' : 'review'; if (a === 'film-ok') t.added = addDays(0); save(); toast(a === 'film-ok' ? `${t.title} is now online` : a === 'film-no' ? `${t.title} was declined` : `${t.title} was sent to 11:11 again`); return render(); }
+  if (a === 'app-ok' || a === 'app-no') { const ap = S.apps.find(x => x.id === id); ap.status = a === 'app-ok' ? 'approved' : 'declined'; if (a === 'app-ok') admit(ap); save(); toast(a === 'app-ok' ? ap.name + ' is approved and can now sign in' : 'Application declined'); return render(); }
+  if (a === 'logout') { S.me = null; menuOpen = false; save(); return render(); }
+  if (a === 'reset') { if (!b.dataset.c) { b.dataset.c = 1; b.textContent = 'Tap again to reset'; return; } S = seed(); save(); menuOpen = false; toast('Demo data restored'); return render(); }
+  if (a === 'list') { const L = S.lists[u.email] = S.lists[u.email] || []; const i = L.indexOf(id); i < 0 ? L.push(id) : L.splice(i, 1); save(); const y = scrollY; render(); scrollTo(0, y); toast(i < 0 ? 'Added to My list' : 'Removed from My list'); if (inModal) openTitle(curTitle); return; }
+  if (a === 'request') { const t = S.titles.find(x => x.id === id); S.requests.push({ id: uid(), titleId: id, email: u.email, ts: Date.now(), status: 'pending' }); save(); const y = scrollY; render(); scrollTo(0, y); toast(`Request sent to ${t.dist}`); if (inModal) openTitle(curTitle); return; }
+  if (a === 'new') return editModal(null);
+  if (a === 'edit') return editModal(id);
+  if (a === 'viewers') return viewersModal(id);
+  if (a === 'pause') { const t = S.titles.find(x => x.id === id); t.status = t.status === 'paused' ? 'live' : 'paused'; save(); toast(t.status === 'paused' ? `${t.title} paused for all viewers` : `${t.title} is live again`); return render(); }
+  if (a === 'approve' || a === 'deny') { const r = S.requests.find(x => x.id === id); r.status = a === 'approve' ? 'approved' : 'denied'; if (a === 'approve') { const t = S.titles.find(x => x.id === r.titleId); if (!t.access.invites.includes(r.email)) t.access.invites.push(r.email); } save(); toast(a === 'approve' ? 'Approved, the viewer can watch now' : 'Request declined'); return render(); }
+  if (a === 'revoke') { const v = S.views[id][b.dataset.e]; v.revoked = !v.revoked; save(); render(); toast(v.revoked ? 'Access withdrawn' : 'Access restored'); return viewersModal(id); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#scrim') && !$('.player')) closeModal(); });
+let lastWide = innerWidth > 720; window.addEventListener('resize', () => { killHover(); const w = innerWidth > 720; if (w !== lastWide && view === 'home' && !q && me() && !$('.player') && !$('#scrim')) { lastWide = w; render(); } });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS.includes(h) && h !== view) go(h); });
+
+try { S = JSON.parse(localStorage.getItem(LS)); } catch (e) { S = null; }
+if (!S || S.v !== 5) S = seed();
+render();
+}
+</script>
+</body>
+</html>
