@@ -48,7 +48,7 @@ try {
 
   // Request access
   await p.goto(URL + '/request');
-  await p.fill('[name=name]', 'Ines Duarte'); await p.fill('[name=email]', 'ines@duartecasting.test'); await p.fill('[name=company]', 'Duarte Casting'); await p.selectOption('[name=role]', 'casting'); await p.fill('[name=country]', 'Portugal'); await p.fill('[name=note]', '<b>Casting</b> a series in Porto.');
+  await p.fill('[name=name]', 'Ines Duarte'); await p.fill('[name=email]', 'ines@duartecasting.test'); await p.fill('[name=company]', 'Duarte Casting'); await p.check('[name=role][value=casting]'); await p.fill('[name=country]', 'Portugal'); await p.fill('[name=note]', '<b>Casting</b> a series in Porto.');
   await p.fill('[name=pw]', 'short'); await p.fill('[name=pw2]', 'short'); await p.check('[name=terms]');
   await p.evaluate(() => document.querySelector('[name=pw]').removeAttribute('minlength'));
   await p.click('button.pri');
@@ -56,6 +56,8 @@ try {
   await p.fill('[name=pw]', 'ines-password-1'); await p.fill('[name=pw2]', 'ines-password-1'); await p.check('[name=terms]');
   await p.click('button.pri');
   check((await text('h1')).includes('Request received'), 'request received');
+  await p.goto(URL + '/request');
+  check((await p.$$('.kinds .kind')).length === 9 && (await text('.kinds')).includes('Sales agent') && (await text('.kinds')).includes('Add films'), 'request page lists the nine kinds of account with what each can do');
 
   // Log in before approval: right password says "being reviewed", wrong password says nothing useful
   const login = async (email, pw) => { await p.goto(URL + '/login'); await p.fill('[name=email]', email); await p.fill('[name=pw]', pw); await p.click('button.pri'); };
@@ -96,6 +98,16 @@ try {
   await login('ines@duartecasting.test', 'ines-password-1');
   const ctx2 = await b.newContext(); const a = await ctx2.newPage();
   await a.goto(URL + '/login'); await a.fill('[name=email]', 'team@1111.test'); await a.fill('[name=pw]', 'admin-password-1'); await a.click('button.pri');
+  // the 11:11 team changes a member's kind of account; nobody can be made an admin this way
+  await a.selectOption('.row:has-text("Ines Duarte") select[name=role]', 'pr');
+  await a.click('.row:has-text("Ines Duarte") button[value=role]');
+  check((await a.textContent('.ok')).includes('Publicist') && (await a.textContent('#k-pr + .row')).includes('Ines Duarte'), 'admin changes a kind of account, and members are grouped by kind');
+  await p.goto(URL + '/'); await p.waitForSelector('.studio', { timeout: 8000 }).catch(() => {});
+  check(await p.evaluate(() => window.SIDUS_USER && window.SIDUS_USER.role === 'pr' && !!document.querySelector('.studio') && document.body.classList.contains('desk')), 'the member gets the space of their new kind at once');
+  const tok = await a.getAttribute('.row:has-text("Ines Duarte") input[name=csrf]', 'value');
+  await ctx2.request.post(URL + '/admin', { form: { csrf: tok, email: 'ines@duartecasting.test', do: 'role', role: 'admin' } });
+  await a.goto(URL + '/admin');
+  check((await a.inputValue('.row:has-text("Ines Duarte") select[name=role]')) === 'pr', 'a member cannot be turned into an admin');
   await a.click('.row:has-text("Ines Duarte") button[value=suspend]');
   await p.goto(URL + '/');
   check(!(await p.content()).includes('The Salt Year'), 'suspended member is signed out at once');

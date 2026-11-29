@@ -30,7 +30,19 @@ if (preg_match('#^fonts/([a-z0-9-]+\.woff2)$#', $reqPath, $fm) && is_file(__DIR_
 }
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'POST'], true)) { http_response_code(405); header('Allow: GET, HEAD, POST'); exit; }
 
-const ROLES = ['voter' => 'Awards voter', 'programmer' => 'Festival programmer', 'buyer' => 'Acquisitions buyer', 'press' => 'Journalist or critic', 'casting' => 'Casting director', 'rights' => 'Sales agent', 'agent' => 'Talent agent', 'pr' => 'Publicist / PR', 'actor' => 'Actor'];
+const ROLES = ['rights' => 'Sales agent', 'agent' => 'Talent agent', 'pr' => 'Publicist / PR', 'casting' => 'Casting director', 'actor' => 'Actor', 'press' => 'Journalist or critic', 'buyer' => 'Acquisitions buyer', 'programmer' => 'Festival programmer', 'voter' => 'Awards voter'];
+/* what each kind of account is for, shown when someone asks for access */
+const ROLE_HELP = [
+    'rights' => 'Add films, choose who can watch them and see who did.',
+    'agent' => 'Keep a roster, edit your actors’ pages and answer casting enquiries.',
+    'pr' => 'Manage your clients’ headshots and pages, and receive interview requests.',
+    'casting' => 'Watch, search actors by language and availability, shortlist and enquire.',
+    'actor' => 'Have your own page and watch the films you are in.',
+    'press' => 'Watch press screenings, read press kits and request interviews.',
+    'buyer' => 'Watch market premieres, with the rights available and box office.',
+    'programmer' => 'Watch festival titles and follow selections.',
+    'voter' => 'Watch the award contenders.',
+];
 const DUMMY_HASH = '$2y$10$.vGA1O9wmRjrwAVXD98HNOgsNpDczlqm3Jq7KnEd1rVAGv3Fykk1a';
 
 function e(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
@@ -153,7 +165,7 @@ footer{padding:16px var(--g) calc(24px + env(safe-area-inset-bottom,0px));border
 .btn.pri{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);font-weight:var(--pfw)}
 .btn.sm{min-height:40px;padding:0 16px}
 .card{width:min(100%,480px);background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(24px,4vw,40px)}
-.card.wide{width:min(100%,680px)}
+.card.wide{width:min(100%,720px)}
 .card h1{font-size:clamp(34px,4vw,44px)}
 form.f{display:grid;gap:16px;margin-top:20px}
 label{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--mute)}
@@ -175,7 +187,24 @@ textarea{min-height:88px;resize:vertical}
 .hero p{font-size:clamp(16px,1.5vw,19px);color:var(--mute);max-width:56ch;margin:18px 0 28px}
 .hero p.lab{font-size:var(--lfs);max-width:none;margin:0 0 14px}
 .cta{display:flex;flex-wrap:wrap;gap:10px}
+.kinds{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
+.kinds legend{padding:0;margin-bottom:8px;font-size:13px;font-weight:500;color:var(--mute)}
+.kind{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line2);border-radius:var(--rf);color:var(--ink);cursor:pointer}
+.kind input{flex:none;width:18px;min-height:18px;height:18px;margin-top:2px;padding:0;accent-color:var(--pri)}
+.kind b{display:block;font-size:15px;font-weight:600}
+.kind small{display:block;margin-top:2px;font-size:13px;line-height:1.4;font-weight:400;color:var(--mute)}
+.kind:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .adm{width:min(100%,1040px);align-self:start}
+.adm a:not(.btn){color:var(--acc)}
+.kindsum{display:flex;flex-wrap:wrap;gap:6px 20px;margin:4px 0 6px;font-size:14px}
+.kindsum a{text-decoration:none}
+.kindsum b{color:var(--ink)}
+.grp{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);font-family:var(--font);font-size:13px;font-weight:600;letter-spacing:0;color:var(--mute)}
+.grp span{font-weight:400}
+.grp+.row{border-top:0;padding-top:8px}
+.row form.kindf{align-items:center;margin-top:8px}
+label.inl{display:flex;align-items:center;gap:10px;font-size:13px}
+label.inl select{width:auto;min-height:40px;padding:6px 12px}
 .adm h1{font-size:clamp(32px,4vw,40px)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:20px;margin:22px 0 20px}
 .kpi{background:var(--card);border-radius:var(--r);padding:22px 26px}
@@ -290,7 +319,7 @@ if ($path === 'request') {
         $pw = (string) ($_POST['pw'] ?? '');
         if (hits('req:' . ip(), 3600) >= 5) $err = 'Too many requests from this connection. Please try again in an hour.';
         elseif (strlen($f['name']) < 2 || !filter_var($f['email'], FILTER_VALIDATE_EMAIL) || $f['company'] === '' || $f['country'] === '') $err = 'Please fill in your name, a valid work email, your company and your country.';
-        elseif (!isset(ROLES[$f['role']])) $err = 'Please choose the role you are applying as.';
+        elseif (!isset(ROLES[$f['role']])) $err = 'Please choose your kind of account.';
         elseif (strlen($pw) < 10 || strlen($pw) > 200) $err = 'Choose a password of at least 10 characters.';
         elseif ($pw !== (string) ($_POST['pw2'] ?? '')) $err = 'The two passwords are different.';
         elseif (empty($_POST['terms'])) $err = 'Please confirm that you work in the industry and accept the confidentiality terms.';
@@ -309,12 +338,13 @@ if ($path === 'request') {
         exit;
     }
     $v = fn(string $k) => e(post($k, 600));
-    $opts = ''; foreach (ROLES as $k => $l) $opts .= '<option value="' . $k . '"' . (post('role', 20) === $k ? ' selected' : '') . '>' . e($l) . '</option>';
+    $kinds = ''; foreach (ROLES as $k => $l) $kinds .= '<label class="kind"><input type="radio" name="role" value="' . $k . '" required' . (post('role', 20) === $k ? ' checked' : '') . '><span><b>' . e($l) . '</b><small>' . e(ROLE_HELP[$k]) . '</small></span></label>';
     page('Request access', '<div class="card wide"><h1>Request access</h1><p class="muted">Sidus is open to people working in film and television. Tell us who you are and the 11:11 team will review your request.</p>' . ($err ? '<p class="err" role="alert">' . e($err) . '</p>' : '')
         . '<form class="f" method="post" action="/request">' . csrf_field()
         . '<div class="two"><label>Full name <input name="name" required maxlength="80" autocomplete="name" value="' . $v('name') . '"></label><label>Work email <input name="email" type="email" required maxlength="190" autocomplete="email" value="' . $v('email') . '"></label></div>'
-        . '<div class="two"><label>Company or organisation <input name="company" required maxlength="80" autocomplete="organization" value="' . $v('company') . '"></label><label>I am applying as <select name="role" required>' . $opts . '</select></label></div>'
-        . '<div class="two"><label>Country <input name="country" required maxlength="60" autocomplete="country-name" value="' . $v('country') . '"></label><label>Professional link, optional <input name="link" maxlength="200" placeholder="Company site, IMDb or LinkedIn page" value="' . $v('link') . '"></label></div>'
+        . '<div class="two"><label>Company or organisation <input name="company" required maxlength="80" autocomplete="organization" value="' . $v('company') . '"></label><label>Country <input name="country" required maxlength="60" autocomplete="country-name" value="' . $v('country') . '"></label></div>'
+        . '<fieldset class="kinds"><legend>Your kind of account</legend>' . $kinds . '</fieldset>'
+        . '<div class="two" style="grid-template-columns:1fr"><label>Professional link, optional <input name="link" maxlength="200" placeholder="Company site, IMDb or LinkedIn page" value="' . $v('link') . '"></label></div>'
         . '<label>What brings you to Sidus? <textarea name="note" maxlength="600">' . $v('note') . '</textarea></label>'
         . '<div class="two"><label>Choose a password, at least 10 characters <input name="pw" type="password" required minlength="10" autocomplete="new-password"></label><label>Password again <input name="pw2" type="password" required autocomplete="new-password"></label></div>'
         . '<label class="chk"><input type="checkbox" name="terms" value="1" required> <span>I work in the film or television industry. I will not share my access, and I will not record or pass on anything I watch here.</span></label>'
@@ -338,6 +368,13 @@ if ($path === 'admin') {
                 audit($me['email'], $do . ' ' . $t['email']);
                 if ($set === 'approved') send($t['email'], 'Your access to Sidus is approved', 'Hello ' . $t['name'] . ",\n\nYour request to join Sidus by 11:11 has been approved. Log in with the email and password you chose:\n" . site_url() . "/login\n\nThe 11:11 team");
                 $flash = $t['name'] . ': ' . $set . '.';
+            } elseif ($do === 'role') {
+                $nr = post('role', 20);
+                if (isset(ROLES[$nr]) && $nr !== $t['role']) { // ROLES has no admin entry, so nobody can be promoted to the 11:11 team here
+                    db()->prepare('UPDATE users SET role = ? WHERE email = ?')->execute([$nr, $t['email']]);
+                    audit($me['email'], 'changed ' . $t['email'] . ' from ' . $t['role'] . ' to ' . $nr);
+                    $flash = $t['name'] . ' is now: ' . ROLES[$nr] . '.';
+                }
             } elseif ($do === 'remove' && $t['status'] !== 'approved') {
                 db()->prepare('DELETE FROM users WHERE email = ?')->execute([$t['email']]);
                 audit($me['email'], 'removed ' . sha1($t['email']));
@@ -352,15 +389,24 @@ if ($path === 'admin') {
         $b = ''; foreach ($acts as [$do, $label, $pri]) $b .= $btn($u['email'], $do, $label, $pri);
         return '<div class="row"><p><b>' . e($u['name']) . '</b> <span class="muted">' . e(ROLES[$u['role']] ?? $u['role']) . ' · ' . e($u['company']) . ' · ' . e($u['country']) . '</span></p>'
             . ($u['note'] ? '<p>“' . e($u['note']) . '”</p>' : '') . '<p class="muted">' . e($u['email']) . ($u['link'] ? ' · ' . e($u['link']) : '') . ' · requested ' . e(date('j M Y, H:i', (int) $u['created'])) . ($u['last_login'] ? ' · last login ' . e(date('j M Y', (int) $u['last_login'])) : '') . '</p>'
-            . '<form method="post" action="/admin">' . csrf_field() . '<input type="hidden" name="email" value="' . e($u['email']) . '">' . $b . '</form></div>';
+            . '<form method="post" action="/admin">' . csrf_field() . '<input type="hidden" name="email" value="' . e($u['email']) . '">' . $b . '</form>'
+            . '<form method="post" action="/admin" class="kindf">' . csrf_field() . '<input type="hidden" name="email" value="' . e($u['email']) . '"><label class="inl">Kind of account <select name="role">' . implode('', array_map(fn($k) => '<option value="' . $k . '"' . ($k === $u['role'] ? ' selected' : '') . '>' . e(ROLES[$k]) . '</option>', array_keys(ROLES))) . '</select></label><button class="btn sm" name="do" value="role">Change</button></form></div>';
     };
+    /* members listed kind by kind, with a count for each */
+    $grouped = function (array $us, array $acts, string $empty) use ($card): string {
+        if (!$us) return '<p class="muted">' . $empty . '</p>';
+        $out = '';
+        foreach (ROLES as $k => $l) { $g = array_values(array_filter($us, fn($u) => $u['role'] === $k)); if ($g) $out .= '<h3 class="grp" id="k-' . $k . '">' . e($l) . ' <span>' . count($g) . '</span></h3>' . implode('', array_map(fn($u) => $card($u, $acts), $g)); }
+        return $out;
+    };
+    $sum = function (array $us): string { $o = ''; foreach (ROLES as $k => $l) { $n = count(array_filter($us, fn($u) => $u['role'] === $k)); if ($n) $o .= '<a href="#k-' . $k . '">' . e($l) . ' <b>' . $n . '</b></a>'; } return $o ? '<p class="kindsum">' . $o . '</p>' : ''; };
     $list = fn(array $us, array $acts, string $empty) => $us ? implode('', array_map(fn($u) => $card($u, $acts), $us)) : '<p class="muted">' . $empty . '</p>';
     $log = db()->query('SELECT * FROM log ORDER BY ts DESC LIMIT 25')->fetchAll();
     $pend = $by('pending'); $appr = $by('approved'); $off = array_merge($by('declined'), $by('suspended'));
     page('Admissions', '<div class="adm"><p class="muted" style="margin:0 0 6px">Admissions · 11:11</p><h1>Access requests</h1>' . ($flash ? '<p class="ok" role="status">' . e($flash) . '</p>' : '')
         . '<div class="kpis"><div class="kpi"><b>' . count($pend) . '</b><span>Waiting for review</span></div><div class="kpi"><b>' . count($appr) . '</b><span>Members</span></div><div class="kpi"><b>' . count($off) . '</b><span>Declined or suspended</span></div></div>'
         . '<div class="panel"><h2>Waiting for review</h2>' . $list($pend, [['approve', 'Approve', true], ['decline', 'Decline', false]], 'Nothing waiting.') . '</div>'
-        . '<div class="panel"><h2>Members</h2>' . $list($appr, [['suspend', 'Suspend access', false]], 'No members yet.') . '</div>'
+        . '<div class="panel"><h2>Members by kind of account</h2>' . $sum($appr) . $grouped($appr, [['suspend', 'Suspend access', false]], 'No members yet.') . '</div>'
         . '<div class="panel"><h2>Declined or suspended</h2>' . $list($off, [['approve', 'Approve', false], ['remove', 'Remove and delete details', false]], 'Nobody.') . '</div>'
         . '<div class="panel"><h2>Activity log</h2>' . implode('', array_map(fn($l) => '<div class="row"><p><span class="muted">' . e(date('j M, H:i', (int) $l['ts'])) . '</span> ' . e($l['who']) . ' ' . e($l['what']) . ' <span class="muted">· ' . e($l['ip']) . '</span></p></div>', $log)) . '</div>'
         . '<p><a class="btn" href="/">Open Sidus</a></p></div>', 'desk');

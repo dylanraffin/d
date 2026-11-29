@@ -45,7 +45,8 @@ A private screening platform that promotes actors from everywhere in the world a
 - Signed out, a visitor sees only the front door: Request access and Log in. No film data and no script is sent.
 - Passwords are hashed on the server. Forms carry one-time tokens. Five wrong passwords lock an address for 15 minutes.
 - Sessions are private to the site, expire after 2 hours idle or 12 hours, and end at once when a member is suspended.
-- `/admin` (11:11 only): approve, decline, suspend, remove with deletion of personal details, and an activity log.
+- **Kinds of account.** On the request page a person picks one of nine kinds, each with one line on what it can do: sales agent, talent agent, publicist, casting director, actor, journalist, buyer, festival programmer, awards voter. The kind decides which space they get after log-in.
+- `/admin` (11:11 only): approve, decline, suspend, remove with deletion of personal details, change a member's kind of account (never to admin), members listed kind by kind, and an activity log.
 - The application is sent only to approved members, with a one-time script nonce.
 
 What the gate does not do yet: films, profiles, lists, approvals of films and viewing figures still live in each member's browser as sample content. Moving them to the server is the next step. See `SECURITY.md`.
