@@ -266,7 +266,7 @@ td .acts{flex-wrap:nowrap}
 .feed li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
 .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;background:var(--bg);color:var(--ink)}
 .ed{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:24px}
-.ed .prev{position:sticky;top:0}
+.ed .prev{position:sticky;top:0;align-self:start}
 .ed .prev .p{aspect-ratio:16/10;border-radius:var(--rf);overflow:hidden}
 .ed .prev svg{width:100%;height:100%;display:block}
 .swatches{display:flex;flex-wrap:wrap;gap:6px}
@@ -286,6 +286,42 @@ td .acts{flex-wrap:nowrap}
 @media(max-width:1180px){.st-grid{grid-template-columns:1fr}}
 @media(max-width:900px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12.5px}.stack td.first::before{display:none}}
 @media(max-width:640px){.ed{grid-template-columns:1fr}.ed .prev{position:static;max-width:240px}.f .two,.f .three{grid-template-columns:1fr}table{font-size:13px}.panel{padding:22px 18px}.kpis{gap:12px}.kpi{padding:18px 20px}}
+.fh{font-family:var(--disp);font-weight:var(--dw);font-size:22px;line-height:1.2;margin:14px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.fh small{display:block;margin-top:4px;font-family:var(--font);font-size:13px;font-weight:400;letter-spacing:0;color:var(--mute)}
+.ups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.up{display:grid;gap:8px;align-content:start}
+.up-h{display:flex;align-items:center;gap:10px;font-size:14px}
+.req-tag{font-size:11.5px;font-weight:600;color:var(--warn)}
+.up-hint{margin:0;font-size:12.5px;line-height:1.45;color:var(--mute)}
+.f label.zone{position:relative;display:flex;align-items:center;gap:12px;min-height:84px;padding:14px 16px;border:1.5px dashed var(--line2);border-radius:var(--rf);color:var(--ink);font-weight:400;cursor:pointer}
+.f label.zone:hover,.f label.zone.over{border-color:var(--acc)}
+.zone.over{background:#8fb0ff14}
+body.desk .zone.over{background:#0071e30f}
+.zone:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+.zone svg{width:22px;height:22px;flex:none;color:var(--acc)}
+.zone b{display:block;font-size:14px;font-weight:500}
+.zone small{display:block;font-size:12px;color:var(--mute)}
+.f input.vh,.vh{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:-1px;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;opacity:0}
+.files{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.files:empty{display:none}
+.files li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 6px 6px 10px;border:1px solid var(--line);border-radius:var(--rf)}
+.fi{display:inline-grid;place-items:center;min-width:38px;height:24px;padding:0 6px;border-radius:6px;background:var(--bg);font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--mute)}
+.files b{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.files small{font-size:12px;color:var(--mute)}
+.files button{min-height:36px;padding:0 10px;border:0;background:none;color:var(--acc);font-size:13px}
+.notice{margin:0 0 18px;padding:14px 16px;border:1px solid var(--warn);border-radius:var(--rf);font-size:14.5px}
+.notice b{color:var(--warn)}
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px 20px;margin:8px 0 4px;padding:14px 16px;border-radius:var(--rf);background:var(--bg)}
+.proof .lab{margin-bottom:6px}
+.proof p{margin:0 0 4px;font-size:13.5px}
+.proof a{display:block;margin:0 0 4px;font-size:13.5px;color:var(--acc);overflow-wrap:anywhere}
+.file{display:flex;align-items:center;gap:8px;max-width:100%;min-height:32px;padding:0;border:0;background:none;color:var(--acc);font-size:13.5px;text-align:left}
+.file span:not(.fi){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file small{flex:none;color:var(--mute)}
+.miss{margin:0;font-size:13px;color:var(--warn)}
+.req.film{gap:10px;padding:18px 0}
+.stills .still{display:block;aspect-ratio:16/9;overflow:hidden;padding:0;border:0;background:var(--bg2)}
+.stills img{width:100%;height:100%;object-fit:cover;display:block}
 /* player: always dark */
 .player{position:fixed;inset:0;z-index:60;background:#000;user-select:none;-webkit-user-select:none}
 .player canvas,.player video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
@@ -362,6 +398,7 @@ const I = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>',
   fwd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>',
   full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>',
   star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.8 7 4.2 10.6 12 12-7.8 1.4-11.2 5-12 12-.8-7-4.2-10.6-12-12C7.8 10.6 11.2 7 12 0z"/></svg>'
 };
 
@@ -662,6 +699,7 @@ function motif(m, W, H, p, r, cx, id) {
 const DIM = { wide: [1600, 900], tall: [700, 1000], thumb: [640, 360], poster: [400, 600] };
 let artN = 0;
 function art(t, mode = 'thumb') {
+  if (t.img && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t.img)) { const [W, H] = DIM[mode]; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${t.img}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/></svg>`; }
   const [W, H] = DIM[mode], p = PAL[t.pal] || PAL.ember, r = rng(hash(t.id + (t.title || '')) + (t.seed || 0)), id = 'k' + (artN++);
   const cx = mode === 'wide' || mode === 'thumb' ? W * .7 : W * .5;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${mix(p[0], p[1], .38)}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>${motif(t.motif, W, H, p, r, cx, id)}</svg>`;
@@ -681,7 +719,7 @@ const app = $('#app');
 const VIEWS = ['home', 'films', 'series', 'talent', 'industry', 'mylist', 'studio', 'roster', 'admin', 'lab'];
 let view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home', q = '', region = '', genre = '', coll = '', tfree = false, tlang = '', menuOpen = false, addProf = false;
 if (view === 'series') { view = 'films'; coll = 'series'; }
-function toast(msg) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), 2600); }
+function toast(msg) { $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), 2600); }
 /* keep = true carries a collection or "free now" choice made on the home page into the list it opens */
 function go(v, keep) {
   if (v === 'series') { v = 'films'; coll = 'series'; } else if (!keep) { coll = ''; tfree = false; tlang = ''; }
@@ -1080,9 +1118,10 @@ function openTitle(id) {
   const roleOf = p => (p.credits.find(c => c.titleId === t.id && c.job !== 'casting') || {}).role || '';
   const cdp = t.castingBy && byName(t.castingBy);
   const credits = [['Director', esc(t.director)], ...(t.crew || []).map(([k, x]) => [esc(k), esc(x)]), ['Casting director', t.castingBy ? (cdp ? `<button class="lnk" data-person="${esc(cdp.id)}">${esc(t.castingBy)}</button>` : esc(t.castingBy)) : ''], ['Sales and distribution', esc(t.dist)], ['Country', esc(t.country)], ['Original language', esc(t.lang)], ['Awards consideration', esc((t.cats || []).map(c => t.noms && t.noms[c] ? c + ' (' + t.noms[c] + ')' : c).join(', '))], ['Rights available', esc(t.sales || '')]].filter(([, x]) => x);
-  const kit = `<div class="sec" id="sec-press"><h3>Press kit</h3><div class="stills">${[1, 2, 4, 5].map(k => `<span>${art(scene(t, k), 'thumb', false)}</span>`).join('')}</div>
+  const TU = ups(t);
+  const kit = `<div class="sec" id="sec-press"><h3>Press kit</h3><div class="stills">${TU.stills.length ? TU.stills.map((x, i) => `<button class="still" data-file="${esc(t.id)}|stills|${i}" aria-label="Open still ${i + 1}"><img data-still="${esc(x.k)}" alt=""></button>`).join('') : [1, 2, 4, 5].map(k => `<span>${art(scene(t, k), 'thumb', false)}</span>`).join('')}</div>
       <dl class="creds" style="margin-bottom:16px"><div style="grid-column:1/-1"><dt>Logline</dt><dd>${esc(t.logline)}</dd></div>${t.pressNote ? `<div style="grid-column:1/-1"><dt>Director's statement</dt><dd>${esc(t.pressNote)}</dd></div>` : ''}<div><dt>Technical</dt><dd>${esc(specs(t))}</dd></div><div><dt>Press contact</dt><dd>${esc(t.dist)}</dd></div></dl>
-      <div class="cta"><button class="btn" data-act="presskit" data-id="${esc(t.id)}">Download press notes</button>${/^https:\/\//.test(t.pressUrl || '') ? `<a class="btn" href="${esc(t.pressUrl)}" target="_blank" rel="noopener noreferrer">Open full press kit</a>` : ''}</div></div>`;
+      <div class="cta">${TU.press.length ? `<button class="btn" data-file="${esc(t.id)}|press|0">Open the press kit (PDF)</button>` : ''}<button class="btn" data-act="presskit" data-id="${esc(t.id)}">Download press notes</button>${/^https:\/\//.test(t.pressUrl || '') ? `<a class="btn" href="${esc(t.pressUrl)}" target="_blank" rel="noopener noreferrer">Open full press kit</a>` : ''}</div></div>`;
   const box = `<div class="sec" id="sec-box"><h3>Box office</h3>${(t.box || []).length ? `<div class="scroll"><table><thead><tr><th>Territory</th><th>Release</th><th>Admissions</th><th>Gross</th></tr></thead><tbody>${t.box.map(r => `<tr><td>${esc(r[0])}</td><td class="num">${/^\d{4}-\d\d-\d\d$/.test(r[1] || '') ? esc(fmtDate(r[1])) : esc(r[1] || '')}</td><td class="num">${esc(r[2] || '')}</td><td class="num">${esc(r[3] || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">Not released in cinemas yet.</p>'}</div>`;
   const ann = t.annHead ? `<div class="sec" id="sec-ann"><div class="ann"><small>Announcement${t.annDate ? ' · ' + esc(fmtDate(t.annDate)) : ''}</small><b>${esc(t.annHead)}</b><p>${esc(t.annText || '')}</p></div></div>` : '';
   const festS = (t.fests || []).length ? `<div class="sec" id="sec-fest"><h3>Festivals</h3><div class="scroll"><table class="stack"><thead><tr><th>Festival</th><th>Section</th><th>Year</th><th>Result</th></tr></thead><tbody>${t.fests.map(f => `<tr><td class="first"><b>${esc(f[0])}</b></td><td data-l="Section">${esc(f[1] || '')}</td><td data-l="Year" class="num">${esc(f[2] || '')}</td><td data-l="Result">${esc(f[3] || '')}</td></tr>`).join('')}</tbody></table></div></div>` : '';
@@ -1102,6 +1141,7 @@ function openTitle(id) {
     ${kit}
     ${box}
     ${more.length ? `<div class="sec"><h3>More like this</h3><div class="mgrid">${more.map(x => `<div class="mc"><button class="thumb" data-open="${esc(x.id)}" aria-label="${esc(x.title)}">${art(x, 'thumb')}</button><div><b>${esc(x.title)}</b><p class="h-meta">${metaLine(x)}</p>${esc(x.logline)}</div></div>`).join('')}</div></div>` : ''}`, 'front');
+  fillStills(t);
 }
 function termsThen(t, fn) {
   const u = me();
@@ -1121,7 +1161,7 @@ const vidDel = async k => { try { const db = await idb(); db.transaction('videos
 /* ---------- player ---------- */
 const IMG = {};
 function sceneImg(t, k) {
-  const key = t.id + ':' + t.pal + ':' + t.motif + ':' + k; if (IMG[key]) return IMG[key];
+  const key = t.id + ':' + t.pal + ':' + t.motif + ':' + k + ':' + (t.img ? t.img.length : 0); if (IMG[key]) return IMG[key];
   const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(art(scene(t, k), 'wide', false));
   return IMG[key] = im;
 }
@@ -1234,18 +1274,18 @@ function studioHTML(u) {
   const stats = t => { const e = Object.values(S.views[t.id] || {}); return { n: e.length, c: e.length ? Math.round(e.reduce((s, v) => s + Math.min(1, v.maxPos / dur(t)), 0) / e.length * 100) : 0, p: e.reduce((s, v) => s + v.plays, 0) }; };
   const feed = vs.sort((a, b) => b.v.last - a.v.last).slice(0, 7);
   const who = e => S.users[e] || { name: e, company: '', role: '' };
-  return `<section class="studio"><div class="st-head"><div><p class="muted" style="margin:0 0 6px">Studio · ${esc(u.company)}</p><h1>Your titles</h1><p class="muted" style="margin:8px 0 0">A new title goes online once the 11:11 team has approved it.</p></div><button class="btn pri" data-act="new">${I.plus}Add a title</button></div>
+  return `<section class="studio"><div class="st-head"><div><p class="muted" style="margin:0 0 6px">Studio · ${esc(u.company)}</p><h1>Your titles</h1><p class="muted" style="margin:8px 0 0">A new title goes online once the 11:11 team has checked its proof and approved it.</p></div><button class="btn pri" data-act="new">${I.plus}Add a title</button></div>
     <div class="kpis"><div class="kpi"><b>${live}</b><span>Live titles</span></div><div class="kpi"><b>${nC}</b><span>Countries of origin</span></div><div class="kpi"><b>${uniq}</b><span>Viewers, last 30 days</span></div><div class="kpi"><b>${comp}%</b><span>Average completion</span></div><div class="kpi"><b>${reqs.length}</b><span>Requests waiting</span></div></div>
     <div class="st-grid"><div class="panel"><h2>Titles <span class="muted" style="font-weight:400">${mine.length}</span></h2>
       ${mine.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Title</th><th>Available until</th><th>Audience</th><th>Viewers</th><th>Completion</th><th></th></tr></thead><tbody>
       ${mine.map(t => { const s = stats(t), d = daysLeft(t.expires); return `<tr><td class="first"><div class="tt"><span class="th">${art(t, 'thumb', false)}</span><span><b>${esc(t.title)}</b><small>${esc(t.country)} · ${esc(t.lang)}${t.video ? ' · file uploaded' : ''}</small></span></div></td>
-        <td data-l="Available until" class="num">${t.status === 'review' ? '<span class="pill warn">In review</span>' : t.status === 'declined' ? '<span class="pill no">Declined</span>' : t.status === 'paused' ? '<span class="pill no">Paused</span>' : d < 0 ? '<span class="pill no">Ended</span>' : d <= 7 ? `<span class="pill warn">${d} d left</span>` : esc(fmtDate(t.expires))}</td>
+        <td data-l="Available until" class="num">${t.status === 'review' ? '<span class="pill warn">In review</span>' : t.status === 'proof' ? '<span class="pill warn">Proof requested</span>' : t.status === 'declined' ? '<span class="pill no">Declined</span>' : t.status === 'paused' ? '<span class="pill no">Paused</span>' : d < 0 ? '<span class="pill no">Ended</span>' : d <= 7 ? `<span class="pill warn">${d} d left</span>` : esc(fmtDate(t.expires))}</td>
         <td data-l="Audience"><span>${esc(accessLabel(t))}${t.access.invites.length && t.access.mode !== 'invite' ? ` <span class="muted">+${t.access.invites.length}</span>` : t.access.mode === 'invite' ? ` <span class="muted">(${t.access.invites.length})</span>` : ''}</span></td>
         <td data-l="Viewers" class="num"><span>${s.n} <span class="muted">· ${s.p} plays</span></span></td>
         <td data-l="Completion"><span class="cbar"><i><b style="width:${s.c}%"></b></i><span class="num">${s.c}%</span></span></td>
-        <td data-l=""><span class="acts"><button class="btn sm" data-act="viewers" data-id="${esc(t.id)}">Viewers</button><button class="btn sm" data-act="edit" data-id="${esc(t.id)}">Edit</button>${t.status === 'review' ? '' : t.status === 'declined' ? `<button class="btn sm" data-act="resubmit" data-id="${esc(t.id)}">Resubmit</button>` : `<button class="btn sm" data-act="pause" data-id="${esc(t.id)}">${t.status === 'paused' ? 'Resume' : 'Pause'}</button>`}</span></td></tr>`; }).join('')}
+        <td data-l=""><span class="acts"><button class="btn sm" data-act="viewers" data-id="${esc(t.id)}">Viewers</button><button class="btn sm" data-act="edit" data-id="${esc(t.id)}">Edit</button>${t.status === 'review' || t.status === 'proof' ? '' : t.status === 'declined' ? `<button class="btn sm" data-act="resubmit" data-id="${esc(t.id)}">Resubmit</button>` : `<button class="btn sm" data-act="pause" data-id="${esc(t.id)}">${t.status === 'paused' ? 'Resume' : 'Pause'}</button>`}</span></td></tr>`; }).join('')}
       </tbody></table></div>` : `<p class="muted">Nothing here yet. Add a title, set its country, language and subtitles, and choose who can watch it and until when.</p>`}</div>
-    <div style="display:grid;gap:22px"><div class="panel"><h2>Access requests</h2>${reqs.length ? reqs.map(r => { const w = who(r.email), t = S.titles.find(x => x.id === r.titleId); return `<div class="req"><p><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}${w.role ? ' · ' + esc(ROLES[w.role]) : ''}</span></p><p>wants to watch <b>${esc(t.title)}</b> · <span class="muted">${ago(r.ts)}</span></p><span class="acts"><button class="btn sm pri" data-act="approve" data-id="${esc(r.id)}">Approve</button><button class="btn sm" data-act="deny" data-id="${esc(r.id)}">Decline</button></span></div>`; }).join('') : '<p class="muted" style="margin:0">Nothing waiting.</p>'}</div>
+    <div style="display:grid;gap:22px">${mine.some(t => t.status === 'proof') ? `<div class="panel" id="askQ"><h2>11:11 needs more from you</h2>${mine.filter(t => t.status === 'proof').map(t => `<div class="req"><p><b>${esc(t.title)}</b> · <span class="muted">${t.proofAsk ? ago(t.proofAsk.at) : ''}</span></p>${t.proofAsk ? `<p>“${esc(t.proofAsk.note)}”</p>` : ''}<span class="acts"><button class="btn sm pri" data-act="edit" data-id="${esc(t.id)}">Add proof</button></span></div>`).join('')}</div>` : ''}<div class="panel"><h2>Access requests</h2>${reqs.length ? reqs.map(r => { const w = who(r.email), t = S.titles.find(x => x.id === r.titleId); return `<div class="req"><p><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}${w.role ? ' · ' + esc(ROLES[w.role]) : ''}</span></p><p>wants to watch <b>${esc(t.title)}</b> · <span class="muted">${ago(r.ts)}</span></p><span class="acts"><button class="btn sm pri" data-act="approve" data-id="${esc(r.id)}">Approve</button><button class="btn sm" data-act="deny" data-id="${esc(r.id)}">Decline</button></span></div>`; }).join('') : '<p class="muted" style="margin:0">Nothing waiting.</p>'}</div>
       <div class="panel"><h2>Recent viewing</h2>${feed.length ? `<ul class="feed">${feed.map(x => { const w = who(x.email); return `<li><span class="av">${esc(initials(w.name))}</span><span><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}</span><br>${Math.min(100, Math.round(x.v.maxPos / dur(x.t) * 100))}% of ${esc(x.t.title)} · <span class="muted">${ago(x.v.last)}</span></span></li>`; }).join('')}</ul>` : '<p class="muted" style="margin:0">Plays appear here as they happen.</p>'}</div></div></div></section>`;
 }
 function viewersModal(id) {
@@ -1254,55 +1294,178 @@ function viewersModal(id) {
     ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Viewer</th><th>Plays</th><th>Watched</th><th>Last</th><th></th></tr></thead><tbody>${rows.map(([e, v]) => { const w = S.users[e] || { name: e, company: '', role: '' }; const c = Math.min(100, Math.round(v.maxPos / dur(t) * 100)); return `<tr><td class="first"><b>${esc(w.name)}</b><br><small class="muted">${esc(w.company)}${w.role ? ' · ' + esc(ROLES[w.role]) : ''}</small></td><td data-l="Plays" class="num">${v.plays}${t.maxPlays ? ' / ' + t.maxPlays : ''}</td><td data-l="Watched"><span class="cbar"><i><b style="width:${c}%"></b></i><span class="num">${c}%</span></span></td><td data-l="Last" class="num">${ago(v.last)}</td><td data-l=""><button class="btn sm" data-act="revoke" data-id="${esc(t.id)}" data-e="${esc(e)}">${v.revoked ? 'Restore' : 'Withdraw'}</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p>No plays yet.</p>'}</div>`);
   d.querySelector('.modal').style.width = 'min(760px,100%)';
 }
+/* ---------- uploads and proof: what a sales agent sends with a film ----------
+   Files go to the browser's own storage (IndexedDB) in this prototype, under one key each.
+   A film cannot be approved until it has proof that it exists, a rights document and the sales agent's confirmation. */
+const MB = 1048576;
+const isImg = f => /^image\/(jpeg|png|webp)$/.test(f.type) || /\.(jpe?g|png|webp)$/i.test(f.name);
+const isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+const isVid = f => /^video\//.test(f.type) || /\.(mp4|m4v|mov|webm)$/i.test(f.name);
+const UPC = {
+  screener: { label: 'Screener', hint: 'The film itself. Viewers watch this file, with their name over the picture.', accept: 'video/*,.mp4,.m4v,.mov,.webm', max: 1, size: 8192 * MB, ok: isVid, kinds: 'MP4, MOV or WebM' },
+  art: { label: 'Key art', hint: 'One landscape image, shown on tiles and at the top of the film page.', accept: 'image/jpeg,image/png,image/webp', max: 1, size: 25 * MB, ok: isImg, kinds: 'JPG, PNG or WebP' },
+  stills: { label: 'Stills', hint: 'Up to six images for the press kit.', accept: 'image/jpeg,image/png,image/webp', max: 6, size: 25 * MB, ok: isImg, kinds: 'JPG, PNG or WebP' },
+  press: { label: 'Press kit', hint: 'One PDF that press and buyers can open.', accept: 'application/pdf,.pdf', max: 1, size: 50 * MB, ok: isPdf, kinds: 'PDF' },
+  exist: { label: 'Proof the film exists', hint: 'For example a certificate of nationality, a classification or censorship visa, a festival selection letter, or the producer’s registration.', accept: 'application/pdf,.pdf,image/jpeg,image/png,image/webp', max: 5, size: 30 * MB, ok: f => isPdf(f) || isImg(f), kinds: 'PDF or image' },
+  rights: { label: 'Proof of your rights', hint: 'For example your sales agency agreement, or the producer’s letter allowing you to show the film on Sidus.', accept: 'application/pdf,.pdf,image/jpeg,image/png,image/webp', max: 5, size: 30 * MB, ok: f => isPdf(f) || isImg(f), kinds: 'PDF or image' }
+};
+const BASIS = { producer: 'Producer of the film', sales: 'World sales agent', distributor: 'Distributor for some territories', other: 'Other, explained in the documents' };
+const PRIVATE_UP = ['exist', 'rights'];
+const fmtSize = n => !n ? '' : n >= 1024 * MB ? (n / 1024 / MB).toFixed(1) + ' GB' : n >= MB ? (n / MB).toFixed(1).replace(/\.0$/, '') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const extOf = r => ((r.name.match(/\.([a-z0-9]{2,4})$/i) || [])[1] || (r.type.split('/')[1] || 'file')).toUpperCase().slice(0, 4);
+const shortUrl = l => { try { const x = new URL(l); return x.hostname.replace(/^www\./, '') + (x.pathname.length > 1 ? x.pathname.slice(0, 40) + (x.pathname.length > 40 ? '…' : '') : ''); } catch (e) { return l; } };
+/* every title's uploads, with the older single video file read as a screener */
+const ups = t => { const u = t.up || {}; return { screener: u.screener || (t.video ? [{ k: t.id, name: 'Uploaded video', size: 0, type: 'video/mp4', at: 0 }] : []), art: u.art || [], stills: u.stills || [], press: u.press || [], exist: u.exist || [], rights: u.rights || [] }; };
+const upKeys = t => Object.values(ups(t)).flat().map(r => r.k).filter(Boolean);
+const hasProof = t => { const u = ups(t), p = t.proof || {}, r = { exist: (p.links || []).length + u.exist.length > 0, rights: u.rights.length > 0 && !!BASIS[p.basis], declared: !!p.at }; r.ok = r.exist && r.rights && r.declared; return r; };
+const shrinkTo = (file, max, q) => new Promise((res, rej) => { const im = new Image(), url = URL.createObjectURL(file); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', q)); }; im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('unreadable')); }; im.src = url; });
+const zone = (cat, req) => { const c = UPC[cat]; return `<div class="up"><div class="up-h"><b>${c.label}</b>${req ? '<span class="req-tag">Required</span>' : ''}</div><p class="up-hint">${c.hint}</p>
+  <label class="zone" data-zone="${cat}"><input type="file" class="vh" data-up="${cat}" accept="${c.accept}"${c.max > 1 ? ' multiple' : ''}><span>${I.up}</span><span><b>Drop ${c.max > 1 ? 'files' : 'a file'} here, or choose</b><small>${c.kinds}, up to ${fmtSize(c.size)}${c.max > 1 ? `, ${c.max} at most` : ''}</small></span></label><ul class="files" id="f-${cat}"></ul></div>`; };
+
 function editModal(id) {
   const u = me(), ex = S.titles.find(x => x.id === id);
   const t = ex ? JSON.parse(JSON.stringify(ex)) : { id: 'u' + uid(), title: '', orig: '', country: '', region: 'europe', lang: '', subs: ['en'], kind: 'Feature', genre: '', g: 'drama', year: new Date().getFullYear(), runtime: 100, coll: 'fyc', dist: u.company, motif: MOTIFS[Math.floor(Math.random() * 8)], pal: Object.keys(PAL)[Math.floor(Math.random() * 8)], logline: '', director: '', cast: '', cats: [], access: A('roles', ['voter']), expires: addDays(30), maxPlays: 3, nda: true, status: 'live', video: false };
-  let file = null;
+  const U = ups(t), P = { links: [], basis: '', holder: '', at: 0, by: '', ...(t.proof || {}) }, add = {}, drop = new Set();
+  const need = !ex || ['review', 'proof'].includes(ex.status);
   const opt = (o, sel) => Object.entries(o).map(([k, l]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${l}</option>`).join('');
-  const d = modal(`<div class="pad"><h2>${ex ? 'Edit title' : 'Add a title'}</h2><div class="ed"><form id="edF" class="f">
+  const d = modal(`<div class="pad"><h2>${ex ? 'Edit title' : 'Add a title'}</h2>
+    ${ex && ex.status === 'proof' && ex.proofAsk ? `<p class="notice" role="status"><b>11:11 asks:</b> “${esc(ex.proofAsk.note)}” Add what is missing below, then send the film back.</p>` : ''}
+    <div class="ed"><form id="edF" class="f" novalidate>
     <div class="two"><label>English title <input id="e-title" required maxlength="60" value="${esc(t.title)}"></label><label>Original title <input id="e-orig" maxlength="80" value="${esc(t.orig)}"></label></div>
     <div class="three"><label>Country <input id="e-country" required maxlength="40" value="${esc(t.country)}"></label><label>Region <select id="e-region">${opt(REGIONS, t.region)}</select></label><label>Original language <input id="e-lang" maxlength="60" value="${esc(t.lang)}"></label></div>
     <div><span class="muted" style="font-size:13px;font-weight:600">Subtitles</span><div id="e-subs" style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px">${Object.entries(SUBL).map(([k, l]) => `<label class="chk"><input type="checkbox" value="${k}"${(t.subs || []).includes(k) ? ' checked' : ''}> ${l}</label>`).join('')}</div></div>
     <div class="three"><label>Format <select id="e-kind">${KINDS.map(k => `<option${k === t.kind ? ' selected' : ''}>${k}</option>`).join('')}</select></label><label>Year <input id="e-year" type="number" min="1900" max="2100" value="${t.year}"></label><label>Runtime, min <input id="e-rt" type="number" min="1" max="600" value="${t.runtime}"></label></div>
     <div class="three"><label>Genre <input id="e-genre" maxlength="40" value="${esc(t.genre)}"></label><label>Genre row <select id="e-g">${opt(GEN, t.g)}</select></label><label>Collection <select id="e-coll">${opt(COLL, t.coll)}</select></label></div>
     <label>Synopsis <textarea id="e-log" maxlength="280">${esc(t.logline)}</textarea></label>
+
+    <h3 class="fh">Files<small>Kept in this browser for the prototype. On the live service they go to secure video hosting.</small></h3>
+    <div class="ups">${zone('screener')}${zone('art')}</div>
+
+    <h3 class="fh">Credits and casting</h3>
     <div class="two"><label>Director <input id="e-dir" maxlength="80" value="${esc(t.director)}"></label><label>Cast, comma separated <input id="e-cast" maxlength="160" value="${esc(t.cast)}"></label></div>
     <p class="muted" style="margin:-6px 0 0;font-size:13px">Each cast name gets a talent profile, or links to the actor's existing one.</p>
     <label>Other credits, one per line as Role: Name <textarea id="e-crew" placeholder="Producer: Name">${esc((t.crew || []).map(([k, x]) => k + ': ' + x).join('\n'))}</textarea></label>
     <label>Casting director <input id="e-cby" maxlength="80" value="${esc(t.castingBy || '')}"></label>
     <label>Casting supporting statement <textarea id="e-cnote" maxlength="1200" placeholder="How the film was cast, in the casting director's words">${esc(t.castingNote || '')}</textarea></label>
+
+    <h3 class="fh">Press</h3>
     <div class="two"><label>Announcement headline <input id="e-ah" maxlength="120" value="${esc(t.annHead || '')}"></label><label>Announcement date <input id="e-ad" type="date" value="${esc(t.annDate || '')}"></label></div>
     <label>Announcement text <textarea id="e-at" maxlength="600">${esc(t.annText || '')}</textarea></label>
     <label>Director's statement, for the press kit <textarea id="e-pn" maxlength="900">${esc(t.pressNote || '')}</textarea></label>
-    <label>Full press kit link <input id="e-pu" maxlength="200" placeholder="https://" value="${esc(t.pressUrl || '')}"></label>
+    <div class="ups">${zone('press')}${zone('stills')}</div>
+    <label>Full press kit link, optional <input id="e-pu" maxlength="200" placeholder="https://" value="${esc(t.pressUrl || '')}"></label>
+
+    <h3 class="fh">Track record</h3>
     <label>Festivals, one per line: Festival | Section | Year | Result <textarea id="e-fest" placeholder="Lumen Film Festival | Competition | 2026 | Selected">${esc((t.fests || []).map(r => r.join(' | ')).join('\n'))}</textarea></label>
     <label>Box office, one line per territory: Territory | Release date | Admissions | Gross <textarea id="e-box" placeholder="France | 2026-03-11 | 143,000 | €1.0M">${esc((t.box || []).map(r => r.join(' | ')).join('\n'))}</textarea></label>
     <label>Award categories, comma separated. For a person, add the name: Best Actress: Noor Brandt <input id="e-cats" maxlength="300" placeholder="Best International Feature, Best Actress: Name" value="${esc((t.cats || []).map(c => t.noms && t.noms[c] ? c + ': ' + t.noms[c] : c).join(', '))}"></label>
-    <label>Who can watch <select id="e-mode">${opt({ all: 'All members', roles: 'Members with these roles', invite: 'Invite list only' }, t.access.mode)}</select></label>
+
+    <h3 class="fh" id="e-proof">Proof for 11:11<small>The 11:11 team checks that the film exists and that you may show it before it goes online. Only they see these documents.</small></h3>
+    <label>Links where the film can be checked, one per line <textarea id="e-links" placeholder="https://www.imdb.com/title/…&#10;https://festival.example/2026/the-film">${esc((P.links || []).join('\n'))}</textarea></label>
+    <div class="ups">${zone('exist')}${zone('rights', need)}</div>
+    <div class="two"><label>Your rights in this film <select id="e-basis"><option value="">Choose</option>${opt(BASIS, P.basis)}</select></label><label>Producer or rights holder <input id="e-holder" maxlength="100" value="${esc(P.holder || '')}"></label></div>
+    <label class="chk"><input id="e-decl" type="checkbox"${P.at ? ' checked' : ''}> <span>I confirm that this film exists and that I have the right to show it to industry members on Sidus. 11:11 may ask for more proof, and false information ends the account.</span></label>
+
+    <h3 class="fh">Who can watch</h3>
+    <label>Audience <select id="e-mode">${opt({ all: 'All members', roles: 'Members with these roles', invite: 'Invite list only' }, t.access.mode)}</select></label>
     <div id="e-roles" style="display:flex;flex-wrap:wrap;gap:6px 16px">${Object.entries(ROLES).filter(([k]) => WATCH.includes(k)).map(([k, l]) => `<label class="chk"><input type="checkbox" value="${k}"${t.access.roles.includes(k) ? ' checked' : ''}> ${l}</label>`).join('')}</div>
     <label>Invite list: emails or whole domains like @company.com, one per line <textarea id="e-inv">${esc(t.access.invites.join('\n'))}</textarea></label>
     <div class="three"><label>Available until <input id="e-exp" type="date" value="${t.expires}"></label><label>Plays per viewer <input id="e-plays" type="number" min="0" max="20" value="${t.maxPlays}"></label><label class="chk" style="align-self:end;min-height:44px"><input id="e-nda" type="checkbox"${t.nda ? ' checked' : ''}> Confidential</label></div>
-    <label>Video file, optional <input id="e-file" type="file" accept="video/*"></label><p class="muted" style="margin:-6px 0 0;font-size:13px">${t.video ? 'A file is uploaded. Choosing another replaces it.' : 'Without a file, the player shows a generated stand-in.'} Files are kept in this browser for the prototype.</p>
-    <div class="acts"><button class="btn pri" type="submit">${ex ? 'Save changes' : 'Submit for approval'}</button>${ex ? `<button class="btn" type="button" id="e-del">Delete</button>` : ''}${t.video ? `<button class="btn" type="button" id="e-rmv">Remove file</button>` : ''}</div>
-  </form><div class="prev"><div class="p" id="e-prev"></div><p class="muted" style="font-size:13px;margin:12px 0 6px">Artwork</p><div class="swatches" id="e-pal">${Object.entries(PAL).map(([k, p]) => `<button type="button" data-pal="${k}" aria-label="${k}" aria-pressed="${k === t.pal}" style="background:${p[1]}"></button>`).join('')}</div>
+    <div class="acts"><button class="btn pri" type="submit" id="e-save">${!ex ? 'Send to 11:11 for approval' : ex.status === 'proof' ? 'Send back to 11:11' : 'Save changes'}</button>${ex ? `<button class="btn" type="button" id="e-del">Delete</button>` : ''}</div>
+  </form><div class="prev"><div class="p" id="e-prev"></div><p class="muted" style="font-size:13px;margin:12px 0 6px">Artwork without key art</p><div class="swatches" id="e-pal">${Object.entries(PAL).map(([k, p]) => `<button type="button" data-pal="${k}" aria-label="${k}" aria-pressed="${k === t.pal}" style="background:${p[1]}"></button>`).join('')}</div>
   <label class="f" style="margin-top:10px"><select id="e-motif" aria-label="Motif">${MOTIFS.map(m => `<option${m === t.motif ? ' selected' : ''}>${m}</option>`).join('')}</select></label></div></div></div>`);
-  d.querySelector('.modal').style.width = 'min(940px,100%)';
+  d.querySelector('.modal').style.width = 'min(980px,100%)';
   const val = s => $(s, d).value;
   const read = () => { t.fests = val('#e-fest').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]); t.annHead = val('#e-ah').trim(); t.annText = val('#e-at').trim(); t.annDate = t.annHead ? (val('#e-ad') || t.annDate || addDays(0)) : ''; t.pressNote = val('#e-pn').trim(); t.pressUrl = /^https:\/\//.test(val('#e-pu').trim()) ? val('#e-pu').trim() : ''; t.box = val('#e-box').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]); t.crew = val('#e-crew').split('\n').map(l => l.split(':')).filter(a => a.length > 1 && a[0].trim() && a.slice(1).join(':').trim()).map(a => [a[0].trim(), a.slice(1).join(':').trim()]); t.castingBy = val('#e-cby').trim(); t.castingNote = val('#e-cnote').trim(); t.title = val('#e-title').trim(); t.orig = val('#e-orig').trim() || t.title; t.country = val('#e-country').trim(); t.region = val('#e-region'); t.lang = val('#e-lang').trim() || 'Original language'; t.subs = $$('#e-subs input:checked', d).map(i => i.value); t.kind = val('#e-kind'); t.year = +val('#e-year') || t.year; t.runtime = Math.max(1, +val('#e-rt') || 90); t.genre = val('#e-genre').trim() || t.kind; t.g = val('#e-g'); t.coll = val('#e-coll'); t.logline = val('#e-log').trim(); t.director = val('#e-dir').trim(); t.cast = val('#e-cast').trim(); { const pairs = val('#e-cats').split(',').map(s => s.trim()).filter(Boolean).map(s => { const i = s.indexOf(':'); return i < 0 ? [s, ''] : [s.slice(0, i).trim(), s.slice(i + 1).trim()]; }).filter(p => p[0]); t.cats = pairs.map(p => p[0]); t.noms = Object.fromEntries(pairs.filter(p => p[1])); } t.access = { mode: val('#e-mode'), roles: $$('#e-roles input:checked', d).map(i => i.value), invites: val('#e-inv').split(/[\n,]/).map(s => s.trim()).filter(Boolean) }; t.expires = val('#e-exp') || t.expires; t.maxPlays = Math.max(0, +val('#e-plays') || 0); t.nda = $('#e-nda', d).checked; t.motif = val('#e-motif'); };
   const prev = () => { read(); $('#e-prev', d).innerHTML = art({ ...t, title: t.title || 'Untitled' }, 'thumb'); $('#e-roles', d).hidden = t.access.mode !== 'roles'; };
+  const drawFiles = cat => { $('#f-' + cat, d).innerHTML = U[cat].map((r, i) => `<li><span class="fi">${esc(extOf(r))}</span><span><b>${esc(r.name)}</b><small>${[fmtSize(r.size), add[r.k] || (cat === 'art' && r.at > 0 && !ex) ? 'ready to send' : r.at ? 'sent ' + fmtDate(iso(r.at)) : ''].filter(Boolean).join(' · ')}</small></span><button type="button" data-rmf="${cat}|${i}" aria-label="Remove ${esc(r.name)}">Remove</button></li>`).join(''); };
+  const take = async (cat, files) => {
+    const c = UPC[cat], msgs = [];
+    for (const f of [...files]) {
+      if (!c.ok(f)) { msgs.push(`${f.name}: ${c.label} takes ${c.kinds}`); continue; }
+      if (f.size > c.size) { msgs.push(`${f.name} is larger than ${fmtSize(c.size)}`); continue; }
+      if (c.max === 1) U[cat].splice(0).forEach(r => { if (add[r.k]) delete add[r.k]; else if (r.k) drop.add(r.k); });
+      if (U[cat].length >= c.max) { msgs.push(`${c.label}: ${c.max} files at most`); break; }
+      const r = { k: cat === 'screener' ? t.id : cat === 'art' ? '' : t.id + ':' + cat + ':' + uid(), name: f.name.slice(0, 120), size: f.size, type: f.type || '', at: Date.now() };
+      if (cat === 'art') { try { t.img = await shrinkTo(f, 1280, .82); } catch (e) { msgs.push(`${f.name} could not be read`); continue; } }
+      else { add[r.k] = f; drop.delete(r.k); }
+      U[cat].push(r);
+    }
+    drawFiles(cat); prev();
+    if (msgs.length) toast(msgs.join('. '));
+  };
+  Object.keys(UPC).forEach(drawFiles);
   prev(); $('#edF', d).addEventListener('input', prev); $('#e-motif', d).onchange = prev;
   $('#e-pal', d).onclick = e => { const b = e.target.closest('[data-pal]'); if (!b) return; t.pal = b.dataset.pal; $$('#e-pal button', d).forEach(x => x.setAttribute('aria-pressed', x === b)); prev(); };
-  $('#e-file', d).onchange = e => { file = e.target.files[0] || null; };
-  const del = $('#e-del', d); if (del) del.onclick = () => { if (del.dataset.c) { S.titles = S.titles.filter(x => x.id !== t.id); delete S.views[t.id]; S.requests = S.requests.filter(r => r.titleId !== t.id); S.people.forEach(p => p.credits = p.credits.filter(c => c.titleId !== t.id)); vidDel(t.id); save(); closeModal(); render(); toast('Title deleted'); } else { del.dataset.c = 1; del.textContent = 'Tap again to delete'; } };
-  const rmv = $('#e-rmv', d); if (rmv) rmv.onclick = () => { vidDel(t.id); ex.video = false; save(); rmv.remove(); toast('File removed'); };
+  d.addEventListener('change', e => { const i = e.target.closest('[data-up]'); if (i && i.files.length) { take(i.dataset.up, i.files); i.value = ''; } });
+  d.addEventListener('click', e => { const b = e.target.closest('[data-rmf]'); if (!b) return; const [cat, i] = b.dataset.rmf.split('|'), [r] = U[cat].splice(+i, 1); if (add[r.k]) delete add[r.k]; else if (r.k) drop.add(r.k); if (cat === 'art') t.img = ''; drawFiles(cat); prev(); });
+  d.addEventListener('dragover', e => { const z = e.target.closest('.zone'); if (!z) return; e.preventDefault(); z.classList.add('over'); });
+  d.addEventListener('dragleave', e => { const z = e.target.closest('.zone'); if (z && !z.contains(e.relatedTarget)) z.classList.remove('over'); });
+  d.addEventListener('drop', e => { const z = e.target.closest('.zone'); if (!z) return; e.preventDefault(); z.classList.remove('over'); take(z.dataset.zone, e.dataTransfer.files); });
+  const del = $('#e-del', d); if (del) del.onclick = () => { if (del.dataset.c) { upKeys(ex).forEach(vidDel); S.titles = S.titles.filter(x => x.id !== t.id); delete S.views[t.id]; S.requests = S.requests.filter(r => r.titleId !== t.id); S.people.forEach(p => p.credits = p.credits.filter(c => c.titleId !== t.id)); save(); closeModal(); render(); toast('Title deleted'); } else { del.dataset.c = 1; del.textContent = 'Tap again to delete'; } };
   $('#edF', d).onsubmit = async e => {
-    e.preventDefault(); read(); if (!t.title || !t.country) return;
+    e.preventDefault(); read();
+    if (!t.title || !t.country) { $(t.title ? '#e-country' : '#e-title', d).focus(); return toast('Give the film a title and a country'); }
     if (t.access.mode === 'roles' && !t.access.roles.length) return toast('Pick at least one role, or choose another audience');
-    if (file) { try { await vidPut(t.id, file); t.video = true; } catch (err) { toast('This browser could not store the file'); } }
-    if (ex) Object.assign(ex, t); else S.titles.unshift({ ...t, status: 'review', added: addDays(0) });
+    const lines = val('#e-links').split('\n').map(s => s.trim()).filter(Boolean);
+    if (lines.some(l => !/^https:\/\/[^\s<>"']+$/.test(l))) { $('#e-links', d).focus(); return toast('Each link must start with https://'); }
+    Object.assign(P, { links: lines.slice(0, 8), basis: val('#e-basis'), holder: val('#e-holder').trim() });
+    const decl = $('#e-decl', d).checked;
+    if (need) {
+      const hp = hasProof({ ...t, up: U, proof: { ...P, at: decl ? 1 : 0 } }), go = (sel, msg) => { const el = $(sel, d); if (el) el.scrollIntoView({ block: 'center' }); toast(msg); };
+      if (!hp.exist) return go('#e-links', 'Add a link or a document showing that the film exists');
+      if (!U.rights.length) return go('[data-zone="rights"]', 'Add a document showing your rights, such as your sales agreement');
+      if (!BASIS[P.basis]) return go('#e-basis', 'Say what your rights in the film are');
+      if (!decl) return go('#e-decl', 'Tick the confirmation before sending the film to 11:11');
+    }
+    if (decl && !P.at) Object.assign(P, { at: Date.now(), by: u.email }); else if (!decl) Object.assign(P, { at: 0, by: '' });
+    const btn = $('#e-save', d); btn.disabled = true; btn.textContent = Object.keys(add).length ? 'Saving files…' : 'Saving…';
+    for (const k of drop) if (!add[k]) vidDel(k);
+    for (const [k, f] of Object.entries(add)) {
+      try { await vidPut(k, f); } catch (err) { Object.keys(U).forEach(c => U[c] = U[c].filter(r => r.k !== k)); toast(`This browser could not store ${f.name}`); }
+    }
+    t.up = U; t.proof = P; t.video = U.screener.length > 0;
+    const back = ex && ex.status === 'proof';
+    if (ex) Object.assign(ex, t, back ? { status: 'review', resent: Date.now() } : {}); else S.titles.unshift({ ...t, status: 'review', added: addDays(0) });
     syncCast(t);
-    save(); closeModal(); render(); toast(ex ? 'Saved' : `${t.title} was sent to 11:11 for approval`);
+    save(); closeModal(); render(); toast(!ex ? `${t.title} was sent to 11:11 for approval` : back ? `${t.title} was sent back to 11:11` : 'Saved');
   };
+}
+/* the 11:11 team's view of one submitted film, with everything it needs to decide */
+function filmReq(t) {
+  const U = ups(t), P = t.proof || {}, hp = hasProof(t), by = S.users[P.by], id = esc(t.id);
+  const files = cat => U[cat].map((r, i) => `<button class="file" data-file="${id}|${cat}|${i}"><span class="fi">${esc(extOf(r))}</span><span>${esc(r.name)}</span> <small>${fmtSize(r.size)}</small></button>`).join('');
+  const links = (P.links || []).map(l => `<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">${esc(shortUrl(l))}</a>`).join('');
+  return `<div class="req film"><div class="tt"><span class="th">${art(t, 'thumb')}</span><span><b>${esc(t.title)}</b><small>${esc(t.country)} · ${esc(t.lang)} · ${hm(t.runtime)} · submitted by ${esc(t.dist)}${t.resent ? ' · sent back ' + ago(t.resent) : ''}</small></span></div>${t.logline ? `<p>${esc(t.logline)}</p>` : ''}
+    <div class="proof"><div><p class="lab">Film exists</p>${links}${files('exist')}${hp.exist ? '' : '<p class="miss">Nothing given</p>'}</div>
+      <div><p class="lab">Rights</p><p>${BASIS[P.basis] ? esc(BASIS[P.basis]) : '<span class="miss">Not stated</span>'}${P.holder ? ' · ' + esc(P.holder) : ''}</p>${files('rights')}${U.rights.length ? '' : '<p class="miss">No document</p>'}</div>
+      <div><p class="lab">Files</p>${U.screener.length ? files('screener') : '<p class="miss">No screener yet</p>'}<p>${t.img ? 'Key art uploaded' : 'Generated artwork'} · ${U.stills.length} still${U.stills.length === 1 ? '' : 's'}</p>${files('press')}</div></div>
+    <p class="muted">${P.at ? `Confirmed by ${esc(by ? by.name : P.by)} on ${esc(fmtDate(iso(P.at)))}` : '<span class="miss">The sales agent has not confirmed the film and their rights</span>'}${t.proofAsk ? ` · You asked: “${esc(t.proofAsk.note)}”` : ''}</p>
+    <span class="acts"><button class="btn sm" data-open="${id}">Preview</button><button class="btn sm pri" data-act="film-ok" data-id="${id}"${hp.ok ? '' : ' disabled'}>Approve and put online</button><button class="btn sm" data-act="askproof" data-id="${id}">Ask for more proof</button><button class="btn sm" data-act="film-no" data-id="${id}">Decline</button></span>
+    ${hp.ok ? '' : '<p class="miss">Approval needs proof that the film exists, a rights document and the sales agent’s confirmation. Ask for what is missing.</p>'}</div>`;
+}
+function askProofModal(id) {
+  const t = S.titles.find(x => x.id === id); if (!t) return;
+  const d = modal(`<div class="pad"><h2>Ask for more proof</h2><p class="muted">${esc(t.title)} goes back to ${esc(t.dist)}. They see your message in their Studio, add what is missing, and the film comes back here.</p>
+    <form id="apF" class="f"><label>What do you need? <textarea id="ap-note" required maxlength="600" placeholder="For example: the producer’s letter allowing you to show the film on Sidus."></textarea></label>
+    <div class="acts"><button class="btn pri" type="submit">Send to the sales agent</button><button class="btn" type="button" data-close>Cancel</button></div></form></div>`, 'narrow');
+  $('#ap-note', d).focus();
+  $('#apF', d).onsubmit = e => { e.preventDefault(); const note = $('#ap-note', d).value.trim(); if (!note) return toast('Say what is missing'); t.status = 'proof'; t.proofAsk = { note, at: Date.now(), by: me().email }; save(); closeModal(); render(); toast(`Request sent to ${t.dist}`); };
+}
+/* uploaded stills on a film page are loaded from the browser's storage after the page opens */
+function fillStills(t) { $$('#scrim [data-still]').forEach(async el => { const b = await vidGet(el.dataset.still).catch(() => null); if (b && el.isConnected) el.src = URL.createObjectURL(b); }); }
+/* opens an uploaded file in a new tab; proof documents only for the 11:11 team and the film's own sales agent */
+function openUpload(spec) {
+  const [id, cat, i] = spec.split('|'), u = me(), t = S.titles.find(x => x.id === id), r = t && ups(t)[cat] && ups(t)[cat][+i];
+  if (!r || !r.k) return toast('This file is not available');
+  if (PRIVATE_UP.includes(cat) && !(u.role === 'admin' || isOwner(t, u))) return toast('Only the 11:11 team and the sales agent can open proof documents');
+  const w = window.open('', '_blank');
+  vidGet(r.k).then(b => {
+    if (!b) { if (w) w.close(); return toast('This file is kept in the browser it was uploaded from'); }
+    const url = URL.createObjectURL(b);
+    if (w) w.location.href = url; else { const a = document.createElement('a'); a.href = url; a.download = r.name; document.body.append(a); a.click(); a.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }).catch(() => { if (w) w.close(); toast('This file could not be opened'); });
 }
 
 /* ---------- who's watching ---------- */
@@ -1337,11 +1500,12 @@ function renderWho() {
 }
 function adminHTML(u) {
   const wait = S.apps.filter(a => a.status === 'pending').sort((a, b) => a.ts - b.ts), done = S.apps.filter(a => a.status !== 'pending').sort((a, b) => b.ts - a.ts);
-  const n = k => S.apps.filter(a => a.status === k).length, films = S.titles.filter(t => t.status === 'review');
+  const n = k => S.apps.filter(a => a.status === k).length, films = S.titles.filter(t => t.status === 'review'), asked = S.titles.filter(t => t.status === 'proof');
   return `<section class="studio"><div class="st-head"><div><p class="muted" style="margin:0 0 6px">Admissions · 11:11</p><h1>Approvals</h1></div></div>
     <div class="kpis"><div class="kpi"><b>${films.length}</b><span>Films to approve</span></div><div class="kpi"><b>${wait.length}</b><span>Guests to review</span></div><div class="kpi"><b>${n('approved')}</b><span>Approved</span></div><div class="kpi"><b>${n('declined')}</b><span>Declined</span></div><div class="kpi"><b>${Object.keys(S.users).length}</b><span>Members</span></div><div class="kpi"><b>${S.people.length}</b><span>Actor profiles</span></div><div class="kpi"><b>${S.titles.length}</b><span>Titles</span></div></div>
     <div class="st-grid"><div style="display:grid;gap:22px"><div class="panel" id="filmQ"><h2>Films waiting to go online <span class="muted" style="font-weight:400">${films.length}</span></h2>
-      ${films.map(t => `<div class="req"><div class="tt"><span class="th">${art(t, 'thumb', false)}</span><span><b>${esc(t.title)}</b><small>${esc(t.country)} · ${esc(t.lang)} · ${hm(t.runtime)} · submitted by ${esc(t.dist)}</small></span></div>${t.logline ? `<p>${esc(t.logline)}</p>` : ''}<p class="muted">${t.cast ? 'Cast: ' + esc(t.cast) + '. ' : ''}${t.video ? 'Video file uploaded.' : 'No video file yet.'}</p><span class="acts"><button class="btn sm" data-open="${esc(t.id)}">Preview</button><button class="btn sm pri" data-act="film-ok" data-id="${esc(t.id)}">Approve and put online</button><button class="btn sm" data-act="film-no" data-id="${esc(t.id)}">Decline</button></span></div>`).join('') || '<p class="muted" style="margin:0">No films waiting. Titles submitted by sales agents land here before they go online.</p>'}</div>
+      ${films.map(filmReq).join('') || '<p class="muted" style="margin:0">No films waiting. Titles submitted by sales agents land here, with their proof, before they go online.</p>'}</div>
+    ${asked.length ? `<div class="panel" id="proofQ"><h2>Waiting for the sales agent <span class="muted" style="font-weight:400">${asked.length}</span></h2>${asked.map(t => `<div class="req"><div class="tt"><span class="th">${art(t, 'thumb')}</span><span><b>${esc(t.title)}</b><small>${esc(t.dist)}${t.proofAsk ? ' · asked ' + ago(t.proofAsk.at) : ''}</small></span></div>${t.proofAsk ? `<p>“${esc(t.proofAsk.note)}”</p>` : ''}</div>`).join('')}</div>` : ''}
     <div class="panel" id="guestQ"><h2>Guest applications <span class="muted" style="font-weight:400">${wait.length}</span></h2>
       ${SRV ? '<p class="muted">Access requests are reviewed on the secure admissions page.</p><a class="btn sm pri" href="/admin">Open admissions</a>' : (wait.map(a => `<div class="req"><p><b>${esc(a.name)}</b> <span class="muted">${esc(ROLES[a.role] || a.role)} · ${esc(a.company)} · ${esc(a.country)}</span></p>${a.note ? `<p>“${esc(a.note)}”</p>` : ''}<p class="muted" style="overflow-wrap:anywhere">${esc(a.email)}${a.link ? ' · ' + esc(a.link) : ''} · applied ${ago(a.ts)}</p><span class="acts"><button class="btn sm pri" data-act="app-ok" data-id="${esc(a.id)}">Approve</button><button class="btn sm" data-act="app-no" data-id="${esc(a.id)}">Decline</button></span></div>`).join('') || '<p class="muted" style="margin:0">No applications waiting.</p>')}</div></div>
     <div class="panel"><h2>Decided</h2>${done.map(a => `<div class="req"><p><b>${esc(a.name)}</b> <span class="muted">${esc(ROLES[a.role] || a.role)} · ${esc(a.company)}</span></p><p><span class="pill ${a.status === 'approved' ? '' : 'no'}">${a.status === 'approved' ? 'Approved' : 'Declined'}</span></p></div>`).join('') || '<p class="muted" style="margin:0">Approved and declined applications appear here.</p>'}</div></div></section>`;
@@ -1349,7 +1513,7 @@ function adminHTML(u) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-go],[data-open],[data-play],[data-act],[data-demo],[data-coll],[data-tfree],[data-ind],[data-aw],[data-person],[data-tkind],[data-shot],[data-jump],[data-labg],[data-labadd],[data-labrm],[data-labload],[data-labdel],#meBtn');
+  const b = e.target.closest('[data-go],[data-open],[data-play],[data-act],[data-file],[data-demo],[data-coll],[data-tfree],[data-ind],[data-aw],[data-person],[data-tkind],[data-shot],[data-jump],[data-labg],[data-labadd],[data-labrm],[data-labload],[data-labdel],#meBtn');
   if (!b || b.closest('.player')) { if (menuOpen && !e.target.closest('#menu')) { menuOpen = false; render(); } return; }
   if (b.id === 'meBtn') { menuOpen = !menuOpen; return render(); }
   if (b.dataset.demo) { S.me = b.dataset.demo; save(); return go(landing(S.users[S.me].role)); }
@@ -1379,6 +1543,7 @@ document.addEventListener('click', e => {
   }
   if (b.dataset.tkind) { tkind = b.dataset.tkind; return render(); }
   if (b.dataset.shot !== undefined) { const p = person(curPerson), ph = $('#pph'); if (p && ph && p.photos && p.photos[+b.dataset.shot]) ph.innerHTML = `<img src="${esc(p.photos[+b.dataset.shot])}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`; return; }
+  if (b.dataset.file) return openUpload(b.dataset.file);
   if (b.dataset.open) return openTitle(b.dataset.open);
   if (b.dataset.person) return openPerson(b.dataset.person);
   if (b.dataset.play) return play(b.dataset.play, !!b.dataset.restart);
@@ -1391,6 +1556,8 @@ document.addEventListener('click', e => {
   if (a === 'newp') return editPerson(null);
   if (a === 'answered') { S.enq.find(x => x.id === id).status = 'answered'; save(); toast('Marked as answered'); return render(); }
   if (a === 'addprof') { addProf = !addProf; applied = ''; render(); const n = $('#a-name'); if (n) { n.focus(); n.scrollIntoView({ block: 'center' }); } return; }
+  if (a === 'askproof') return askProofModal(id);
+  if (a === 'film-ok' && !hasProof(S.titles.find(x => x.id === id) || {}).ok) return toast('This film has no complete proof yet. Ask the sales agent for it.');
   if (a === 'film-ok' || a === 'film-no' || a === 'resubmit') { const t = S.titles.find(x => x.id === id); t.status = a === 'film-ok' ? 'live' : a === 'film-no' ? 'declined' : 'review'; if (a === 'film-ok') t.added = addDays(0); save(); toast(a === 'film-ok' ? `${t.title} is now online` : a === 'film-no' ? `${t.title} was declined` : `${t.title} was sent to 11:11 again`); return render(); }
   if (a === 'app-ok' || a === 'app-no') { const ap = S.apps.find(x => x.id === id); ap.status = a === 'app-ok' ? 'approved' : 'declined'; if (a === 'app-ok') admit(ap); save(); toast(a === 'app-ok' ? ap.name + ' is approved and can now sign in' : 'Application declined'); return render(); }
   if (a === 'logout') { S.me = null; menuOpen = false; save(); return render(); }

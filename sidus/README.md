@@ -34,6 +34,8 @@ A private screening platform that promotes actors from everywhere in the world a
 - **Home:** one featured film, then Films (six, with collection shortcuts), Actors (five, with "Free now"), Industry and Announcements. The menu has four entries: Films, Actors, Industry, My list, plus the member's own desk.
 - **Films and Actors:** picture grids with filters. Films: collection, region, genre. Actors: actors or casting directors, free now, region, language.
 - **Industry:** Awards season (contenders by category, grouped as Film, Actress, Actor, Directing and craft, and filtered by country; a sales agent names the person as `Best Actress: Name`), Festivals (every selection with section, year and result), Box office (worldwide admissions by territory and by title; gross is added up only within one currency).
+- **Adding a film (sales agents):** one form in sections: details, files, credits and casting, press, track record, proof for 11:11, who can watch. Files are dropped or chosen, checked for type and size, listed with a Remove button, and saved only when the form is sent: screener (MP4, MOV or WebM), key art (replaces the generated picture everywhere), up to six stills and a press kit PDF (both shown on the film page).
+- **Proof before a film goes online:** the sales agent gives links where the film can be checked and documents showing it exists (certificate of nationality, classification visa, festival letter), at least one rights document (sales agreement, producer's letter), what their rights are, the rights holder, and a signed confirmation. 11:11 sees all of it next to the film, can open each document, and can approve only when the proof is complete. 11:11 can also ask for more proof with a message; the film goes back to the sales agent, who sees the request in their Studio and in the form, adds what is missing and sends it back. Proof documents are visible only to 11:11 and the film's own sales agent.
 - **Film page:** play, Add to my list, announcement, cast with roles, credits, casting supporting statement, festivals, press kit (stills, director's statement, downloadable press notes), box office by territory, More like this.
 - **Actor page:** headshots, booking details, showreel, credits on Sidus and elsewhere, festival record, total box office admissions. Booking contacts are shown only to casting directors, sales agents, the 11:11 team and the actor's own side.
 - **Casting lab:** pick a genre, a director and up to four actors; see an estimate of cinema admissions and the chance of a festival selection, with the working shown. It is a rough estimate from the released titles on Sidus (sample data), for comparing line-ups, not a forecast.
@@ -49,7 +51,7 @@ A private screening platform that promotes actors from everywhere in the world a
 - `/admin` (11:11 only): approve, decline, suspend, remove with deletion of personal details, change a member's kind of account (never to admin), members listed kind by kind, and an activity log.
 - The application is sent only to approved members, with a one-time script nonce.
 
-What the gate does not do yet: films, profiles, lists, approvals of films and viewing figures still live in each member's browser as sample content. Moving them to the server is the next step. See `SECURITY.md`.
+What the gate does not do yet: films, uploaded files, proof documents, profiles, lists, approvals of films and viewing figures still live in each member's browser as sample content. Moving them to the server is the next step. See `SECURITY.md`.
 
 ## Sample content
 

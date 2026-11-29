@@ -13,6 +13,8 @@ fs.writeFileSync(file, `<!doctype html><html lang="en"><head><meta charset="utf-
 const shots = process.env.SHOTS;
 const errors = [];
 const check = (cond, msg) => { if (!cond) errors.push(msg); };
+const pdf = name => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% Sidus test file\n') });
+const png = name => ({ name, mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHxcCAr7cJ3kAAAAASUVORK5CYII=', 'base64') });
 
 const b = await launch();
 for (const [w, h] of [[390, 844], [1280, 860]]) {
@@ -51,6 +53,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   check((await p.$$('#annRow .acard')).length === 4, `${tag}: announcements`);
   check(!(await p.$('.rail')) && (await p.$$('.tabs button')).length === 4, `${tag}: no carousels, four menu entries`);
   check(await p.evaluate(() => !document.body.classList.contains('desk') && getComputedStyle(document.body).backgroundColor === 'rgb(11, 11, 12)'), `${tag}: member side uses the dark gallery look`);
+  check(await p.evaluate(() => { const v = [...document.querySelectorAll('svg[viewBox]')]; return v.length > 10 && v.every(x => /^[\d.\s-]+$/.test(x.getAttribute('viewBox'))); }), `${tag}: every picture has a valid size`);
   check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: horizontal page overflow`);
   await shot('home', { fullPage: true });
 
@@ -162,8 +165,35 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.fill('#e-box', 'Chile | 2026-10-01 | 12,000 | CLP 60M');
   await p.selectOption('#e-region', 'americas');
   await p.selectOption('#e-mode', 'all');
+  // proof is required before a film can be sent to 11:11
+  const lastToast = () => p.evaluate(() => { const t = [...document.querySelectorAll('.toast')].pop(); return t ? t.textContent : ''; });
+  await p.click('#edF button[type=submit]');
+  check(!!(await p.$('#edF')) && (await lastToast()).includes('exists'), `${tag}: a film cannot be sent without proof that it exists`);
+  await p.fill('#e-links', 'not a link');
+  await p.click('#edF button[type=submit]');
+  check((await lastToast()).includes('https://'), `${tag}: proof links must be https`);
+  await p.fill('#e-links', 'https://www.example.org/films/smoke-signal');
+  await p.click('#edF button[type=submit]');
+  check(!!(await p.$('#edF')) && (await lastToast()).includes('rights'), `${tag}: a rights document is required`);
+  await p.setInputFiles('[data-up="press"]', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
+  check((await lastToast()).includes('PDF') && (await p.$$('#f-press li')).length === 0, `${tag}: wrong file type refused`);
+  await p.setInputFiles('[data-up="rights"]', pdf('sales-agreement.pdf'));
+  await p.setInputFiles('[data-up="art"]', png('key-art.png'));
+  await p.setInputFiles('[data-up="stills"]', [png('still-1.png'), png('still-2.png')]);
+  await p.setInputFiles('[data-up="press"]', pdf('press-kit.pdf'));
+  await p.waitForSelector('#f-art li');
+  check((await p.$$('#f-rights li')).length === 1 && (await p.$$('#f-stills li')).length === 2 && (await p.textContent('#f-rights')).includes('sales-agreement.pdf'), `${tag}: files listed after upload`);
+  check(!!(await p.$('#e-prev svg image')), `${tag}: key art replaces the generated artwork`);
+  await p.click('[data-rmf="stills|1"]');
+  check((await p.$$('#f-stills li')).length === 1, `${tag}: an upload can be removed`);
+  await p.selectOption('#e-basis', 'sales');
+  await p.fill('#e-holder', 'Humo Films');
+  await p.click('#edF button[type=submit]');
+  check(!!(await p.$('#edF')) && (await lastToast()).includes('confirmation'), `${tag}: the sales agent must confirm`);
+  await p.check('#e-decl');
   await shot('editor');
   await p.click('#edF button[type=submit]');
+  await p.waitForSelector('#edF', { state: 'detached', timeout: 5000 }).catch(() => {});
   await p.waitForTimeout(300);
   check((await p.textContent('.studio table')).includes('Smoke Signal') && (await p.textContent('.studio table')).includes('In review'), `${tag}: new title listed as in review`);
   await p.click('[data-act="viewers"][data-id="salt"]');
@@ -298,9 +328,31 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.click('[data-demo="admissions@sidus.example"]');
   check((await p.$$('#guestQ .req')).length === 4, `${tag}: four applications waiting`);
   check((await p.$$('#filmQ .req')).length === 1, `${tag}: one film waiting for approval`);
+  const pr = await p.textContent('#filmQ .proof');
+  check(pr.includes('example.org') && pr.includes('sales-agreement.pdf') && pr.includes('World sales agent') && pr.includes('Humo Films') && (await p.textContent('#filmQ')).includes('Confirmed by Maya Coren'), `${tag}: 11:11 sees the proof (${pr.slice(0, 120)})`);
+  const [pop] = await Promise.all([p.waitForEvent('popup', { timeout: 5000 }).catch(() => null), p.click('#filmQ .file:has-text("sales-agreement.pdf")')]);
+  check(!!pop, `${tag}: 11:11 opens a proof document`); if (pop) await pop.close();
   await p.click('#filmQ [data-open]');
-  check(!!(await p.$('.m-art [data-play]')), `${tag}: 11:11 can preview a film in review`);
+  check(!!(await p.$('.m-art [data-play]')) && (await p.$$('#sec-press .still img')).length === 1 && (await p.textContent('#sec-press')).includes('press kit (PDF)'), `${tag}: 11:11 previews the film with its stills and press kit`);
   await p.click('[data-close]');
+  // 11:11 asks for more proof; the sales agent adds it; the film comes back
+  await p.click('#filmQ [data-act="askproof"]');
+  await p.fill('#ap-note', 'Please add the certificate of nationality.');
+  await p.click('#apF button[type=submit]');
+  check((await p.$$('#filmQ .req')).length === 0 && (await p.textContent('#proofQ')).includes('certificate of nationality'), `${tag}: 11:11 asks for more proof`);
+  await p.click('#meBtn'); await p.click('[data-act="logout"]');
+  await p.click('[data-demo="maya@northlight.film"]');
+  check((await p.textContent('#askQ')).includes('certificate of nationality') && (await p.textContent('.studio table')).includes('Proof requested'), `${tag}: the sales agent sees what 11:11 asked`);
+  await p.click('#askQ [data-act="edit"]');
+  check((await p.textContent('.notice')).includes('certificate of nationality'), `${tag}: the request is shown in the editor`);
+  await p.setInputFiles('[data-up="exist"]', pdf('certificate-of-nationality.pdf'));
+  await p.waitForSelector('#f-exist li');
+  await p.click('#edF button[type=submit]');
+  await p.waitForSelector('#edF', { state: 'detached', timeout: 5000 }).catch(() => {});
+  check((await lastToast()).includes('sent back to 11:11') && (await p.textContent('.studio table')).includes('In review'), `${tag}: the film goes back to 11:11`);
+  await p.click('#meBtn'); await p.click('[data-act="logout"]');
+  await p.click('[data-demo="admissions@sidus.example"]');
+  check((await p.textContent('#filmQ .proof')).includes('certificate-of-nationality.pdf'), `${tag}: the new proof reaches 11:11`);
   await p.click('#filmQ [data-act="film-ok"]');
   await shot('admissions', { fullPage: true });
   await p.click('.req:has-text("Ines Duarte") [data-act="app-ok"]');
