@@ -30,10 +30,16 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   check((await p.textContent('.bill h1')) === 'The Salt Year', `${tag}: billboard title`);
   check((await p.$$('.card')).length >= 12, `${tag}: rails rendered`);
   check(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: horizontal page overflow`);
+  check(!!(await p.$('.rail.top .topi')), `${tag}: Top 10 row`);
   if (shots) await p.screenshot({ path: `${shots}/browse-${w}.png` });
+  if (shots) { await p.evaluate(() => scrollTo(0, innerHeight * .9)); await p.waitForTimeout(200); await p.screenshot({ path: `${shots}/rails-${w}.png` }); await p.evaluate(() => scrollTo(0, 0)); }
+  await p.click('[data-region="asia"]');
+  check((await p.textContent('.grid-h h1')) === 'Asia & Pacific' && (await p.$$('.grid .card')).length >= 3, `${tag}: region filter`);
+  await p.click('[data-region=""]');
+  await p.waitForTimeout(200);
 
   // Locked title -> request access
-  await p.click('.card[data-open="kestrel"]');
+  await p.click('.pos[data-open="kestrel"]');
   await p.fill('#reqNote', 'Second-round voting committee');
   await p.click('#reqF button[type=submit]');
   await p.waitForTimeout(200);
@@ -41,7 +47,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.click('[data-close]');
 
   // NDA + playback
-  await p.click('.card[data-open="orbit"]');
+  await p.click('.pos[data-open="orbit"]');
   if (shots) await p.screenshot({ path: `${shots}/title-${w}.png` });
   await p.click('.access [data-play="orbit"]');
   await p.check('#ndaOk');
@@ -49,12 +55,16 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.waitForTimeout(1600);
   check(!!(await p.$('.player canvas')), `${tag}: player canvas`);
   check((await p.textContent('.wm')).includes('Rosa Lindqvist'), `${tag}: watermark names viewer`);
+  check((await p.textContent('[data-cc]')).includes('English'), `${tag}: English subtitles on by default`);
+  await p.click('[data-cc]');
+  check((await p.textContent('[data-cc]')).includes('French'), `${tag}: subtitle track cycles`);
+  await p.waitForTimeout(6500);
   check(!(await p.textContent('#tc')).startsWith('0:00 '), `${tag}: playback clock advances`);
   await p.click('[data-sk="10"]');
   if (shots) await p.screenshot({ path: `${shots}/player-${w}.png` });
   await p.keyboard.press('Escape');
   await p.waitForTimeout(200);
-  const v = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v1')).views.orbit['rosa@screenguild.org']);
+  const v = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v2')).views.orbit['rosa@screenguild.org']);
   check(v && v.plays === 1 && v.maxPos >= 10, `${tag}: play and progress saved ${JSON.stringify(v)}`);
 
   // Distributor
@@ -70,6 +80,8 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   if (approve) await approve.click();
   await p.click('[data-act="new"]');
   await p.fill('#e-title', 'Smoke Signal');
+  await p.fill('#e-country', 'Chile');
+  await p.selectOption('#e-region', 'americas');
   await p.selectOption('#e-mode', 'all');
   if (shots) await p.screenshot({ path: `${shots}/editor-${w}.png` });
   await p.click('#edF button[type=submit]');
@@ -82,7 +94,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   // Back as the voter: approved title now plays
   await p.click('#meBtn'); await p.click('[data-act="logout"]');
   await p.click('[data-demo="rosa@screenguild.org"]');
-  await p.click('.card[data-open="kestrel"]');
+  await p.click('.pos[data-open="kestrel"]');
   check((await p.textContent('.access .pill')).includes('Cleared'), `${tag}: approval grants access`);
   await ctx.close();
 }
