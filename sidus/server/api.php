@@ -63,7 +63,10 @@ function rows_of($v, int $maxRows, array $widths): array {
     }
     return $out;
 }
-function a_image($v): string { return is_string($v) && strlen($v) <= 1600000 && preg_match('#^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$#', $v) ? $v : ''; }
+function a_image($v, string $old = ''): string {
+    if (is_string($v) && strpos($v, '/api/art/') === 0) return $old; // unchanged: the page sends back the address it was given
+    return is_string($v) && strlen($v) <= 700000 && preg_match('#^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$#', $v) ? $v : '';
+}
 
 function title_row(string $id): ?array {
     $st = db()->prepare('SELECT * FROM titles WHERE id = ?'); $st->execute([$id]);
@@ -76,7 +79,9 @@ function files_of(string $id, bool $doneOnly = true): array {
     return $st->fetchAll();
 }
 function file_row(string $k): ?array { $st = db()->prepare('SELECT * FROM files WHERE k = ?'); $st->execute([$k]); return $st->fetch() ?: null; }
-function can_edit(?array $row, array $me): bool { return $me['role'] === 'admin' || ($row && $me['role'] === 'rights' && strcasecmp((string) $row['company'], (string) $me['company']) === 0); }
+/* A film belongs to the sales agent who added it. Sharing a company's films between colleagues needs organisations
+   checked by 11:11 (not built yet): a company name typed by an applicant proves nothing. */
+function can_edit(?array $row, array $me): bool { return $me['role'] === 'admin' || ($row && $me['role'] === 'rights' && (string) $row['owner'] === (string) $me['email']); }
 function can_watch(array $row, array $me): bool {
     if (can_edit($row, $me)) return true;
     $d = $row['data'];
@@ -86,7 +91,6 @@ function can_watch(array $row, array $me): bool {
     if (($a['mode'] ?? '') === 'roles' && in_array($me['role'], $a['roles'] ?? [], true)) return true;
     $e = strtolower((string) $me['email']);
     foreach ($a['invites'] ?? [] as $x) { $x = strtolower(trim((string) $x)); if ($x !== '' && ($x === $e || ($x[0] === '@' && substr($e, -strlen($x)) === $x))) return true; }
-    if ($me['role'] === 'actor') foreach ($d['castList'] ?? [] as $c) if (strcasecmp((string) ($c['name'] ?? ''), (string) $me['name']) === 0) return true; // actors can watch the films they are in
     return false;
 }
 function proof_state(array $d, array $files): array {
@@ -129,7 +133,7 @@ function clean_title(array $t, ?array $old, array $me): array {
         'kind' => one_of($t['kind'] ?? '', T_KINDS, 'Feature'), 'genre' => str_cut($t['genre'] ?? '', 40), 'g' => one_of($t['g'] ?? '', T_GEN, 'drama'), 'coll' => one_of($t['coll'] ?? '', T_COLL, 'fyc'),
         'year' => max(1900, min(2100, (int) ($t['year'] ?? date('Y')))), 'runtime' => max(1, min(600, (int) ($t['runtime'] ?? 90))),
         'motif' => one_of($t['motif'] ?? '', T_MOTIFS, 'sun'), 'pal' => one_of($t['pal'] ?? '', T_PAL, 'ember'),
-        'img' => a_image($t['img'] ?? ''), 'poster' => a_image($t['poster'] ?? ''),
+        'img' => a_image($t['img'] ?? '', (string) ($o['img'] ?? '')), 'poster' => a_image($t['poster'] ?? '', (string) ($o['poster'] ?? '')),
         'logline' => str_cut($t['logline'] ?? '', 200), 'synopsis' => str_cut($t['synopsis'] ?? '', 3000),
         'director' => str_cut($t['director'] ?? '', 160), 'castList' => $cast, 'cast' => implode(', ', array_column($cast, 'name')),
         'crew' => rows_of($t['crew'] ?? [], 20, [40, 80]), 'castingBy' => str_cut($t['castingBy'] ?? '', 160), 'castingNote' => str_cut($t['castingNote'] ?? '', 1200),
@@ -143,7 +147,7 @@ function clean_title(array $t, ?array $old, array $me): array {
         'proof' => ['links' => $links, 'basis' => one_of($t['proof']['basis'] ?? '', T_BASIS, ''), 'holder' => str_cut($t['proof']['holder'] ?? '', 100),
             'at' => $declared ? ((int) ($pOld['at'] ?? 0) ?: time() * 1000) : 0, 'by' => $declared ? ((string) ($pOld['by'] ?? '') ?: $me['email']) : ''],
     ];
-    foreach (['added', 'proofAsk', 'resent'] as $k) if (isset($o[$k])) $d[$k] = $o[$k]; // set by the server, never by the browser
+    foreach (['added', 'proofAsk', 'resent', 'changed'] as $k) if (isset($o[$k])) $d[$k] = $o[$k]; // set by the server, never by the browser
     return $d;
 }
 
@@ -154,21 +158,57 @@ function title_out(array $row, array $me): array {
     $up = [];
     foreach (array_keys(UPLOADS) as $c) if ($full || !in_array($c, PRIVATE_CATS, true)) $up[$c] = []; // members are not even told that proof exists
     foreach ($files as $f) if ($full || !in_array($f['cat'], PRIVATE_CATS, true)) $up[$f['cat']][] = ['k' => $f['k'], 'name' => $f['name'], 'size' => (int) $f['size'], 'type' => $f['type'], 'at' => (int) $f['created'] * 1000];
+    $watch = can_watch($row, $me);
+    if (!$full && !$watch) foreach ($up as $c => $l) $up[$c] = []; // members it is not opened to learn nothing about its files
     $t = $row['data'] + ['added' => date('Y-m-d', (int) $row['created'])];
-    $t = ['id' => $row['id'], 'dist' => $row['company'], 'status' => $row['status'], 'srv' => true, 'up' => $up, 'video' => count($up['screener']) > 0, 'canWatch' => can_watch($row, $me)] + $t;
+    foreach (['img', 'poster'] as $k) if (!empty($t[$k])) $t[$k] = '/api/art/' . $row['id'] . '/' . $k . '?v=' . substr(sha1((string) $t[$k]), 0, 12);
+    $t = ['id' => $row['id'], 'dist' => $row['company'], 'status' => $row['status'], 'srv' => true, 'mine' => $full, 'up' => $up, 'video' => count($up['screener']) > 0, 'canWatch' => $watch] + $t;
+    $v = view_row($row['id'], $me['email']);
+    $t['myView'] = ['plays' => (int) ($v['plays'] ?? 0), 'maxPos' => (int) ($v['max_pos'] ?? 0), 'revoked' => !empty($v['revoked']), 'nda' => !empty($v['nda_at'])];
     if ($full) {
         $o = user((string) $row['owner']); $t['ownerName'] = $o ? $o['name'] : $row['owner'];
         if (!empty($t['proof']['by'])) { $b = user((string) $t['proof']['by']); $t['proof']['byName'] = $b ? $b['name'] : $t['proof']['by']; }
         $t['proofState'] = proof_state($row['data'], $files);
+        $st = db()->prepare('SELECT COUNT(*) n, COALESCE(SUM(plays), 0) p, COALESCE(AVG(CASE WHEN dur > 0 THEN MIN(1.0, max_pos * 1.0 / dur) END), 0) c FROM views WHERE title_id = ? AND plays > 0'); $st->execute([$row['id']]);
+        $vs = $st->fetch(); $t['viewStats'] = ['viewers' => (int) $vs['n'], 'plays' => (int) $vs['p'], 'completion' => (int) round(100 * (float) $vs['c'])];
     } else {
         unset($t['proof'], $t['proofAsk'], $t['resent']);
         $t['access']['invites'] = [];
     }
     return $t;
 }
+/* What 11:11 checked before approving: if any of it changes, the film goes back to 11:11 and leaves Sidus until approved again. */
+function changed_since_approval(array $o, array $n, array $oldFiles, array $newFiles): array {
+    $what = [];
+    foreach (['title' => 'title', 'orig' => 'original title', 'director' => 'director', 'castingBy' => 'casting director', 'img' => 'key art', 'poster' => 'poster'] as $k => $l) if ((string) ($o[$k] ?? '') !== (string) ($n[$k] ?? '')) $what[] = $l;
+    if (array_map('strtolower', array_column($o['castList'] ?? [], 'name')) !== array_map('strtolower', array_column($n['castList'] ?? [], 'name'))) $what[] = 'cast';
+    $oa = $o['access'] ?? []; $na = $n['access'] ?? [];
+    if ((($na['mode'] ?? '') === 'all' && ($oa['mode'] ?? '') !== 'all') || array_diff($na['roles'] ?? [], $oa['roles'] ?? []) || array_diff($na['invites'] ?? [], $oa['invites'] ?? []) || (($na['mode'] ?? '') !== ($oa['mode'] ?? '') && ($na['mode'] ?? '') !== 'invite')) $what[] = 'audience';
+    $po = $o['proof'] ?? []; $pn = $n['proof'] ?? [];
+    if (($po['links'] ?? []) !== ($pn['links'] ?? []) || ($po['basis'] ?? '') !== ($pn['basis'] ?? '') || ($po['holder'] ?? '') !== ($pn['holder'] ?? '')) $what[] = 'proof';
+    $ks = fn(array $fs, string $c) => implode(',', array_column(array_filter($fs, fn($f) => $f['cat'] === $c), 'k'));
+    if ($ks($oldFiles, 'screener') !== $ks($newFiles, 'screener')) $what[] = 'screener';
+    if ($ks($oldFiles, 'exist') . '|' . $ks($oldFiles, 'rights') !== $ks($newFiles, 'exist') . '|' . $ks($newFiles, 'rights')) $what[] = 'proof documents';
+    return array_values(array_unique($what));
+}
 function save_title(string $id, string $owner, string $company, string $status, array $data, bool $new): void {
     if ($new) db()->prepare('INSERT INTO titles (id, owner, company, status, data, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?)')->execute([$id, $owner, $company, $status, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), time(), time()]);
     else db()->prepare('UPDATE titles SET status = ?, data = ?, updated = ? WHERE id = ?')->execute([$status, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), time(), $id]);
+}
+
+/* ---------- viewing: counted on the server ---------- */
+function view_row(string $id, string $email): ?array { $st = db()->prepare('SELECT * FROM views WHERE title_id = ? AND email = ?'); $st->execute([$id, $email]); return $st->fetch() ?: null; }
+function app_secret(): string {
+    global $CFG; $f = $CFG['data_dir'] . '/secret.key';
+    $k = is_file($f) ? (string) file_get_contents($f) : '';
+    if (strlen($k) < 32) { $k = bin2hex(random_bytes(32)); @file_put_contents($f, $k, LOCK_EX); @chmod($f, 0600); }
+    return $k;
+}
+/* A screener opens only through a play the server has counted: the address carries an expiry and a signature for this member. */
+function play_token(string $k, string $email, int $exp): string { return $exp . '.' . substr(hash_hmac('sha256', "$k|$email|$exp", app_secret()), 0, 32); }
+function play_ok(string $k, string $email, string $tok): int {
+    if (!preg_match('/^(\d{10})\.([a-f0-9]{32})$/', $tok, $m) || (int) $m[1] < time()) return 0;
+    return hash_equals(play_token($k, $email, (int) $m[1]), $tok) ? (int) $m[1] : 0;
 }
 
 /* ---------- files ---------- */
@@ -208,8 +248,10 @@ function upload_check(string $id, string $cat, int $size, array $me): void {
     if (!isset(UPLOADS[$cat])) api_fail('Unknown kind of file.');
     if ($size <= 0) api_fail('The file is empty.');
     if ($size > UPLOADS[$cat][1]) api_fail('This file is larger than ' . round(UPLOADS[$cat][1] / MBYTE) . ' MB.');
-    $st = db()->prepare('SELECT COUNT(*) FROM files WHERE title_id = ?'); $st->execute([$id]);
-    if ((int) $st->fetchColumn() >= 40) api_fail('Too many files for one film. Remove some first.');
+    $st = db()->prepare('SELECT COUNT(*) FROM files WHERE title_id = ? AND cat = ?'); $st->execute([$id, $cat]);
+    if ((int) $st->fetchColumn() >= 2 * UPLOADS[$cat][0]) api_fail('Too many files under this heading. Save the film, or remove some first.');
+    $st = db()->prepare('SELECT COUNT(*) FROM files f LEFT JOIN titles t ON t.id = f.title_id WHERE t.id IS NULL AND f.owner = ?'); $st->execute([$me['email']]);
+    if (!title_row($id) && (int) $st->fetchColumn() >= 30) api_fail('Too many files waiting for a film that was never saved. Save or cancel it first.');
 }
 function file_rec(array $f): array { return ['k' => $f['k'], 'name' => $f['name'], 'size' => (int) $f['size'], 'type' => $f['type'], 'at' => (int) $f['created'] * 1000]; }
 function php_limit(): int {
@@ -217,11 +259,11 @@ function php_limit(): int {
     $a = $b((string) ini_get('upload_max_filesize')); $p = $b((string) ini_get('post_max_size'));
     return max(0, min($a ?: PHP_INT_MAX, $p ?: PHP_INT_MAX));
 }
-function serve_file(array $f): void {
+function serve_file(array $f, int $until = 0): void {
     if ($f['store'] === 's3') {
         $c = s3_cfg(); if (!$c) api_fail('Object Storage is not set up.', 503);
         header('Cache-Control: private, no-store');
-        header('Location: ' . s3_presign($c, 'GET', $f['path'], 6 * 3600, ['response-content-type' => $f['type']]), true, 302);
+        header('Location: ' . s3_presign($c, 'GET', $f['path'], max(300, min(4 * 3600, ($until ?: time() + 900) - time())), ['response-content-type' => $f['type']]), true, 302);
         exit;
     }
     $p = files_dir() . '/' . $f['path'];
@@ -229,7 +271,8 @@ function serve_file(array $f): void {
     $size = filesize($p); $start = 0; $end = $size - 1;
     header('Accept-Ranges: bytes');
     header('Content-Type: ' . $f['type']);
-    header("Content-Disposition: inline; filename*=UTF-8''" . rawurlencode($f['name']));
+    header((in_array($f['cat'], PRIVATE_CATS, true) ? 'Content-Disposition: attachment' : 'Content-Disposition: inline') . "; filename*=UTF-8''" . rawurlencode($f['name']));
+    if ($f['type'] !== 'application/pdf') header("Content-Security-Policy: default-src 'none'; sandbox");
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: private, no-store');
     if (preg_match('/^bytes=(\d*)-(\d*)$/', (string) ($_SERVER['HTTP_RANGE'] ?? ''), $m) && ($m[1] !== '' || $m[2] !== '')) {
@@ -265,11 +308,67 @@ function api_route(string $path, array $me, bool $isPost): void {
         $edit = $row ? can_edit($row, $me) : ($f['owner'] === $me['email']);
         $ok = in_array($f['cat'], PRIVATE_CATS, true) ? $edit : ($edit || ($row && can_watch($row, $me)));
         if (!$ok) api_fail('You cannot open this file.', 403);
+        $until = 0;
+        if ($f['cat'] === 'screener' && !$edit) {
+            $until = play_ok($f['k'], $me['email'], (string) ($_GET['p'] ?? ''));
+            $v = view_row((string) $f['title_id'], $me['email']);
+            if (!$until || !empty($v['revoked'])) api_fail('Start the film from its page to watch it.', 403);
+        }
         session_write_close(); // long downloads must not hold the member's session
-        serve_file($f);
+        serve_file($f, $until);
     }
 
+    if (preg_match('#^api/art/(u[a-z0-9]{6,14})/(img|poster)$#', $path, $m) && !$isPost) {
+        $row = title_row($m[1]);
+        if (!$row || !($admin || can_edit($row, $me) || $row['status'] === 'live')) api_fail('Not found.', 404);
+        if (!preg_match('#^data:(image/(?:jpeg|png|webp));base64,(.+)$#', (string) ($row['data'][$m[2]] ?? ''), $im)) api_fail('Not found.', 404);
+        header('Content-Type: ' . $im[1]); header('Cache-Control: private, max-age=86400'); header('X-Content-Type-Options: nosniff'); header("Content-Security-Policy: default-src 'none'; sandbox");
+        echo base64_decode($im[2]); exit;
+    }
+    if ($path === 'api/titles/viewers' && !$isPost) {
+        $row = title_row((string) ($_GET['id'] ?? ''));
+        if (!$row || !can_edit($row, $me)) api_fail('You cannot see this film\'s viewers.', 403);
+        $st = db()->prepare('SELECT v.*, u.name, u.company, u.role FROM views v LEFT JOIN users u ON u.email = v.email WHERE v.title_id = ? ORDER BY v.last DESC'); $st->execute([$row['id']]);
+        api_out(['viewers' => array_map(fn($v) => ['email' => $v['email'], 'name' => $v['name'] ?: $v['email'], 'company' => (string) $v['company'], 'role' => (string) $v['role'], 'plays' => (int) $v['plays'], 'maxPos' => (int) $v['max_pos'], 'dur' => (int) $v['dur'], 'last' => (int) $v['last'] * 1000, 'revoked' => !empty($v['revoked'])], $st->fetchAll())]);
+    }
     if (!$isPost) api_fail('Not found.', 404);
+
+    /* starting a film: counted, limited, and refused once access is withdrawn */
+    if ($path === 'api/titles/play') {
+        $in = api_body(); $row = title_row((string) ($in['id'] ?? ''));
+        if (!$row || !can_watch($row, $me)) api_fail('This film is not available to you.', 403);
+        $sc = array_values(array_filter(files_of($row['id']), fn($f) => $f['cat'] === 'screener'));
+        if (!$sc) api_fail('The sales agent has not uploaded the film yet.', 404);
+        $d = $row['data']; $edit = can_edit($row, $me); $v = view_row($row['id'], $me['email']);
+        if (!$edit) {
+            if (!empty($v['revoked'])) api_fail('The sales agent withdrew your access to this film.', 403);
+            if (!empty($d['nda']) && empty($v['nda_at']) && empty($in['accept'])) api_fail('Please accept the confidentiality terms first.', 428);
+            $same = $v && (int) $v['plays'] > 0 && time() - (int) $v['started'] < 12 * 3600; // coming back within 12 hours continues the same viewing
+            if (!$same && (int) ($d['maxPlays'] ?? 0) > 0 && (int) ($v['plays'] ?? 0) >= (int) $d['maxPlays']) api_fail('You have watched this film as many times as the sales agent allows.', 403);
+            if (!$v) db()->prepare('INSERT INTO views (email, title_id, plays, max_pos, dur, last, started, revoked, nda_at) VALUES (?, ?, 0, 0, ?, ?, 0, 0, 0)')->execute([$me['email'], $row['id'], (int) ($d['runtime'] ?? 90) * 60, time()]);
+            db()->prepare('UPDATE views SET plays = plays + ?, started = CASE WHEN ? = 1 THEN started ELSE ? END, last = ?, nda_at = CASE WHEN nda_at > 0 THEN nda_at ELSE ? END WHERE title_id = ? AND email = ?')
+                ->execute([$same ? 0 : 1, $same ? 1 : 0, time(), time(), empty($in['accept']) ? 0 : time(), $row['id'], $me['email']]);
+            if (!$same) audit($me['email'], 'started ' . ($d['title'] ?? $row['id']));
+        }
+        $exp = time() + (int) ($d['runtime'] ?? 90) * 60 + 3600;
+        $v = view_row($row['id'], $me['email']);
+        api_out(['src' => '/api/files/' . $sc[0]['k'] . '?p=' . play_token($sc[0]['k'], $me['email'], $exp), 'plays' => (int) ($v['plays'] ?? 0), 'maxPlays' => (int) ($d['maxPlays'] ?? 0)]);
+    }
+    if ($path === 'api/titles/progress') {
+        $in = api_body(); $id = (string) ($in['id'] ?? '');
+        db()->prepare('UPDATE views SET max_pos = MAX(max_pos, ?), dur = CASE WHEN ? > 0 THEN ? ELSE dur END, last = ? WHERE title_id = ? AND email = ?')
+            ->execute([max(0, min(86400, (int) ($in['pos'] ?? 0))), (int) ($in['dur'] ?? 0), max(0, min(86400, (int) ($in['dur'] ?? 0))), time(), $id, $me['email']]);
+        api_out(['ok' => true]);
+    }
+    if ($path === 'api/titles/revoke') {
+        $in = api_body(); $row = title_row((string) ($in['id'] ?? ''));
+        if (!$row || !can_edit($row, $me)) api_fail('You cannot change this film\'s viewers.', 403);
+        $v = view_row($row['id'], strtolower((string) ($in['email'] ?? '')));
+        if (!$v) api_fail('Unknown viewer.', 404);
+        db()->prepare('UPDATE views SET revoked = ? WHERE title_id = ? AND email = ?')->execute([empty($v['revoked']) ? 1 : 0, $row['id'], $v['email']]);
+        audit($me['email'], (empty($v['revoked']) ? 'withdrew access to ' : 'restored access to ') . ($row['data']['title'] ?? $row['id']) . ' for ' . $v['email']);
+        api_out(['revoked' => empty($v['revoked'])]);
+    }
 
     if ($path === 'api/titles/save') {
         $in = api_body(); $t = is_array($in['title'] ?? null) ? $in['title'] : [];
@@ -280,15 +379,20 @@ function api_route(string $path, array $me, bool $isPost): void {
         $d = clean_title($t, $row['data'] ?? null, $me);
         if ($d['title'] === '' || $d['country'] === '') api_fail('Give the film a title and a country.');
         $keep = array_values(array_filter(is_array($in['keep'] ?? null) ? $in['keep'] : [], 'is_string'));
-        foreach (files_of($id, false) as $f) if (!in_array($f['k'], $keep, true) || (!$row && $f['owner'] !== $me['email'])) drop_file($f);
-        $files = files_of($id);
+        $all = files_of($id, false); $before = array_values(array_filter($all, fn($f) => (int) $f['done'] === 1));
+        $kept = fn(array $f): bool => in_array($f['k'], $keep, true) && ($row !== null || $f['owner'] === $me['email']);
+        $files = array_values(array_filter($before, $kept)); // checked first; nothing is deleted unless the save is accepted
         foreach (UPLOADS as $cat => [$max]) if (count(array_filter($files, fn($f) => $f['cat'] === $cat)) > $max) api_fail('Too many files under one heading. Remove some first.');
         $status = $row['status'] ?? 'review'; $back = false;
         if ($status === 'proof') { $status = 'review'; $back = true; $d['resent'] = time() * 1000; }
         $ps = proof_state($d, $files);
-        if ($status === 'review' && !$ps['ok']) api_fail(proof_message($ps), 422);
+        if ($status !== 'declined' && !$ps['ok']) api_fail(proof_message($ps), 422);
+        if ($row && in_array($status, ['live', 'paused'], true) && ($what = changed_since_approval($row['data'], $d, $before, $files))) {
+            $status = 'review'; $back = true; $d['resent'] = time() * 1000; $d['changed'] = $what;
+        }
+        foreach ($all as $f) if (!$kept($f)) drop_file($f);
         save_title($id, $row['owner'] ?? $me['email'], $row['company'] ?? $me['company'], $status, $d, !$row);
-        audit($me['email'], (!$row ? 'sent a new film for approval: ' : ($back ? 'sent back with more proof: ' : 'edited the film ')) . $d['title']);
+        audit($me['email'], (!$row ? 'sent a new film for approval: ' : ($back ? (!empty($d['changed']) && $row['status'] !== 'proof' ? 'changed an approved film (' . implode(', ', $d['changed']) . '), sent back for approval: ' : 'sent back with more proof: ') : 'edited the film ')) . $d['title']);
         if (!$row || $back) { global $CFG; send((string) $CFG['notify'], 'Sidus: a film to review: ' . $d['title'], $me['name'] . ' (' . $me['company'] . ') ' . ($back ? 'sent back' : 'sent') . ' "' . $d['title'] . "\" for approval.\n\nReview it: " . site_url() . '/#admin'); }
         api_out(['title' => title_out(title_row($id), $me)]);
     }
@@ -302,7 +406,7 @@ function api_route(string $path, array $me, bool $isPost): void {
             if ($row['status'] !== 'review') api_fail('This film is not waiting for approval.', 409);
             $ps = proof_state($d, files_of($row['id']));
             if (!$ps['ok']) api_fail('The proof is not complete. Ask the sales agent for what is missing.', 422);
-            $status = 'live'; $d['added'] = date('Y-m-d');
+            $status = 'live'; $d['added'] = $d['added'] ?? date('Y-m-d'); unset($d['changed']);
         } elseif ($do === 'decline') { $status = 'declined';
         } elseif ($do === 'askproof') {
             $note = str_cut($in['note'] ?? '', 600); if ($note === '') api_fail('Say what is missing.');
@@ -366,7 +470,7 @@ function api_route(string $path, array $me, bool $isPost): void {
             if (!$uid) api_fail('Object Storage refused the upload. Check the settings on the admissions page.', 502);
             db()->prepare('INSERT INTO files (k, title_id, owner, cat, name, size, type, store, path, upload_id, done, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)')
                 ->execute([$k, $id, $me['email'], $cat, $name, $size, $type, 's3', $key, $uid, time()]);
-            $part = max(16 * MBYTE, (int) ceil($size / 9000 / MBYTE) * MBYTE);
+            $part = max(16 * MBYTE, (int) ceil($size / 9000 / MBYTE) * MBYTE); // the signed part addresses do not limit a part's size; finish checks the whole object
             api_out(['k' => $k, 'partSize' => $part, 'parts' => (int) ceil($size / $part)]);
         }
         $f = file_row((string) ($in['k'] ?? ''));
@@ -379,6 +483,9 @@ function api_route(string $path, array $me, bool $isPost): void {
         if ($path === 'api/upload/finish') {
             $parts = []; foreach (is_array($in['parts'] ?? null) ? $in['parts'] : [] as $p) if (is_array($p) && (int) ($p['n'] ?? 0) > 0) $parts[(int) $p['n']] = (string) ($p['etag'] ?? '');
             if (!$parts || !s3_finish_upload($c, $f['path'], $f['upload_id'], $parts)) { drop_file($f); api_fail('Object Storage could not put the parts together. Try again.', 502); }
+            $hd = s3_request($c, 'HEAD', $f['path']); $real = (int) ($hd[1]['content-length'] ?? 0);
+            if (!$real || $real > UPLOADS['screener'][1] || $real > (int) $f['size'] + MBYTE) { db()->prepare('UPDATE files SET done = 1 WHERE k = ?')->execute([$f['k']]); drop_file(file_row($f['k'])); api_fail('The uploaded file is not the size that was announced.', 422); }
+            db()->prepare('UPDATE files SET size = ? WHERE k = ?')->execute([$real, $f['k']]);
             $head = s3_request($c, 'GET', $f['path'], [], ['range' => 'bytes=0-15']);
             if (!kind_ok('video', sniff($head[2]))) { db()->prepare('UPDATE files SET done = 1 WHERE k = ?')->execute([$f['k']]); drop_file(file_row($f['k'])); api_fail('This file is not a video.', 415); }
             db()->prepare('UPDATE files SET done = 1, upload_id = ? WHERE k = ?')->execute(['', $f['k']]);

@@ -2,18 +2,23 @@
 /* Sidus films test: the built site on PHP's own web server, with a throwaway database.
    A sales agent adds a film with every file and its proof, 11:11 asks for more proof, then approves it,
    and each kind of member gets exactly the access the rules give them, file by file.
+   Also checks the fixes from the security review: email confirmation, films owned by the agent who added them,
+   approved films going back to 11:11 when changed, plays counted and limited on the server, withdrawal, pictures by address.
    With S3_ENDPOINT set (for example a local S3 test server), the screener goes to Object Storage in parts. */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn, execSync } from 'node:child_process';
+import { spawn, execSync, execFileSync } from 'node:child_process';
 import { root, launch } from './pw.mjs';
 
 execSync('node tools/build-sidus.mjs', { cwd: root, stdio: 'ignore' });
 const data = fs.mkdtempSync(path.join(os.tmpdir(), 'sidus-films-')), PORT = 8767, BASE = `http://127.0.0.1:${PORT}`, TOKEN = 'films-setup-token-0123456789abcdef';
 const S3 = process.env.S3_ENDPOINT ? JSON.stringify({ endpoint: process.env.S3_ENDPOINT, region: 'us-east-1', bucket: 'sidus-test', key: 'test', secret: 'test', path_style: true }) : '';
-const php = spawn('php', ['-S', `127.0.0.1:${PORT}`, '-t', path.join(root, 'sidus/site'), path.join(root, 'sidus/site/index.php')], { env: { ...process.env, SIDUS_DATA: data, SIDUS_SETUP_TOKEN: TOKEN, PHP_CLI_SERVER_WORKERS: '4', ...(S3 ? { SIDUS_S3: S3 } : {}) }, stdio: 'ignore' });
+const MAIL = path.join(data, 'mail.log');
+const php = spawn('php', ['-d', `sendmail_path=cat >> ${MAIL}`, '-S', `127.0.0.1:${PORT}`, '-t', path.join(root, 'sidus/site'), path.join(root, 'sidus/site/index.php')], { env: { ...process.env, SIDUS_DATA: data, SIDUS_SETUP_TOKEN: TOKEN, PHP_CLI_SERVER_WORKERS: '4', SIDUS_MAIL_FROM: 'no-reply@sidus.test', SIDUS_SITE_URL: BASE, ...(S3 ? { SIDUS_S3: S3 } : {}) }, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
+const sql = q => execFileSync('php', ['-r', `$p = new PDO('sqlite:${data}/sidus.sqlite'); $p->exec(${JSON.stringify(q)});`]);
+const mailLink = email => { const m = fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').split(/(?=^To: )/m).filter(x => x.startsWith('To: ' + email)).pop() || '' : ''; return (m.match(/\/verify\?t=[a-f0-9]{40}/) || [''])[0]; };
 const errors = [], check = (c, m) => { if (!c) errors.push(m); else if (process.env.VERBOSE) console.log('  ok', m); };
 const pdf = name => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% Sidus test\n') });
 const png = name => ({ name, mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHxcCAr7cJ3kAAAAASUVORK5CYII=', 'base64') });
@@ -33,13 +38,31 @@ try {
   await adm.goto(BASE + '/');
   await adm.fill('[name=token]', TOKEN); await adm.fill('[name=name]', 'Dylan'); await adm.fill('[name=email]', 'team@1111.test'); await adm.fill('[name=pw]', 'admin-password-1'); await adm.fill('[name=pw2]', 'admin-password-1'); await adm.click('button.pri');
   const guest = await page();
-  for (const [name, email, co, role] of [['Lena Sales', 'lena@harboursales.test', 'Harbour Sales', 'rights'], ['Ines Duarte', 'ines@duartecasting.test', 'Duarte Casting', 'casting'], ['Bo Buyer', 'bo@buyers.test', 'Buyers Ltd', 'buyer']]) {
+  let firstApproval = true;
+  for (const [name, email, co, role] of [['Lena Sales', 'lena@harboursales.test', 'Harbour Sales', 'rights'], ['Ines Duarte', 'ines@duartecasting.test', 'Duarte Casting', 'casting'], ['Bo Buyer', 'bo@buyers.test', 'Buyers Ltd', 'buyer'], ['Lars Copy', 'lars@copycat.test', 'harbour sales', 'rights']]) {
     await guest.goto(BASE + '/request');
     await guest.fill('[name=name]', name); await guest.fill('[name=email]', email); await guest.fill('[name=company]', co); await guest.fill('[name=country]', 'Ireland'); await guest.check(`[name=role][value=${role}]`);
     await guest.fill('[name=pw]', 'member-password-1'); await guest.fill('[name=pw2]', 'member-password-1'); await guest.check('[name=terms]'); await guest.click('button.pri');
+    if (firstApproval) {
+      check((await guest.textContent('h1')).includes('Request received') && (await guest.textContent('.card')).includes('Check your inbox'), 'applicants are asked to confirm their email');
+      await adm.goto(BASE + '/admin'); check((await adm.textContent(`.row:has-text("${name}")`)).includes('Email not confirmed'), 'admissions shows the email is not confirmed');
+      await adm.click(`.row:has-text("${name}") button[value=approve]`);
+      check((await adm.textContent('.ok')).includes('has not confirmed'), 'an unconfirmed applicant cannot be approved');
+      firstApproval = false;
+    }
+    const link = mailLink(email); check(!!link, 'a confirmation link was emailed to ' + email);
+    await guest.goto(BASE + link); check((await guest.textContent('h1')).includes('Email confirmed'), 'the link confirms the email');
+    await guest.goto(BASE + link); check((await guest.textContent('h1')).includes('does not work'), 'a confirmation link works once');
     await adm.goto(BASE + '/admin'); await adm.click(`.row:has-text("${name}") button[value=approve]`);
   }
   check((await adm.textContent('#storage')).includes(S3 ? 'Object Storage' : 'data folder'), 'admissions page shows where files are stored');
+  // a second application with an address that is already a member changes nothing
+  await guest.goto(BASE + '/request'); await guest.fill('[name=name]', 'Fake Ines'); await guest.fill('[name=email]', 'ines@duartecasting.test'); await guest.fill('[name=company]', 'X'); await guest.fill('[name=country]', 'X'); await guest.check('[name=role][value=rights]'); await guest.fill('[name=pw]', 'attacker-password-1'); await guest.fill('[name=pw2]', 'attacker-password-1'); await guest.check('[name=terms]'); await guest.click('button.pri');
+  await login(guest, 'ines@duartecasting.test', 'attacker-password-1'); check((await guest.textContent('.err').catch(() => '')).includes('do not match'), 'applying again with a member address does not change their password');
+  // no session file is created for calls without a session
+  const sess = () => fs.readdirSync(path.join(data, 'sessions')).length, s0 = sess();
+  for (let i = 0; i < 5; i++) await fetch(BASE + '/api/titles');
+  check(sess() === s0 && (await fetch(BASE + '/api/titles')).status === 401, 'anonymous API calls get 401 and leave no session file');
 
   // the sales agent adds a film with every file and its proof
   const sa = await page();
@@ -72,10 +95,17 @@ try {
   check((await sa.textContent('.studio table')).includes('Harbour Lights') && (await sa.textContent('.studio table')).includes('In review'), 'the film is in review in the Studio');
   const mine = (await apiGet(sa, '/api/titles')).json.titles.find(t => t.title === 'Harbour Lights');
   const U = mine.up;
-  check(mine.status === 'review' && U.screener.length === 1 && U.stills.length === 2 && U.press.length === 1 && U.release.length === 1 && U.rights.length === 1 && mine.poster.startsWith('data:image/jpeg') && mine.img.startsWith('data:image/jpeg'), 'every file reached the server');
+  check(mine.status === 'review' && U.screener.length === 1 && U.stills.length === 2 && U.press.length === 1 && U.release.length === 1 && U.rights.length === 1 && mine.poster.startsWith('/api/art/') && mine.img.startsWith('/api/art/'), 'every file reached the server');
   check(mine.castList.length === 2 && mine.castList[0].agent === 'Atlantic Talent' && mine.castingBy === 'Ana Casting, Rory Cast' && mine.director === 'Aoife Ní Bhriain, Tom Ward' && mine.proof.byName === 'Lena Sales', 'cast, directors, casting directors and proof are stored');
   check((await apiGet(sa, '/api/files/' + U.rights[0].k)).status === 206, 'the sales agent opens their own proof');
   const tid = mine.id;
+  check(mine.img.startsWith('/api/art/' + tid + '/img?v=') && mine.poster.startsWith('/api/art/'), 'pictures are sent as addresses, not inside the film list');
+  const art = await apiGet(sa, mine.img); check(art.status === 200 && art.type === 'image/jpeg', 'the key art is served at its address');
+  const rd = await sa.evaluate(async u => (await fetch(u)).headers.get('content-disposition'), '/api/files/' + U.rights[0].k);
+  check(/^attachment/.test(rd || ''), 'proof documents download rather than open in the browser');
+  const cp = await page(); await login(cp, 'lars@copycat.test', 'member-password-1'); await cp.waitForTimeout(500);
+  const cps = (await apiGet(cp, '/api/titles')).json.titles.find(t => t.id === tid);
+  check(!cps && (await apiGet(cp, '/api/files/' + U.rights[0].k)).status === 403 && (await apiPost(cp, '/api/titles/state', { id: tid, do: 'delete' })).status === 403, 'another sales agent with the same company name cannot see, open or change the film');
 
   // other members cannot see a film in review, nor its files
   const cd = await page(); await login(cd, 'ines@duartecasting.test', 'member-password-1'); await cd.waitForSelector('.bill, .page, .studio', { timeout: 8000 }).catch(() => {});
@@ -121,7 +151,10 @@ try {
   check((await apiGet(cd, '/api/files/' + U.rights[0].k)).status === 403, 'proof documents stay private after approval');
   const st = await apiGet(cd, '/api/files/' + U.stills[0].k);
   check(st.status === 206 && st.type === 'image/png', 'stills are served to members who may watch');
-  const sc = await apiGet(cd, '/api/files/' + U.screener[0].k);
+  check((await apiGet(cd, '/api/files/' + U.screener[0].k)).status === 403, 'the screener cannot be fetched without starting a play');
+  const pl = await apiPost(cd, '/api/titles/play', { id: tid, accept: true });
+  check(pl.status === 200 && pl.json.plays === 1 && /\?p=\d{10}\.[a-f0-9]{32}$/.test(pl.json.src), 'a play is counted and gives a signed address');
+  const sc = await apiGet(cd, pl.json.src);
   check(S3 ? sc.status === 200 || sc.status === 206 : sc.status === 206 && /bytes 0-99\//.test(sc.range) && sc.type === 'video/mp4', 'the screener streams in ranges (' + sc.status + ' ' + sc.range + ')');
   await cd.click(`.thumb[data-open="${tid}"]`);
   check(!!(await cd.$('.side img.poster')) && (await cd.textContent('.syn')).includes('thirty years') && (await cd.textContent('#sec-credits')).includes('Directors') && (await cd.textContent('#sec-credits')).includes('Rory Cast'), 'the film page shows the poster, synopsis, directors and casting directors');
@@ -131,21 +164,53 @@ try {
   if (shots) await cd.screenshot({ path: shots + '/srv-film.png', fullPage: true });
   await cd.click('.m-art [data-play]'); if (await cd.$('#termsOk')) await cd.click('#termsOk');
   await cd.waitForSelector('.player video', { timeout: 8000 }).catch(() => {});
-  check(((await cd.getAttribute('.player video', 'src')) || '').includes('/api/files/' + U.screener[0].k), 'the player streams the screener from the server');
-  await cd.keyboard.press('Escape');
+  check(((await cd.getAttribute('.player video', 'src')) || '').includes('/api/files/' + U.screener[0].k + '?p='), 'the player streams the screener through a counted play');
+  await cd.keyboard.press('Escape'); await cd.waitForTimeout(300);
+  check((await apiPost(cd, '/api/titles/play', { id: tid, accept: true })).json.plays === 1, 'coming back within 12 hours continues the same viewing');
+  sql(`UPDATE views SET started = started - 50000, plays = 3 WHERE title_id = '${tid}'`);
+  const over = await apiPost(cd, '/api/titles/play', { id: tid, accept: true });
+  check(over.status === 403 && /as many times/.test(over.json.error), 'the play limit is enforced by the server');
+  sql(`UPDATE views SET plays = 1 WHERE title_id = '${tid}'`);
+  // the sales agent sees the viewer, withdraws access, then restores it
+  const vw = await apiGet(sa, '/api/titles/viewers?id=' + tid);
+  check(vw.status === 200 && vw.json.viewers.some(v => v.name === 'Ines Duarte' && v.plays === 1), 'the sales agent sees who watched');
+  await apiPost(sa, '/api/titles/revoke', { id: tid, email: 'ines@duartecasting.test' });
+  const rv = await apiPost(cd, '/api/titles/play', { id: tid, accept: true });
+  check(rv.status === 403 && /withdrew/.test(rv.json.error) && (await apiGet(cd, pl.json.src)).status === 403, 'withdrawn access stops new plays and the open address');
+  await apiPost(sa, '/api/titles/revoke', { id: tid, email: 'ines@duartecasting.test' });
+  check((await apiPost(cd, '/api/titles/play', { id: tid, accept: true })).status === 200, 'restored access works again');
+  check((await apiGet(cd, '/api/titles/viewers?id=' + tid)).status === 403, 'only the sales agent sees the viewers');
 
   // a buyer it was not opened to sees it listed, but on request only
   const by = await page(); await login(by, 'bo@buyers.test', 'member-password-1'); await by.waitForTimeout(600);
   const bt = (await apiGet(by, '/api/titles')).json.titles.find(t => t.id === tid);
   check(bt && bt.canWatch === false && (await apiGet(by, '/api/files/' + U.screener[0].k)).status === 403 && (await apiGet(by, '/api/files/' + U.stills[0].k)).status === 403, 'a member it was not opened to cannot watch or download');
 
+  // changing what 11:11 checked sends the film back; adding a festival does not
+  const live = (await apiGet(sa, '/api/titles')).json.titles.find(t => t.id === tid), keepAll = Object.values(live.up).flat().map(f => f.k);
+  const small = await apiPost(sa, '/api/titles/save', { title: { ...live, fests: [['Galway Film Fleadh', 'Competition', '2026', 'Selected']], proof: { ...live.proof, declared: true } }, keep: keepAll });
+  check(small.status === 200 && small.json.title.status === 'live', 'adding a festival keeps the film online');
+  const big = await apiPost(sa, '/api/titles/save', { title: { ...live, castList: [{ name: 'Someone Else', role: '', agent: '' }], proof: { ...live.proof, declared: true } }, keep: keepAll });
+  check(big.status === 200 && big.json.title.status === 'review' && big.json.title.changed.includes('cast'), 'changing the cast of an approved film sends it back to 11:11');
+  check(!(await apiGet(cd, '/api/titles')).json.titles.some(t => t.id === tid), 'the changed film leaves Sidus until approved again');
+  const noProof = await apiPost(sa, '/api/titles/save', { title: { ...live, proof: { links: [], basis: '', holder: '', declared: false } }, keep: keepAll.filter(k => !live.up.rights.some(f => f.k === k)) });
+  check(noProof.status === 422, 'proof cannot be removed from a film');
+  await open(adm, '#admin'); await adm.waitForSelector('#filmQ .req.film', { timeout: 8000 });
+  check((await adm.textContent('#filmQ')).includes('Changed after approval: cast'), '11:11 sees what changed');
+  await adm.click('#filmQ [data-act="film-ok"]'); await adm.waitForTimeout(500);
+
   // pausing withdraws access at once; deleting removes every file
   await open(sa, '#studio'); await sa.waitForSelector('.studio table');
   await sa.click(`[data-act="pause"][data-id="${tid}"]`); await sa.waitForTimeout(500);
-  check((await apiGet(cd, '/api/files/' + U.screener[0].k)).status === 403, 'a paused film can no longer be watched');
+  const pl2 = await apiPost(cd, '/api/titles/play', { id: tid, accept: true });
+  check(pl2.status === 403, 'a paused film can no longer be started');
   const del = await apiPost(sa, '/api/titles/state', { id: tid, do: 'delete' });
   check(del.status === 200 && (await apiGet(sa, '/api/files/' + U.press[0].k)).status === 404, 'deleting a film removes its files');
 
+  // uploads are limited per heading and for films that were never saved
+  const up = (id, cat, n) => sa.evaluate(async ([id, cat, n]) => { const fd = new FormData(); fd.append('title', id); fd.append('cat', cat); fd.append('file', new Blob(['%PDF-1.4 x'], { type: 'application/pdf' }), n + '.pdf'); return (await fetch('/api/files', { method: 'POST', headers: { 'X-CSRF': window.SIDUS_USER.csrf }, body: fd })).status; }, [id, cat, n]);
+  const r3 = [await up('ulimits01', 'press', 'a'), await up('ulimits01', 'press', 'b'), await up('ulimits01', 'press', 'c')];
+  check(r3[0] === 200 && r3[1] === 200 && r3[2] === 400, 'too many files under one heading are refused (' + r3 + ')');
   // a file that is not what it claims is refused
   const fake = await sa.evaluate(async () => { const fd = new FormData(); fd.append('title', 'ufaketest01'); fd.append('cat', 'press'); fd.append('file', new Blob(['<html><script>alert(1)</script>'], { type: 'application/pdf' }), 'evil.pdf'); const r = await fetch('/api/files', { method: 'POST', headers: { 'X-CSRF': window.SIDUS_USER.csrf }, body: fd }); return r.status; });
   check(fake === 415, 'a file pretending to be a PDF is refused (' + fake + ')');

@@ -28,7 +28,7 @@ Do not edit `app.html` by hand.
 4. **Create `/sidus/config.php`** from `config.sample.php`:
    - `data_dir`: leave as `dirname(__DIR__) . '/sidus-data'` if the folder is next to `/sidus`.
    - `setup_token`: a new random code of at least 32 characters. Generate it on the Mac (for example `openssl rand -hex 24`) and give it to Dylan directly. Never put it in the repository or in a chat.
-   - `mail_from`, `notify`, `contact`: an address on the domain, or leave empty to send no emails.
+   - `mail_from`, `notify`, `contact`: an address on the domain. **Set `mail_from` and `site_url`**: without them Sidus cannot confirm that applicants own the email address they typed, and the admissions page shows a warning.
 5. **Check the PHP version** for the subdomain in IONOS (7.4 or newer).
 6. **Create the admin.** Open `https://sidus.1111masterclass.com/`. It redirects to `/setup`. Dylan enters the setup code, his name, email and a password of at least 12 characters. The page then closes for good.
 7. **Empty `setup_token`** in `config.php`.

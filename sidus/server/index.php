@@ -1,12 +1,13 @@
 <?php
 declare(strict_types=1);
 define('SIDUS', 1);
+ini_set('display_errors', '0');
 /* Sidus by 11:11: server gate.
    Every request comes through this file. Sign-in, access requests and approvals are checked here, on the server,
    and the application (app.html) is only ever sent to a signed-in, approved member. */
 
 $CFG = array_merge([
-    'data_dir'     => __DIR__ . '/data', // database and sessions; safest outside the web folder, e.g. dirname(__DIR__) . '/sidus-data'
+    'data_dir'     => dirname(__DIR__) . '/sidus-data', // database, sessions and files, outside the web folder
     'setup_token'  => '',                // one-time code for creating the first 11:11 admin at /setup
     'site_name'    => 'Sidus by 11:11',
     'site_url'     => '',                // e.g. https://sidus.1111masterclass.com (used in emails)
@@ -22,6 +23,7 @@ foreach (['data_dir' => 'SIDUS_DATA', 'setup_token' => 'SIDUS_SETUP_TOKEN'] as $
     if (getenv($env)) $CFG[$k] = getenv($env);
 }
 if (getenv('SIDUS_S3')) $CFG['s3'] = (array) json_decode((string) getenv('SIDUS_S3'), true); // tests only
+foreach (['mail_from' => 'SIDUS_MAIL_FROM', 'site_url' => 'SIDUS_SITE_URL'] as $k => $env) if (getenv($env)) $CFG[$k] = getenv($env); // tests only
 
 /* Fonts are served from this site, never from a third party. They are public, so this runs before any session starts. */
 $reqPath = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
@@ -55,7 +57,15 @@ function e(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTES
 function https(): bool { return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'); }
 function ip(): string { return (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'); }
 function go(string $to): void { header('Location: ' . $to, true, 303); exit; }
-function post(string $k, int $max = 600): string { $v = trim((string) ($_POST[$k] ?? '')); return function_exists('mb_substr') ? mb_substr($v, 0, $max) : substr($v, 0, $max); }
+function post(string $k, int $max = 600, bool $lines = false): string {
+    $v = is_string($_POST[$k] ?? null) ? $_POST[$k] : '';
+    $v = (string) preg_replace('/[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}\x{FEFF}]/u', '', $v);
+    $v = (string) preg_replace($lines ? '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/' : '/[\x00-\x1F\x7F]+/', $lines ? '' : ' ', $v);
+    $v = trim($v);
+    return function_exists('mb_substr') ? mb_substr($v, 0, $max) : substr($v, 0, $max);
+}
+/* bcrypt at a fixed cost, so a real account and an unknown address take the same time */
+function pw_hash(string $pw): string { return password_hash($pw, PASSWORD_BCRYPT, ['cost' => 10]); }
 
 function db(): PDO {
     static $pdo = null;
@@ -74,6 +84,9 @@ function db(): PDO {
     $pdo->exec('CREATE TABLE IF NOT EXISTS titles (id TEXT PRIMARY KEY, owner TEXT, company TEXT, status TEXT, data TEXT, created INTEGER, updated INTEGER)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS files (k TEXT PRIMARY KEY, title_id TEXT, owner TEXT, cat TEXT, name TEXT, size INTEGER, type TEXT, store TEXT, path TEXT, upload_id TEXT, done INTEGER, created INTEGER)');
     $pdo->exec('CREATE INDEX IF NOT EXISTS files_title ON files (title_id)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS views (email TEXT, title_id TEXT, plays INTEGER, max_pos INTEGER, dur INTEGER, last INTEGER, started INTEGER, revoked INTEGER, nda_at INTEGER, PRIMARY KEY (email, title_id))');
+    $cols = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(), 'name');
+    if (!in_array('verified', $cols, true)) { $pdo->exec('ALTER TABLE users ADD COLUMN verified INTEGER DEFAULT 0'); $pdo->exec("ALTER TABLE users ADD COLUMN vtoken TEXT DEFAULT ''"); $pdo->exec('ALTER TABLE users ADD COLUMN vexp INTEGER DEFAULT 0'); }
     return $pdo;
 }
 function user(string $email): ?array { $st = db()->prepare('SELECT * FROM users WHERE email = ?'); $st->execute([strtolower($email)]); return $st->fetch() ?: null; }
@@ -83,12 +96,9 @@ function hit(string $k): void {
     if (random_int(1, 40) === 1) db()->prepare('DELETE FROM attempts WHERE ts < ?')->execute([time() - 86400]);
 }
 function audit(string $who, string $what): void { db()->prepare('INSERT INTO log (ts, who, what, ip) VALUES (?, ?, ?, ?)')->execute([time(), $who, $what, ip()]); }
-function site_url(): string {
-    global $CFG;
-    if ($CFG['site_url']) return rtrim($CFG['site_url'], '/');
-    $h = (string) ($_SERVER['HTTP_HOST'] ?? '');
-    return preg_match('/^[a-z0-9.-]+(:\d+)?$/i', $h) ? (https() ? 'https://' : 'http://') . $h : '';
-}
+function site_url(): string { global $CFG; return rtrim((string) $CFG['site_url'], '/'); }
+/* emails go out only when a sending address and the site's address are both set */
+function mail_on(): bool { global $CFG; return $CFG['mail_from'] !== '' && site_url() !== ''; }
 function send(string $to, string $subject, string $body): void {
     global $CFG;
     if (!$CFG['mail_from'] || !filter_var($to, FILTER_VALIDATE_EMAIL)) return;
@@ -244,6 +254,8 @@ if (is_dir($sess) && is_writable($sess)) session_save_path($sess);
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
 ini_set('session.gc_maxlifetime', (string) ($CFG['max_hours'] * 3600));
+ini_set('session.gc_probability', '1'); ini_set('session.gc_divisor', '100'); // some hosts never clean sessions otherwise
+if (strpos($reqPath, 'api/') === 0 && empty($_COOKIE[https() ? '__Host-sidus' : 'sidus'])) api_fail('Please log in again.', 401); // no session file for anonymous calls
 session_name(https() ? '__Host-sidus' : 'sidus'); // the __Host- prefix ties the cookie to this exact site over HTTPS
 session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => https(), 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
@@ -272,7 +284,7 @@ if ($path === 'setup') {
         elseif (strlen($pw) < 12) $err = 'Use at least 12 characters for the admin password.';
         elseif ($pw !== (string) ($_POST['pw2'] ?? '')) $err = 'The two passwords are different.';
         else {
-            db()->prepare("INSERT INTO users (email, name, company, role, country, link, note, pw, status, created, decided, decided_by) VALUES (?, ?, '11:11', 'admin', '', '', '', ?, 'approved', ?, ?, 'setup')")->execute([$email, $name, password_hash($pw, PASSWORD_DEFAULT), time(), time()]);
+            db()->prepare("INSERT INTO users (email, name, company, role, country, link, note, pw, status, created, decided, decided_by) VALUES (?, ?, '11:11', 'admin', '', '', '', ?, 'approved', ?, ?, 'setup')")->execute([$email, $name, pw_hash($pw), time(), time()]);
             audit($email, 'created the first admin account');
             session_regenerate_id(true);
             $_SESSION = ['email' => $email, 't0' => time(), 't' => time()];
@@ -297,21 +309,25 @@ if ($path === 'login') {
     if ($isPost) {
         need_csrf();
         $email = strtolower(post('email', 190)); $pw = (string) ($_POST['pw'] ?? '');
-        $kE = 'login:' . sha1($email); $kI = 'ip:' . ip();
-        if (hits($kE, 900) >= 5 || hits($kI, 900) >= 30) {
+        /* Each attempt is recorded before the password is checked, so attempts sent at the same moment cannot slip past the limit.
+           The tight limit is per address and connection, so a stranger cannot lock the owner out from elsewhere;
+           a looser limit per address slows guessing spread over many connections. */
+        $kE = 'login:' . sha1($email . '|' . ip()); $kA = 'loginall:' . sha1($email); $kI = 'ip:' . ip();
+        hit($kE); hit($kA); hit($kI);
+        if (hits($kE, 900) > 5 || hits($kA, 900) > 50 || hits($kI, 900) > 30) {
             $err = 'Too many attempts. Please wait 15 minutes and try again.';
-            if (hits($kE, 900) === 5 && hits('lockmark:' . sha1($email), 900) === 0) { hit('lockmark:' . sha1($email)); audit($email, 'locked out after repeated wrong passwords'); }
+            if (hits('lockmark:' . sha1($email), 900) === 0) { hit('lockmark:' . sha1($email)); audit($email, 'locked out after repeated wrong passwords'); }
         } else {
             $u = user($email);
             $good = password_verify($pw, $u['pw'] ?? DUMMY_HASH) && $u;
             if ($good && $u['status'] === 'approved') {
+                db()->prepare('DELETE FROM attempts WHERE k IN (?, ?)')->execute([$kE, $kA]); // a correct password clears this address's count
                 session_regenerate_id(true);
                 $_SESSION = ['email' => $u['email'], 't0' => time(), 't' => time()];
                 db()->prepare('UPDATE users SET last_login = ? WHERE email = ?')->execute([time(), $u['email']]);
                 audit($u['email'], 'signed in');
                 go($u['role'] === 'admin' ? '/admin' : '/');
             }
-            hit($kE); hit($kI);
             audit($email !== '' ? $email : '(no email)', 'failed sign-in');
             if ($good && $u['status'] === 'pending') $err = 'Your application is still being reviewed by the 11:11 team. You will be able to log in once it is approved.';
             elseif ($good) $err = 'This account is not active. Please contact the 11:11 team.';
@@ -330,7 +346,7 @@ if ($path === 'request') {
     $err = ''; $done = false;
     if ($isPost) {
         need_csrf();
-        $f = ['name' => post('name', 80), 'email' => strtolower(post('email', 190)), 'company' => post('company', 80), 'role' => post('role', 20), 'country' => post('country', 60), 'link' => post('link', 200), 'note' => post('note', 600)];
+        $f = ['name' => post('name', 80), 'email' => strtolower(post('email', 190)), 'company' => post('company', 80), 'role' => post('role', 20), 'country' => post('country', 60), 'link' => post('link', 200), 'note' => post('note', 600, true)];
         $pw = (string) ($_POST['pw'] ?? '');
         if (hits('req:' . ip(), 3600) >= 5) $err = 'Too many requests from this connection. Please try again in an hour.';
         elseif (strlen($f['name']) < 2 || !filter_var($f['email'], FILTER_VALIDATE_EMAIL) || $f['company'] === '' || $f['country'] === '') $err = 'Please fill in your name, a valid work email, your company and your country.';
@@ -340,16 +356,23 @@ if ($path === 'request') {
         elseif (empty($_POST['terms'])) $err = 'Please confirm that you work in the industry and accept the confidentiality terms.';
         else {
             hit('req:' . ip());
-            if (!user($f['email'])) { // an existing address gets the same answer, so the form cannot be used to find out who is a member
-                db()->prepare("INSERT INTO users (email, name, company, role, country, link, note, pw, status, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)")->execute([$f['email'], $f['name'], $f['company'], $f['role'], $f['country'], $f['link'], $f['note'], password_hash($pw, PASSWORD_DEFAULT), time()]);
+            $old = user($f['email']); $hash = pw_hash($pw); // hashed whoever applies, so the answer takes the same time
+            /* A new request replaces an earlier one that was never confirmed: whoever can open the mailbox confirms it.
+               An address that is confirmed or already a member gets the same answer, and nothing changes. */
+            if (!$old || ($old['status'] === 'pending' && !(int) $old['verified'])) {
+                $tok = bin2hex(random_bytes(20));
+                $vals = [$f['name'], $f['company'], $f['role'], $f['country'], $f['link'], $f['note'], $hash, time(), hash('sha256', $tok), time() + 48 * 3600];
+                if ($old) db()->prepare('UPDATE users SET name = ?, company = ?, role = ?, country = ?, link = ?, note = ?, pw = ?, created = ?, vtoken = ?, vexp = ? WHERE email = ?')->execute(array_merge($vals, [$f['email']]));
+                else db()->prepare("INSERT INTO users (name, company, role, country, link, note, pw, created, vtoken, vexp, email, status, verified) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0)")->execute(array_merge($vals, [$f['email']]));
                 audit($f['email'], 'requested access as ' . $f['role']);
-                send((string) $CFG['notify'], 'Sidus: new access request from ' . $f['name'], $f['name'] . ' (' . ROLES[$f['role']] . ', ' . $f['company'] . ', ' . $f['country'] . ") has requested access.\n\nReview it: " . site_url() . '/admin');
+                if (mail_on()) send($f['email'], 'Confirm your email for Sidus', 'Hello ' . $f['name'] . ",\n\nTo confirm that this address is yours, open this link within 48 hours:\n" . site_url() . '/verify?t=' . $tok . "\n\nThe 11:11 team reviews your request once it is confirmed. If you did not ask for access to Sidus, ignore this email.\n\nThe 11:11 team");
+                else send((string) $CFG['notify'], 'Sidus: new access request', "A new access request is waiting.\n");
             }
             $done = true;
         }
     }
     if ($done) {
-        page('Request received', '<div class="card"><h1>Request received</h1><p>Thank you. The 11:11 team reviews every request by hand.</p><p class="muted">Once you are approved, log in with the email and password you just chose.</p><p><a class="btn pri" href="/">Back to Sidus</a></p></div>', 'gate');
+        page('Request received', '<div class="card"><h1>Request received</h1>' . (mail_on() ? '<p>Thank you. <b>Check your inbox:</b> we sent a link to confirm that this email address is yours. The 11:11 team reviews requests once they are confirmed.</p>' : '<p>Thank you. The 11:11 team reviews every request by hand.</p>') . '<p class="muted">Once you are approved, log in with the email and password you just chose.</p><p><a class="btn pri" href="/">Back to Sidus</a></p></div>', 'gate');
         exit;
     }
     $v = fn(string $k) => e(post($k, 600));
@@ -368,6 +391,22 @@ if ($path === 'request') {
     exit;
 }
 
+/* ---------- confirming an applicant's email address ---------- */
+if ($path === 'verify') {
+    $t = (string) ($_GET['t'] ?? ''); $ok = false;
+    if (hits('verify:' . ip(), 3600) < 30 && preg_match('/^[a-f0-9]{40}$/', $t)) {
+        hit('verify:' . ip());
+        $st = db()->prepare("SELECT * FROM users WHERE vtoken = ? AND vexp > ? AND status = 'pending'"); $st->execute([hash('sha256', $t), time()]);
+        if ($u = $st->fetch()) {
+            db()->prepare("UPDATE users SET verified = 1, vtoken = '', vexp = 0 WHERE email = ?")->execute([$u['email']]);
+            audit($u['email'], 'confirmed their email address'); $ok = true;
+            send((string) $CFG['notify'], 'Sidus: new access request from ' . $u['name'], $u['name'] . ' (' . (ROLES[$u['role']] ?? $u['role']) . ', ' . $u['company'] . ', ' . $u['country'] . ") has requested access and confirmed their email.\n\nReview it: " . site_url() . '/admin');
+        }
+    }
+    page('Email confirmed', '<div class="card">' . ($ok ? '<h1>Email confirmed</h1><p>Thank you. The 11:11 team will now review your request.</p>' : '<h1>This link does not work</h1><p class="muted">It has expired or was already used. You can send your request again.</p><p><a class="btn" href="/request">Request access</a></p>') . '</div>', 'gate');
+    exit;
+}
+
 /* ---------- admissions: the 11:11 team approves, declines, suspends, removes ---------- */
 if ($path === 'admin') {
     if (!$me) go('/login');
@@ -379,6 +418,7 @@ if ($path === 'admin') {
         if ($do === 's3check' || $do === 's3cors') {
             $c = s3_cfg();
             if (!$c) $flash = 'Object Storage is not set up in config.php.';
+            elseif ($do === 's3cors' && site_url() === '') $flash = 'Set site_url in config.php first.';
             else {
                 $r = $do === 's3check' ? s3_check($c) : s3_set_cors($c, site_url());
                 $flash = s3_ok($r) ? ($do === 's3check' ? 'Object Storage answers: the settings work.' : 'Object Storage now accepts uploads from ' . site_url() . '.') : 'Object Storage refused: ' . s3_error($r) . '.';
@@ -387,6 +427,7 @@ if ($path === 'admin') {
         }
         if ($t && $t['role'] !== 'admin') {
             $set = ['approve' => 'approved', 'decline' => 'declined', 'suspend' => 'suspended'][$do] ?? null;
+            if ($set === 'approved' && $t['status'] === 'pending' && mail_on() && !(int) $t['verified']) { $set = null; $flash = $t['name'] . ' has not confirmed their email yet, so they cannot be approved.'; }
             if ($set) {
                 db()->prepare('UPDATE users SET status = ?, decided = ?, decided_by = ? WHERE email = ?')->execute([$set, time(), $me['email'], $t['email']]);
                 audit($me['email'], $do . ' ' . $t['email']);
@@ -411,7 +452,7 @@ if ($path === 'admin') {
     $btn = fn(string $email, string $do, string $label, bool $pri = false) => '<button class="btn sm' . ($pri ? ' pri' : '') . '" name="do" value="' . $do . '">' . $label . '</button>';
     $card = function (array $u, array $acts) use ($btn): string {
         $b = ''; foreach ($acts as [$do, $label, $pri]) $b .= $btn($u['email'], $do, $label, $pri);
-        return '<div class="row"><p><b>' . e($u['name']) . '</b> <span class="muted">' . e(ROLES[$u['role']] ?? $u['role']) . ' · ' . e($u['company']) . ' · ' . e($u['country']) . '</span></p>'
+        return '<div class="row"><p><b>' . e($u['name']) . '</b> <span class="muted">' . e(ROLES[$u['role']] ?? $u['role']) . ' · ' . e($u['company']) . ' · ' . e($u['country']) . '</span>' . ($u['status'] === 'pending' ? ((int) $u['verified'] ? ' <span class="pill" style="color:#1a7f37">Email confirmed</span>' : ' <span class="pill" style="color:var(--bad)">Email not confirmed</span>') : '') . '</p>'
             . ($u['note'] ? '<p>“' . e($u['note']) . '”</p>' : '') . '<p class="muted">' . e($u['email']) . ($u['link'] ? ' · ' . e($u['link']) : '') . ' · requested ' . e(date('j M Y, H:i', (int) $u['created'])) . ($u['last_login'] ? ' · last login ' . e(date('j M Y', (int) $u['last_login'])) : '') . '</p>'
             . '<form method="post" action="/admin">' . csrf_field() . '<input type="hidden" name="email" value="' . e($u['email']) . '">' . $b . '</form>'
             . '<form method="post" action="/admin" class="kindf">' . csrf_field() . '<input type="hidden" name="email" value="' . e($u['email']) . '"><label class="inl">Kind of account <select name="role">' . implode('', array_map(fn($k) => '<option value="' . $k . '"' . ($k === $u['role'] ? ' selected' : '') . '>' . e(ROLES[$k]) . '</option>', array_keys(ROLES))) . '</select></label><button class="btn sm" name="do" value="role">Change</button></form></div>';
@@ -429,6 +470,8 @@ if ($path === 'admin') {
     $pend = $by('pending'); $appr = $by('approved'); $off = array_merge($by('declined'), $by('suspended'));
     page('Admissions', '<div class="adm"><p class="muted" style="margin:0 0 6px">Admissions · 11:11</p><h1>Access requests</h1>' . ($flash ? '<p class="ok" role="status">' . e($flash) . '</p>' : '')
         . '<div class="kpis"><div class="kpi"><b>' . count($pend) . '</b><span>Waiting for review</span></div><div class="kpi"><b>' . count($appr) . '</b><span>Members</span></div><div class="kpi"><b>' . count($off) . '</b><span>Declined or suspended</span></div></div>'
+        . (mail_on() ? '' : '<p class="err" role="note"><b>Email is not set up,</b> so Sidus cannot check that applicants own the address they typed. Someone could apply in another person’s name. Before approving, check each person yourself (their company’s website, a phone call). Set <code>mail_from</code> and <code>site_url</code> in config.php to turn on email confirmation.</p>')
+        . '<p class="muted" style="margin:0 0 14px;font-size:14px">Sales agents can change only the films they added themselves. Check the company before approving one.</p>'
         . '<div class="panel"><h2>Waiting for review</h2>' . $list($pend, [['approve', 'Approve', true], ['decline', 'Decline', false]], 'Nothing waiting.') . '</div>'
         . '<div class="panel"><h2>Members by kind of account</h2>' . $sum($appr) . $grouped($appr, [['suspend', 'Suspend access', false]], 'No members yet.') . '</div>'
         . '<div class="panel"><h2>Declined or suspended</h2>' . $list($off, [['approve', 'Approve', false], ['remove', 'Remove and delete details', false]], 'Nobody.') . '</div>'

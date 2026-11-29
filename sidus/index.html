@@ -562,7 +562,7 @@ const save = () => { try { localStorage.setItem(LS, JSON.stringify(SRV ? { ...S,
 const me = () => S.me && S.users[S.me];
 const dur = t => t.runtime * 60;
 const vw = (t, u) => S.views[t.id]?.[u.email];
-const isOwner = (t, u) => u.role === 'rights' && u.company === t.dist;
+const isOwner = (t, u) => t.srv ? !!t.mine && u.role === 'rights' : u.role === 'rights' && u.company === t.dist; // on the server, a film belongs to the sales agent who added it
 const isNew = t => (Date.now() - new Date(t.added + 'T12:00')) / DAY <= 9;
 const person = id => S.people.find(p => p.id === id);
 const byName = n => S.people.find(p => p.name.toLowerCase() === String(n).toLowerCase());
@@ -598,7 +598,7 @@ function canSee(t, u) {
   return (a.invites || []).some(x => { x = x.trim().toLowerCase(); return x && (x === e || (x[0] === '@' && e.endsWith(x))); });
 }
 function status(t, u) {
-  const v = vw(t, u), d = daysLeft(t.expires);
+  const lv = vw(t, u), v = t.srv && t.myView ? { pos: 0, last: 0, ...(lv || {}), plays: t.myView.plays, maxPos: Math.max(t.myView.maxPos, (lv || {}).maxPos || 0), revoked: t.myView.revoked } : lv, d = daysLeft(t.expires);
   if (isOwner(t, u) || u.role === 'admin') return { k: 'owner', ok: true, v, d, left: Infinity, resumable: !!(v && v.pos > 30) };
   if (t.status !== 'live') return { k: 'paused', msg: 'Not available right now', v, d };
   if (d < 0) return { k: 'expired', msg: 'This title has left Sidus', v, d };
@@ -713,7 +713,7 @@ function motif(m, W, H, p, r, cx, id) {
 const DIM = { wide: [1600, 900], tall: [700, 1000], thumb: [640, 360], poster: [400, 600] };
 let artN = 0;
 function art(t, mode = 'thumb') {
-  if (t.img && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t.img)) { const [W, H] = DIM[mode]; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${t.img}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/></svg>`; }
+  if (t.img && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t.img) || /^\/api\/art\/u[a-z0-9]+\/img\?v=[a-f0-9]+$/.test(t.img)) { const [W, H] = DIM[mode]; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${t.img}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/></svg>`; }
   const [W, H] = DIM[mode], p = PAL[t.pal] || PAL.ember, r = rng(hash(t.id + (t.title || '')) + (t.seed || 0)), id = 'k' + (artN++);
   const cx = mode === 'wide' || mode === 'thumb' ? W * .7 : W * .5;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${mix(p[0], p[1], .38)}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>${motif(t.motif, W, H, p, r, cx, id)}</svg>`;
@@ -1238,12 +1238,14 @@ async function play(id, restart) {
   const u = me(), t = S.titles.find(x => x.id === id); if (!t) return;
   const st = status(t, u); if (!st.ok) return toast(st.msg || 'Not available');
   termsThen(t, async () => {
+    let src = null;
+    if (t.srv) { try { const r = await api('titles/play', { id: t.id, accept: true }); src = r.src; if (t.myView) t.myView.plays = r.plays; } catch (e) { return toast(e.message); } }
     closeModal();
     S.views[t.id] = S.views[t.id] || {};
     const v = S.views[t.id][u.email] || (S.views[t.id][u.email] = { plays: 0, pos: 0, maxPos: 0, last: Date.now(), revoked: false });
     if (restart || !st.resumable) { if (!isOwner(t, u)) v.plays++; v.pos = 0; }
     v.last = Date.now(); save();
-    const blob = t.srv ? (t.up && t.up.screener && t.up.screener[0] ? fileUrl(t.up.screener[0].k) : null) : t.video ? await vidGet(t.id).catch(() => null) : null;
+    const blob = t.srv ? src : t.video ? await vidGet(t.id).catch(() => null) : null;
     openPlayer(t, u, v, blob);
   });
 }
@@ -1300,7 +1302,8 @@ function openPlayer(t, u, v, blob) {
   }
   const tc = $('#tc', el), scrub = $('.scrub', el), pp = $('[data-pp]', el);
   function sync() { tc.textContent = `${clock(time)} / ${clock(D)}`; if (document.activeElement !== scrub) scrub.value = Math.round(time / D * 1000); pp.innerHTML = playing ? I.pause : I.play; if (skipBtn) skipBtn.hidden = time >= 8; }
-  function persist() { v.pos = time >= D - 30 ? 0 : Math.round(time); v.maxPos = Math.max(v.maxPos || 0, Math.round(time)); v.last = Date.now(); save(); }
+  function persist(force) { v.pos = time >= D - 30 ? 0 : Math.round(time); v.maxPos = Math.max(v.maxPos || 0, Math.round(time)); v.last = Date.now(); save();
+    if (t.srv && (force || Date.now() - (persist.at || 0) > 30000)) { persist.at = Date.now(); api('titles/progress', { id: t.id, pos: Math.round(time), dur: Math.round(D) }).catch(() => { }); } }
   function frame(now) {
     const dt = Math.min(.25, (now - lastF) / 1000); lastF = now;
     if (video) { time = video.currentTime || time; if (video.ended) playing = false; }
@@ -1317,7 +1320,7 @@ function openPlayer(t, u, v, blob) {
   const onVis = () => document.hidden && guard(true), onBlur = () => guard(true);
   document.addEventListener('visibilitychange', onVis); window.addEventListener('blur', onBlur);
   el.addEventListener('contextmenu', e => e.preventDefault());
-  function close() { persist(); cancelAnimationFrame(raf); clearInterval(wmT); clearTimeout(hideT); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onBlur); document.removeEventListener('keydown', onKey); if (el._url) URL.revokeObjectURL(el._url); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { } el.remove(); document.body.style.overflow = ''; render(); }
+  function close() { persist(true); cancelAnimationFrame(raf); clearInterval(wmT); clearTimeout(hideT); document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', onBlur); document.removeEventListener('keydown', onKey); if (el._url) URL.revokeObjectURL(el._url); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { } el.remove(); document.body.style.overflow = ''; render(); }
   function onKey(e) { if (e.key === 'Escape' && !document.fullscreenElement) close(); else if (e.key === ' ' || e.key === 'k') { e.preventDefault(); setPlay(!playing); } else if (e.key === 'ArrowRight') seek(time + 10); else if (e.key === 'ArrowLeft') seek(time - 10); else if (e.key === 'c' && ccBtn) ccBtn.click(); wake(); }
   document.addEventListener('keydown', onKey);
   el.addEventListener('click', e => {
@@ -1332,7 +1335,7 @@ function openPlayer(t, u, v, blob) {
 
 /* ---------- studio ---------- */
 function studioHTML(u) {
-  const mine = S.titles.filter(t => t.dist === u.company);
+  const mine = S.titles.filter(t => t.srv ? t.mine : t.dist === u.company);
   const vs = mine.flatMap(t => Object.entries(S.views[t.id] || {}).map(([email, v]) => ({ t, email, v })));
   const uniq = new Set(vs.filter(x => Date.now() - x.v.last < 30 * DAY).map(x => x.email)).size;
   const comp = vs.length ? Math.round(vs.reduce((s, x) => s + Math.min(1, x.v.maxPos / dur(x.t)), 0) / vs.length * 100) : 0;
@@ -1340,7 +1343,7 @@ function studioHTML(u) {
   const live = mine.filter(t => t.status === 'live' && daysLeft(t.expires) >= 0).length;
   const nC = new Set(mine.map(t => t.country)).size;
   const accessLabel = t => t.access.mode === 'all' ? 'All members' : t.access.mode === 'roles' ? t.access.roles.map(r => SHORT[r]).join(', ') : 'Invite list';
-  const stats = t => { const e = Object.values(S.views[t.id] || {}); return { n: e.length, c: e.length ? Math.round(e.reduce((s, v) => s + Math.min(1, v.maxPos / dur(t)), 0) / e.length * 100) : 0, p: e.reduce((s, v) => s + v.plays, 0) }; };
+  const stats = t => { if (t.srv) { const x = t.viewStats || {}; return { n: x.viewers || 0, c: x.completion || 0, p: x.plays || 0 }; } const e = Object.values(S.views[t.id] || {}); return { n: e.length, c: e.length ? Math.round(e.reduce((s, v) => s + Math.min(1, v.maxPos / dur(t)), 0) / e.length * 100) : 0, p: e.reduce((s, v) => s + v.plays, 0) }; };
   const feed = vs.sort((a, b) => b.v.last - a.v.last).slice(0, 7);
   const who = e => S.users[e] || { name: e, company: '', role: '' };
   return `<section class="studio"><div class="st-head"><div><p class="muted" style="margin:0 0 6px">Studio · ${esc(u.company)}</p><h1>Your titles</h1><p class="muted" style="margin:8px 0 0">A new title goes online once the 11:11 team has checked its proof and approved it.</p></div><button class="btn pri" data-act="new">${I.plus}Add a title</button></div>
@@ -1357,10 +1360,12 @@ function studioHTML(u) {
     <div style="display:grid;gap:22px">${mine.some(t => t.status === 'proof') ? `<div class="panel" id="askQ"><h2>11:11 needs more from you</h2>${mine.filter(t => t.status === 'proof').map(t => `<div class="req"><p><b>${esc(t.title)}</b> · <span class="muted">${t.proofAsk ? ago(t.proofAsk.at) : ''}</span></p>${t.proofAsk ? `<p>“${esc(t.proofAsk.note)}”</p>` : ''}<span class="acts"><button class="btn sm pri" data-act="edit" data-id="${esc(t.id)}">Add proof</button></span></div>`).join('')}</div>` : ''}<div class="panel"><h2>Access requests</h2>${reqs.length ? reqs.map(r => { const w = who(r.email), t = S.titles.find(x => x.id === r.titleId); return `<div class="req"><p><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}${w.role ? ' · ' + esc(ROLES[w.role]) : ''}</span></p><p>wants to watch <b>${esc(t.title)}</b> · <span class="muted">${ago(r.ts)}</span></p><span class="acts"><button class="btn sm pri" data-act="approve" data-id="${esc(r.id)}">Approve</button><button class="btn sm" data-act="deny" data-id="${esc(r.id)}">Decline</button></span></div>`; }).join('') : '<p class="muted" style="margin:0">Nothing waiting.</p>'}</div>
       <div class="panel"><h2>Recent viewing</h2>${feed.length ? `<ul class="feed">${feed.map(x => { const w = who(x.email); return `<li><span class="av">${esc(initials(w.name))}</span><span><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}</span><br>${Math.min(100, Math.round(x.v.maxPos / dur(x.t) * 100))}% of ${esc(x.t.title)} · <span class="muted">${ago(x.v.last)}</span></span></li>`; }).join('')}</ul>` : '<p class="muted" style="margin:0">Plays appear here as they happen.</p>'}</div></div></div></section>`;
 }
-function viewersModal(id) {
-  const t = S.titles.find(x => x.id === id), rows = Object.entries(S.views[t.id] || {}).sort((a, b) => b[1].last - a[1].last);
+function viewersModal(id, list) {
+  const t = S.titles.find(x => x.id === id);
+  if (t.srv && !list) { api('titles/viewers?id=' + encodeURIComponent(id)).then(j => viewersModal(id, j.viewers)).catch(e => toast(e.message)); return; }
+  const rows = list ? list.map(v => [v.email, v]) : Object.entries(S.views[t.id] || {}).sort((a, b) => b[1].last - a[1].last);
   const d = modal(`<div class="pad"><h2>${esc(t.title)}: viewers</h2><p class="muted">${rows.length} viewer${rows.length === 1 ? '' : 's'}. Withdrawing access stops playback at the viewer's next attempt.</p>
-    ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Viewer</th><th>Plays</th><th>Watched</th><th>Last</th><th></th></tr></thead><tbody>${rows.map(([e, v]) => { const w = S.users[e] || { name: e, company: '', role: '' }; const c = Math.min(100, Math.round(v.maxPos / dur(t) * 100)); return `<tr><td class="first"><b>${esc(w.name)}</b><br><small class="muted">${esc(w.company)}${w.role ? ' · ' + esc(ROLES[w.role]) : ''}</small></td><td data-l="Plays" class="num">${v.plays}${t.maxPlays ? ' / ' + t.maxPlays : ''}</td><td data-l="Watched"><span class="cbar"><i><b style="width:${c}%"></b></i><span class="num">${c}%</span></span></td><td data-l="Last" class="num">${ago(v.last)}</td><td data-l=""><button class="btn sm" data-act="revoke" data-id="${esc(t.id)}" data-e="${esc(e)}">${v.revoked ? 'Restore' : 'Withdraw'}</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p>No plays yet.</p>'}</div>`);
+    ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Viewer</th><th>Plays</th><th>Watched</th><th>Last</th><th></th></tr></thead><tbody>${rows.map(([e, v]) => { const w = list ? v : S.users[e] || { name: e, company: '', role: '' }; const c = Math.min(100, Math.round(v.maxPos / (v.dur || dur(t)) * 100)); return `<tr><td class="first"><b>${esc(w.name)}</b><br><small class="muted">${esc(w.company)}${w.role ? ' · ' + esc(ROLES[w.role]) : ''}</small></td><td data-l="Plays" class="num">${v.plays}${t.maxPlays ? ' / ' + t.maxPlays : ''}</td><td data-l="Watched"><span class="cbar"><i><b style="width:${c}%"></b></i><span class="num">${c}%</span></span></td><td data-l="Last" class="num">${ago(v.last)}</td><td data-l=""><button class="btn sm" data-act="revoke" data-id="${esc(t.id)}" data-e="${esc(e)}">${v.revoked ? 'Restore' : 'Withdraw'}</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p>No plays yet.</p>'}</div>`);
   d.querySelector('.modal').style.width = 'min(760px,100%)';
 }
 /* ---------- uploads and proof: what a sales agent sends with a film ----------
@@ -1400,6 +1405,7 @@ function editModal(id) {
   const need = !ex || ['review', 'proof'].includes(ex.status);
   const opt = (o, sel) => Object.entries(o).map(([k, l]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${l}</option>`).join('');
   const d = modal(`<div class="pad"><h2>${ex ? 'Edit title' : 'Add a title'}</h2>
+    ${ex && ex.srv && ['live', 'paused'].includes(ex.status) ? '<p class="notice" role="note"><b>This film is online.</b> Changing its screener, title, director, cast, casting director, pictures, audience or proof sends it back to 11:11, and it leaves Sidus until approved again. Festivals, box office, press pack and dates can change freely.</p>' : ''}
     ${ex && ex.status === 'proof' && ex.proofAsk ? `<p class="notice" role="status"><b>11:11 asks:</b> “${esc(ex.proofAsk.note)}” Add what is missing below, then send the film back.</p>` : ''}
     <div class="ed"><form id="edF" class="f" novalidate>
     <div class="two"><label>English title <input id="e-title" required maxlength="60" value="${esc(t.title)}"></label><label>Original title <input id="e-orig" maxlength="80" value="${esc(t.orig)}"></label></div>
@@ -1503,6 +1509,7 @@ function editModal(id) {
         btn.textContent = 'Saving…';
         const res = await api('titles/save', { title: { ...t, up: undefined, proof: { links: P.links, basis: P.basis, holder: P.holder, declared: decl } }, keep: Object.values(U).flat().map(r => r.k).filter(Boolean) });
         putTitle(res.title); closeModal(); render();
+        if (ex && ['live', 'paused'].includes(ex.status) && res.title.status === 'review') return toast(`${res.title.title} went back to 11:11 because its ${(res.title.changed || []).join(', ')} changed`);
         return toast(!ex ? `${res.title.title} was sent to 11:11 for approval` : back ? `${res.title.title} was sent back to 11:11` : 'Saved');
       } catch (err) { btn.disabled = false; btn.textContent = !ex ? 'Send to 11:11 for approval' : back ? 'Send back to 11:11' : 'Save changes'; Object.keys(UPC).forEach(drawFiles); return toast(err.message); }
     }
@@ -1521,7 +1528,7 @@ function filmReq(t) {
   const U = ups(t), P = t.proof || {}, hp = hasProof(t), by = S.users[P.by], id = esc(t.id);
   const files = cat => U[cat].map((r, i) => `<button class="file" data-file="${id}|${cat}|${i}"><span class="fi">${esc(extOf(r))}</span><span>${esc(r.name)}</span> <small>${fmtSize(r.size)}</small></button>`).join('');
   const links = (P.links || []).map(l => `<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">${esc(shortUrl(l))}</a>`).join('');
-  return `<div class="req film"><div class="tt"><span class="th">${art(t, 'thumb')}</span><span><b>${esc(t.title)}</b><small>${esc(t.country)} · ${esc(t.lang)} · ${hm(t.runtime)} · submitted by ${esc(t.dist)}${t.resent ? ' · sent back ' + ago(t.resent) : ''}</small></span></div>${t.logline ? `<p>${esc(t.logline)}</p>` : ''}
+  return `<div class="req film"><div class="tt"><span class="th">${art(t, 'thumb')}</span><span><b>${esc(t.title)}</b><small>${esc(t.country)} · ${esc(t.lang)} · ${hm(t.runtime)} · submitted by ${esc(t.dist)}${t.resent ? ' · sent back ' + ago(t.resent) : ''}</small></span></div>${t.logline ? `<p>${esc(t.logline)}</p>` : ''}${t.changed && t.changed.length ? `<p class="miss">Changed after approval: ${esc(t.changed.join(', '))}. It is offline until you approve it again.</p>` : ''}
     <div class="proof"><div><p class="lab">Film exists</p>${links}${files('exist')}${hp.exist ? '' : '<p class="miss">Nothing given</p>'}</div>
       <div><p class="lab">Rights</p><p>${BASIS[P.basis] ? esc(BASIS[P.basis]) : '<span class="miss">Not stated</span>'}${P.holder ? ' · ' + esc(P.holder) : ''}</p>${files('rights')}${U.rights.length ? '' : '<p class="miss">No document</p>'}</div>
       <div><p class="lab">Files</p>${U.screener.length ? files('screener') : '<p class="miss">No screener yet</p>'}<p>${t.img ? 'Key art uploaded' : 'Generated artwork'} · ${U.stills.length} still${U.stills.length === 1 ? '' : 's'}</p>${files('press')}</div></div>
@@ -1658,6 +1665,7 @@ document.addEventListener('click', e => {
   if (a === 'pause' && (S.titles.find(x => x.id === id) || {}).srv) { const t = S.titles.find(x => x.id === id), on = t.status === 'paused'; return srvDo('titles/state', { id, do: on ? 'resume' : 'pause' }, on ? `${t.title} is live again` : `${t.title} paused for all viewers`, b); }
   if (a === 'pause') { const t = S.titles.find(x => x.id === id); t.status = t.status === 'paused' ? 'live' : 'paused'; save(); toast(t.status === 'paused' ? `${t.title} paused for all viewers` : `${t.title} is live again`); return render(); }
   if (a === 'approve' || a === 'deny') { const r = S.requests.find(x => x.id === id); r.status = a === 'approve' ? 'approved' : 'denied'; if (a === 'approve') { const t = S.titles.find(x => x.id === r.titleId); if (!t.access.invites.includes(r.email)) t.access.invites.push(r.email); } save(); toast(a === 'approve' ? 'Approved, the viewer can watch now' : 'Request declined'); return render(); }
+  if (a === 'revoke' && (S.titles.find(x => x.id === id) || {}).srv) { b.disabled = true; return api('titles/revoke', { id, email: b.dataset.e }).then(j => { toast(j.revoked ? 'Access withdrawn' : 'Access restored'); viewersModal(id); }).catch(e => { b.disabled = false; toast(e.message); }); }
   if (a === 'revoke') { const v = S.views[id][b.dataset.e]; v.revoked = !v.revoked; save(); render(); toast(v.revoked ? 'Access withdrawn' : 'Access restored'); return viewersModal(id); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#scrim') && !$('.player')) closeModal(); });

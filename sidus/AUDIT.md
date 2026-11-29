@@ -132,3 +132,88 @@ Date: 29 November 2026, on https://sidus.1111masterclass.com after the server ga
 - The member side behind the log-in, on the live site.
 - The real TLS certificate (this audit ran through a proxy that re-encrypts traffic) and the `http://` to `https://` redirect.
 - A penetration test by an outside firm.
+
+---
+
+# Fourth audit: the server step, design and features
+
+Date: 29 November 2026, on the build that keeps films, files, proof and approvals on the server. Method: four automated test suites, an accessibility and layout probe on 12 screens at 6 widths, hostile text in every field of the film form, screenshots at desktop and phone size, and an independent security review of the server code by a second reviewer who had not written it.
+
+## Verdict
+
+The structure is now right for real use: who may do what with a film is decided on the server, and the proof process works end to end. The security review found no way in for outsiders; its three serious findings about members are fixed. Three things still stand between Sidus and real screeners: email is not set up (so applicants' addresses cannot be confirmed and nobody can reset a password), real films need streaming-ready files and real subtitles, and actor profiles still live in the browser.
+
+## Measured
+
+| Area | Result |
+|---|---|
+| Tests | 4 suites pass: demo (390 and 1280 px), gate, films on the server (local storage and Object Storage, now also covering every security fix), storage signing against Amazon's example. |
+| Accessibility (WCAG 2 A and AA, 12 screens) | No automatic findings. Some inline links and text buttons were under 24 px high; fixed. |
+| Layout, 6 widths from 320 to 1920 px | No sideways scrolling. The menu wrapped onto two lines at laptop width for casting directors and 11:11 (six entries); fixed. |
+| Hostile text in every film field | Nothing ran. Links with quotes or angle brackets, and `javascript:` addresses, are refused. |
+| Speed | Each page renders in 4 to 8 ms on a computer; the home page has 675 elements. The application is 215 KB. |
+| Films on the server | Proof required by the server, not the page. Members never receive proof documents or invite lists. Files checked by their first bytes. Paused films stop streaming at once. |
+
+## Fixed during this audit
+
+1. **Menu on laptops and tablets.** Six entries no longer push the account button to a second line at 1280 px. Between 760 and 1180 px the menu has a deliberate second row.
+2. **Phone home page** a quarter shorter: two films per row on phones.
+3. **Six actors on the home page**, so rows are full at two, three and six columns.
+4. **Touch targets** of inline links and the Studio's text buttons are at least 24 px.
+
+## Security
+
+An independent reviewer read the server code, ran the site locally and tried to break it as an outsider, a curious member, a dishonest sales agent and a hostile file. **No way in for someone without an account was found.** The serious problems all came from trusting what applicants type about themselves, and from approval not sticking once a film was online. Each finding below was reproduced, then fixed and covered by a test.
+
+| # | Finding | Severity | Now |
+|---|---|---|---|
+| 1 | Email addresses were never confirmed, yet films can be opened to an address or a whole domain. Anyone could apply in a real casting director's name. | High | When email is set up, applicants get a link to confirm their address, and 11:11 cannot approve until they do. A new request replaces an unconfirmed one. **Until `mail_from` and `site_url` are set on the live site, the admissions page warns that addresses are not checked: check people yourselves before approving.** |
+| 2 | A film belonged to everyone whose account showed the same company name, in any letter case, including its contracts. | High | A film belongs to the sales agent who added it. Colleagues cannot share a catalogue until organisations checked by 11:11 exist. |
+| 3 | An approved film could be changed completely (screener, cast, audience, proof) and stay online. | High | Changing what 11:11 checked sends the film back to 11:11 and takes it offline until approved again. Festivals, box office and press can still change freely. Proof can never be removed. |
+| 4 | An actor account could watch any film whose cast list had the same name. | Medium | Removed. Sales agents invite actors by email. |
+| 5 | Play limits, withdrawing a viewer and the confidentiality terms only counted in the browser; anyone allowed to watch could download the screener at will; Object Storage links lasted 6 hours. | Medium | Plays, withdrawal and accepted terms are now kept on the server. A screener opens only through a counted play, at a signed address that lasts the film's length plus an hour. Sales agents see real viewers and can withdraw them. **A member allowed to watch can still record what plays on their screen; only DRM or forensic watermarking stops that.** |
+| 6 | Five wrong passwords from anywhere locked any account, including the only admin; parallel attempts slipped past the limit. | Medium | The tight limit is now per address and connection, with a looser limit per address. Attempts are counted before the password is checked. |
+| 7 | Every request without a cookie created a session file. | Low | No session for anonymous calls; old sessions are cleaned up. |
+| 8 | A sales agent could fill the storage with unsaved uploads, and large pictures could stop the 11:11 film list from loading. | Low | Limits per heading and for unsaved films; Object Storage sizes checked; pictures capped and served at their own address. |
+| 9 | Email links used the address the request came from. | Low | Links come only from `site_url`. |
+| 10 | Response times showed whether an address was a member. | Low | Same work in both cases; fixed hashing cost. |
+| 11 | Applicants could put line breaks and invisible direction marks in names. | Low | Removed on arrival. |
+| 12 | Uploaded files were served without a sandbox. | Low | Proof documents download; pictures and video carry a sandbox policy. |
+| 13 | PHP errors could show server paths. | Low | Errors are never shown. |
+| 14 | Without the setting, data went inside the website. | Low | The default is now outside it. |
+| 15 | Members a film was not opened to still learned its file names. | Info | They learn nothing about its files. |
+
+The new test also caught a bug introduced during the work: a save refused for missing proof had already deleted the files left out of it. Nothing is deleted now unless the save is accepted.
+
+**Checked and sound:** every database query uses placeholders; every change needs its one-time token; sessions are private to the site, renewed at sign-in and end at once on suspension; nobody can be made an admin; files are checked by their first bytes and stored under random names; partial downloads behave correctly; the Object Storage secret never leaves the server; no hostile text ran in 30 fields across every screen; scripts run only with the page's one-time code.
+
+## Features to add, in order
+
+1. **Set up email** (`mail_from` and `site_url` in config.php). It turns on address confirmation, which the security review made a priority, and the approval and proof emails already written.
+2. **Password reset**, once email works. Approval, ask-for-proof and approval-of-film emails are written but need a sending address (`mail_from`). A member who forgets their password can only write to 11:11.
+3. **Streaming-ready screeners.** A raw MP4 only starts quickly if it is saved "for the web" (fast start). Either ask for it in the upload hint and check it, or pass screeners through a video service that makes adaptive streams.
+4. **Real subtitles.** The player's subtitles are sample lines. Let sales agents upload `.srt` or `.vtt` files per language.
+5. **Organisations.** Films now belong to the sales agent who added them, so two colleagues cannot share a catalogue. Organisations checked by 11:11 would allow that safely.
+6. **Actor profiles on the server, with consent.** Profiles, rosters, shortlists, enquiries and interview requests are still in the browser. When they move, an actor (or 11:11) should approve an agent or publicist before they can edit the page.
+7. **Two-step sign-in** for 11:11 and sales agents.
+8. **Access requests per film on the server**, so a buyer's request reaches the sales agent.
+9. **Legal pages:** publisher and host, privacy notice, confidentiality terms reviewed by a lawyer.
+10. **French and Spanish interface.**
+11. **Daily backup** of `/sidus-data`, and a rule in Object Storage that keeps deleted screeners for a few days.
+12. **Notifications inside Sidus:** a small list of what changed since the last visit (film approved, proof requested, interview requested).
+13. **DRM or forensic watermarking** for the most sensitive screeners, through a video service. The visible name over the picture deters, but does not stop, recording.
+
+## Design improvements
+
+1. **Real pictures.** Faceless portraits and generated key art make the gallery look unfinished. Before inviting anyone, upload real headshots, posters and stills for a few films; the layout is built around them.
+2. **Choose the typeface.** Six options are on the design canvas. The current Didot-style face is the most fashion-like and the thinnest at small sizes.
+3. **Shorter picture at the top of the film page.** On a laptop the key art takes 400 px before the title. A wider crop, or the title over the bottom of the picture, would show the title and Watch button without scrolling.
+4. **The jump between dark and light.** A casting director moving from Actors to the Casting lab goes from a black page to a white one. Either accept it as "back office", or keep the Casting lab in the member look, since casting directors use it as a creative tool.
+5. **Empty states for launch.** With sample content switched off, the home page will be empty until films are approved. Write a short welcome for that moment.
+
+## Not covered
+
+- No test on a real phone, with a real screen reader, or against IONOS Object Storage itself (only a local S3-compatible server).
+- The Apache rules in `.htaccess` were read, not run: check them on IONOS after deploying.
+- No load test and no outside penetration test.
+- The live site was not changed by this audit; the server step and these fixes need one more upload.
