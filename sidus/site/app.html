@@ -10,7 +10,7 @@
 <title>Sidus by 11:11</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=GFS+Didot&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE a streaming service: international films for industry viewers, with the screener machinery kept out of sight
    IDEA the home screen of a streaming app; you press play, the distributor's rules work quietly behind it
@@ -18,13 +18,15 @@
    COLOUR true black #0a0a0b, white ink, grey controls, one electric blue #3d7bff for brand, progress and badges
    TYPE Inter 800 for titles, 400/600 for text, sentence case
    LAYOUT hero ~78vh with title bottom-left, rails of 16:9 tiles peeking at the right edge; phone: tall hero, two-and-a-bit tiles per row */
-:root{color-scheme:dark;--bg:#0a0a0b;--bg2:#17171a;--panel:#26262b;--line:#34343a;--ink:#fff;--mute:#a9a9b2;--acc:#3d7bff;--warn:#ffb020;--gl:max(4vw,16px,env(safe-area-inset-left,0px));--gr:max(4vw,16px,env(safe-area-inset-right,0px))}
+:root{color-scheme:dark;--bg:#0a0a0b;--bg2:#17171a;--panel:#26262b;--line:#34343a;--ink:#fff;--mute:#a9a9b2;--acc:#3d7bff;--warn:#ffb020;--disp:Didot,'Bodoni Moda','GFS Didot','Bodoni 72',Georgia,serif;--gl:max(4vw,16px,env(safe-area-inset-left,0px));--gr:max(4vw,16px,env(safe-area-inset-right,0px))}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg);margin:0}
 body{color:var(--ink);font:15px/1.5 Inter,'Helvetica Neue',Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-h1,h2,h3{margin:0;font-weight:800;line-height:1.02;letter-spacing:-.01em}
+h1,h2,h3{margin:0;font-family:var(--disp);font-weight:700;line-height:1.04;letter-spacing:0}
+.big,.kpi b,.topi .n,.ann b,.acard b,.rank,.log,.stmt p{font-family:var(--disp)}
+.orig{font-family:var(--disp);font-style:italic}
 .btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 24px;border-radius:6px;border:0;background:#6d6d74b3;font-weight:600;font-size:16px;white-space:nowrap}
 .btn:hover{background:#6d6d7480}
 .btn.pri{background:#fff;color:#000}
@@ -51,7 +53,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 /* nav */
 .nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px clamp(12px,2.6vw,34px);padding:calc(env(safe-area-inset-top,0px) + 14px) var(--gr) 12px var(--gl);background:linear-gradient(#000000cc,#00000000);transition:background .3s}
 .nav.solid{background:var(--bg)}
-.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:24px;letter-spacing:.05em;color:var(--acc);background:none;border:0;padding:0}
+.logo{display:flex;align-items:center;gap:7px;font-family:var(--disp);font-weight:700;font-size:25px;letter-spacing:.14em;color:var(--acc);background:none;border:0;padding:0}
 .logo svg{width:18px;height:18px}
 .logo small{font-size:12px;font-weight:500;letter-spacing:.02em;color:#d0d0d6;align-self:flex-end;margin:0 0 4px 1px;white-space:nowrap}
 .tabs{display:flex;gap:2px}
@@ -282,6 +284,17 @@ td .acts{flex-wrap:nowrap}
 .acard small{color:var(--mute);font-size:12.5px}
 .acard b{font-size:16px;line-height:1.3;font-weight:600}
 .acard span{color:var(--acc);font-size:13px;font-weight:600}
+.big{font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.05;margin:0}
+.fx{display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:12px 0}
+.fx i{height:6px;border-radius:3px;background:#ffffff1f;overflow:hidden}
+.fx i b{display:block;height:100%;background:var(--acc)}
+.fx small{grid-column:1/-1;color:var(--mute);font-size:12.5px;line-height:1.4}
+.lrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff12}
+.lrow small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow b{font-weight:600}
+.lrow .th{width:38px;aspect-ratio:4/5;border-radius:3px;overflow:hidden;display:block}
+.lrow .th svg{width:100%;height:100%;display:block}
+.lab .panel>h2{margin-bottom:8px}
 .shots{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .shot{position:relative;width:54px;aspect-ratio:4/5;border-radius:4px;overflow:hidden;border:0;padding:0;background:#000}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
@@ -325,7 +338,7 @@ td .acts{flex-wrap:nowrap}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DAY = 864e5, LS = 'sidus.v7';
+const DAY = 864e5, LS = 'sidus.v9';
 /* On the server, index.php sets window.SIDUS_USER to the signed-in member. Without it the page runs as the open demo. */
 const SRV = window.SIDUS_USER || null;
 const iso = d => new Date(d).toISOString().slice(0, 10);
@@ -427,6 +440,17 @@ const CUR = {
   'Deniz Kaya': { based: 'Istanbul, Türkiye', age: '40–52', langs: ['Turkish', 'English', 'German'], role: 'Captain Yusuf', bio: 'A fixture of Turkish television for two decades. Night Ferry is his first series as lead and co-producer.' },
   'Radhika Joshi': { based: 'Pune, India', age: '26–36', langs: ['Hindi', 'Marathi', 'English'], role: 'Meera, the daughter', bio: 'Works in Marathi theatre and Hindi film. Trekked the full survey route before the shoot.' }
 };
+/* booking details: [languages with level, availability, can work in, skills] */
+const BOOK = {
+  'Noor Brandt': [['Polish (native)', 'English (fluent)', 'German (conversational)'], 'Available from February 2027', 'EU', ['Sailing', 'Swimming', 'Horse riding']],
+  'Paweł Ostrowski': [['Polish (native)', 'Russian (fluent)'], 'Available now', 'EU', ['Stage combat', 'Baritone']],
+  'Lena Huerta': [['Spanish (native)', 'English (fluent)'], 'Shooting until April 2027', 'Mexico, USA, EU', ['Wire work', 'Climbing', 'Scuba diving']],
+  'Anaïs Roux': [['French (native)', 'Catalan (fluent)', 'English (fluent)'], 'Available from January 2027', 'EU, UK', ['Falconry', 'Rock climbing', 'Horse riding']],
+  'Haruka Mori': [['Japanese (native)', 'English (conversational)'], 'Available now', 'Japan, EU', ['Classical dance', 'Piano']],
+  'Iker Zabala': [['Spanish (native)', 'Basque (native)', 'French (fluent)'], 'Available between series, May to August 2027', 'EU', ['Professional cooking', 'Improvisation']],
+  'Deniz Kaya': [['Turkish (native)', 'English (fluent)', 'German (fluent)'], 'Available from June 2027', 'Türkiye, EU, UK', ['Boat handling', 'Motorcycle licence']],
+  'Radhika Joshi': [['Marathi (native)', 'Hindi (native)', 'English (fluent)'], 'Available now', 'India, UK, UAE', ['Trekking', 'Kathak dance', 'Singing']]
+};
 /* casting director and casting supporting statement per title */
 const CASTING = {
   salt: ['Zofia Maj', 'We spent four months in fishing towns from Hel to Ustka looking for a girl who could work a deck, and found Noor Brandt mending nets with her uncle. Paweł Ostrowski came from the Warsaw stage. Pairing a first-timer with a veteran gave the father and daughter their friction.'],
@@ -478,6 +502,24 @@ const BOX = {
   salt: [['Poland', '2026-09-18', '187,000', 'PLN 4.3M']],
   naksha: [['India', '2026-08-14', '1,200,000', '₹24 crore']],
   motel: [['Taiwan', '2026-09-25', '410,000', 'NT$98M']]
+};
+/* festival record by title: [festival, section, year, result] */
+const FESTS = {
+  salt: [['Lumen Film Festival', 'Competition', '2026', 'Best First Feature'], ['Harbourfront IFF', 'New Voices', '2026', 'Selected'], ['Baltic Screen Days', 'Opening film', '2026', 'Selected']],
+  orbit: [['Lumen Film Festival', 'Midnight', '2026', 'Selected'], ['Sierra Fantástica', 'Competition', '2026', 'Audience Award']],
+  glass: [['Harbourfront IFF', 'Competition', '2026', 'Selected']],
+  north: [['Atlas Documentary Days', 'Competition', '2026', 'World premiere']],
+  undertow: [['Lumen Film Festival', 'Shorts', '2026', 'Selected'], ['Costa Shorts', 'Competition', '2026', 'Jury Prize']],
+  dust: [['Harbourfront IFF', 'Competition', '2026', 'Best Actress'], ['Lumen Film Festival', 'Panorama', '2026', 'Selected']],
+  paperboats: [['Lumen Film Festival', 'Generation', '2026', 'Selected'], ['Mekong Film Week', 'Competition', '2026', 'Best Film']],
+  honey: [['Eastern Light Festival', 'East of the West', '2025', 'Special Mention']],
+  motel: [['Harbourfront IFF', 'Gala', '2026', 'Audience Award nominee']],
+  naksha: [['Western Ghats Film Festival', 'Opening film', '2026', 'Selected'], ['Harbourfront IFF', 'World Cinema', '2026', 'Selected']],
+  water: [['Lumen Film Festival', 'Panorama', '2026', 'Selected'], ['Lagos Screen Week', 'Competition', '2026', 'Best Film']],
+  shore: [['Harbourfront IFF', 'Competition', '2026', 'Best Director']],
+  rooms: [['Atlas Documentary Days', 'Competition', '2025', 'Best Documentary']],
+  lullaby: [['Atlas Documentary Days', 'Nordic focus', '2026', 'Selected']],
+  nightjar: [['Sierra Fantástica', 'Midnight', '2026', 'Selected']]
 };
 const SEEDV = [
   ['Amara Okafor', 'Halcyon Releasing', 'buyer', 'amara@halcyonreleasing.com'], ['Priya Raman', 'Vantage Distribution', 'buyer', 'priya@vantagedistribution.com'],
@@ -544,11 +586,11 @@ function status(t, u) {
   return { k: 'ok', ok: true, v, d, left, resumable };
 }
 function seed() {
-  const st = { v: 7, apps: [], me: null, users: {}, titles: [], views: {}, requests: [], terms: {}, lists: {}, people: [], short: {}, enq: [], pviews: {} };
+  const st = { v: 9, sims: {}, apps: [], me: null, users: {}, titles: [], views: {}, requests: [], terms: {}, lists: {}, people: [], short: {}, enq: [], pviews: {} };
   DEMO.forEach(u => st.users[u.email] = { email: u.email, name: u.name, company: u.company, role: u.role });
   SEEDV.forEach(([name, company, role, email]) => st.users[email] = { email, name, company, role });
   const forCasting = a => a.mode === 'roles' && (a.roles.includes('voter') || a.roles.includes('press')) ? ['casting'] : [];
-  st.titles = T0.map(({ exp, ...t }, i) => ({ ...t, access: { mode: t.access.mode, roles: [...t.access.roles, ...forCasting(t.access)], invites: [...t.access.invites] }, expires: addDays(exp), added: addDays(-2 - i * 3), status: 'live', video: false, crew: CREW[t.id] || [], box: BOX[t.id] || [], pressNote: PRESS[t.id] || '', pressUrl: '', ...(ANNOUNCE[t.id] ? { annDate: addDays(-ANNOUNCE[t.id][0]), annHead: ANNOUNCE[t.id][1], annText: ANNOUNCE[t.id][2] } : {}), ...(CASTING[t.id] ? { castingBy: CASTING[t.id][0], castingNote: CASTING[t.id][1] } : {}) }));
+  st.titles = T0.map(({ exp, ...t }, i) => ({ ...t, access: { mode: t.access.mode, roles: [...t.access.roles, ...forCasting(t.access)], invites: [...t.access.invites] }, expires: addDays(exp), added: addDays(-2 - i * 3), status: 'live', video: false, crew: CREW[t.id] || [], box: BOX[t.id] || [], fests: FESTS[t.id] || [], pressNote: PRESS[t.id] || '', pressUrl: '', ...(ANNOUNCE[t.id] ? { annDate: addDays(-ANNOUNCE[t.id][0]), annHead: ANNOUNCE[t.id][1], annText: ANNOUNCE[t.id][2] } : {}), ...(CASTING[t.id] ? { castingBy: CASTING[t.id][0], castingNote: CASTING[t.id][1] } : {}) }));
   const r = rng(42);
   st.titles.forEach(t => {
     st.views[t.id] = {};
@@ -566,7 +608,7 @@ function seed() {
   ];
   /* talent: every cast name becomes a profile; the curated ones are represented by the demo agent */
   st.titles.forEach(t => syncCast(t, st.people));
-  st.people.forEach(p => { const c = CUR[p.name]; if (!c) return; Object.assign(p, { based: c.based, age: c.age, langs: c.langs, bio: c.bio, user: c.user || '', agent: AG, agency: 'Brenner & Vale Talent' }); p.credits[0].role = c.role; st.pviews[p.id] = 12 + Math.floor(r() * 60); });
+  st.people.forEach(p => { const c = CUR[p.name]; if (!c) return; const bk = BOOK[p.name] || [c.langs, '', '', []]; Object.assign(p, { based: c.based, age: c.age, langs: bk[0], avail: bk[1], work: bk[2], skills: bk[3], bookPhone: '+44 20 7946 0155', bio: c.bio, user: c.user || '', agent: AG, agency: 'Brenner & Vale Talent' }); p.credits[0].role = c.role; st.pviews[p.id] = 12 + Math.floor(r() * 60); });
   const lh = st.people.find(p => p.name === 'Leila Haddad');
   if (lh) Object.assign(lh, { user: 'leila@haddadcasting.com', based: 'Paris, France', langs: ['French', 'Arabic', 'English'], bio: 'Casts across France, Senegal and Lebanon. Known for mixing first-time performers with stage actors.' });
   ['Noor Brandt', 'Lena Huerta', 'Haruka Mori'].forEach(n => { const p = st.people.find(x => x.name === n); if (p) p.pr = 'claire@lumierepr.com'; });
@@ -642,17 +684,17 @@ const wrap = (s, n) => { const lines = []; String(s).split(/\s+/).forEach(w => {
 let artN = 0;
 function art(t, mode = 'thumb', text = true) {
   const [W, H] = DIM[mode], p = PAL[t.pal] || PAL.ember, r = rng(hash(t.id + (t.title || '')) + (t.seed || 0)), id = 'k' + (artN++);
-  const cx = mode === 'wide' || mode === 'thumb' ? W * .7 : W * .5, FF = `font-family="Inter,Arial,sans-serif"`;
+  const cx = mode === 'wide' || mode === 'thumb' ? W * .7 : W * .5, FF = `font-family="Didot,'Bodoni Moda','GFS Didot',Georgia,serif"`;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${mix(p[0], p[1], .38)}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>`;
   s += motif(t.motif, W, H, p, r, cx, id);
   if (text && mode === 'poster') {
     const lines = wrap(String(t.title || 'Untitled'), 11), fs = Math.min(70, W * .86 / (Math.max(...lines.map(l => l.length)) * .64)), lh = fs * .98;
     s += `<defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id}s)"/>`;
-    lines.forEach((l, i) => s += `<text x="${W / 2}" y="${(H - 40 - (lines.length - 1 - i) * lh).toFixed(0)}" text-anchor="middle" ${FF} font-weight="800" font-size="${fs.toFixed(0)}" fill="#fff">${esc(l)}</text>`);
+    lines.forEach((l, i) => s += `<text x="${W / 2}" y="${(H - 40 - (lines.length - 1 - i) * lh).toFixed(0)}" text-anchor="middle" ${FF} font-weight="700" font-size="${fs.toFixed(0)}" fill="#fff">${esc(l)}</text>`);
   } else if (text && mode === 'thumb') {
     const lines = wrap(String(t.title || 'Untitled'), 13).slice(0, 3), fs = Math.min(54, W * .52 / (Math.max(...lines.map(l => l.length)) * .6)), lh = fs * 1.02;
     s += `<defs><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".78"/><stop offset=".62" stop-color="#000" stop-opacity="0"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id}s)"/>`;
-    lines.forEach((l, i) => s += `<text x="30" y="${(H - 56 - (lines.length - 1 - i) * lh).toFixed(0)}" ${FF} font-weight="800" font-size="${fs.toFixed(0)}" fill="#fff">${esc(l)}</text>`);
+    lines.forEach((l, i) => s += `<text x="30" y="${(H - 56 - (lines.length - 1 - i) * lh).toFixed(0)}" ${FF} font-weight="700" font-size="${fs.toFixed(0)}" fill="#fff">${esc(l)}</text>`);
   }
   return s + '</svg>';
 }
@@ -668,7 +710,7 @@ function portrait(p) {
 
 /* ---------- shell ---------- */
 const app = $('#app');
-const VIEWS = ['home', 'films', 'series', 'talent', 'mylist', 'studio', 'roster', 'admin'];
+const VIEWS = ['home', 'films', 'series', 'talent', 'mylist', 'studio', 'roster', 'admin', 'lab'];
 let view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home', q = '', region = '', genre = '', menuOpen = false, addProf = false;
 function toast(msg) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), 2600); }
 function go(v) { view = v; q = ''; region = ''; genre = ''; menuOpen = false; try { history.replaceState(null, '', v === 'home' ? location.pathname + location.search : '#' + v); } catch (e) { } render(); scrollTo(0, 0); }
@@ -682,14 +724,17 @@ function render() {
   if (view === 'roster' && !(['agent', 'actor', 'pr'].includes(u.role) || hasProfile)) view = 'home';
   if (view === 'admin' && u.role !== 'admin') view = 'home';
   const tabs = [['home', 'Home'], ['films', 'Films'], ['series', 'Series'], ['talent', 'Talent'], ['mylist', 'My list']].concat(u.role === 'rights' ? [['studio', 'Studio']] : u.role === 'agent' ? [['roster', 'Roster']] : u.role === 'pr' ? [['roster', 'Clients']] : u.role === 'actor' || (u.role === 'casting' && hasProfile) ? [['roster', 'My profile']] : u.role === 'admin' ? [['admin', 'Admissions']] : []);
-  const desk = view === 'studio' || view === 'roster' || view === 'admin', page = view !== 'home' || q;
+  const canLab = ['casting', 'rights', 'admin'].includes(u.role);
+  if (canLab) tabs.push(['lab', 'Casting lab']); else if (view === 'lab') view = 'home';
+  const desk = view === 'studio' || view === 'roster' || view === 'admin' || view === 'lab', page = view !== 'home' || q;
   app.innerHTML = `<nav class="nav" id="nav"><button class="logo" data-go="home" aria-label="Sidus by 11:11, home">${I.star}<span>SIDUS</span><small>by 11:11</small></button>
     <div class="tabs">${tabs.map(([k, l]) => `<button data-go="${k}" aria-current="${view === k}">${l}</button>`).join('')}</div><div class="sp"></div>
     ${!desk ? `<label class="search">${I.search}<input id="q" type="search" placeholder="${view === 'talent' ? 'Names, countries, languages' : 'Titles, people, countries'}" value="${esc(q)}" aria-label="Search"></label>` : ''}
     <button class="me" id="meBtn" aria-label="Account">${face(userCol(u))}</button></nav>
     ${menuOpen ? `<div class="menu" id="menu"><p><b>${esc(u.name)}</b></p><p class="muted">${esc(u.company)}<br>${esc(ROLES[u.role])}<br>${esc(u.email)}</p><hr>${SRV ? `<div class="cta"><form method="post" action="/logout" style="margin:0"><input type="hidden" name="csrf" value="${esc(SRV.csrf)}"><button class="btn sm">Log out</button></form>${u.role === 'admin' ? '<a class="btn sm line" href="/admin">Admissions</a>' : ''}</div>` : `<div class="cta"><button class="btn sm" data-act="logout">Switch profile</button><button class="btn sm line" data-act="reset">Reset demo</button></div>`}</div>` : ''}
-    <main id="main">${view === 'studio' ? studioHTML(u) : view === 'roster' ? rosterHTML(u) : view === 'admin' ? adminHTML(u) : view === 'talent' ? talentHTML(u) : page ? pageHTML(u) : homeHTML(u)}</main>
+    <main id="main">${view === 'studio' ? studioHTML(u) : view === 'roster' ? rosterHTML(u) : view === 'admin' ? adminHTML(u) : view === 'lab' ? labHTML(u) : view === 'talent' ? talentHTML(u) : page ? pageHTML(u) : homeHTML(u)}</main>
     <footer class="foot">Sidus by 11:11, prototype. Films, people, companies and viewing figures are sample content. Playback is a generated stand-in unless the distributor uploaded a file. ${SRV ? 'Signed in as ' + esc(u.name) + '.' : 'Profiles and data stay in this browser.'}</footer>`;
+  if (view === 'lab') labWire();
   const nav = $('#nav'); const onScroll = () => nav.classList.toggle('solid', scrollY > 30 || page || view === 'studio'); onScroll(); window.onscroll = onScroll;
   const qi = $('#q'); if (qi) qi.oninput = () => { q = qi.value; const pos = qi.selectionStart; render(); const n = $('#q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } };
 }
@@ -829,18 +874,21 @@ function openPerson(id) {
   const mine = canEditP(p, u), cast = kindOf(p) === 'casting';
   if (!mine && !seenP.has(u.email + id)) { seenP.add(u.email + id); S.pviews[id] = (S.pviews[id] || 0) + 1; save(); }
   const ag = p.agent && S.users[p.agent], prU = p.pr && S.users[p.pr], sl = (S.short[u.email] || []).includes(id), asked = S.enq.some(e => e.personId === id && e.from === u.email);
-  const canCast = !cast && (u.role === 'casting' || u.role === 'rights'), pid = esc(p.id);
-  const rep = [ag ? `Represented by ${ag.name}, ${ag.company}. Contact: ${ag.email}` : p.agency ? `Represented by ${p.agency}` : p.user ? `Contact: ${p.user}` : cast ? '' : 'No representation listed on Sidus yet.', prU ? `Press and publicity: ${prU.name}, ${prU.company}. Contact: ${prU.email}` : ''].filter(Boolean);
+  /* booking contacts are for the people who book: casting directors, sales agents, the 11:11 team and the actor's own side */
+  const canCast = !cast && (u.role === 'casting' || u.role === 'rights'), pro = mine || ['casting', 'rights', 'admin'].includes(u.role), pid = esc(p.id);
   const creds = p.credits.map(c => [S.titles.find(t => t.id === c.titleId), c.role]).filter(([t]) => t && (t.status === 'live' || isOwner(t, u)));
   const n = creds.length, blank = cast ? `${p.name} cast ${n} title${n === 1 ? '' : 's'} on Sidus.` : `${p.name} appears in ${n} title${n === 1 ? '' : 's'} on Sidus. This profile has not been completed yet.`;
   const shots = p.photos && p.photos.length > 1 ? `<div class="shots">${p.photos.map((x, i) => `<button class="shot" data-shot="${i}" aria-label="Headshot ${i + 1}"><img src="${esc(x)}" alt=""></button>`).join('')}</div>` : '';
+  const contact = [p.bookEmail || (ag && ag.email) || p.user || '', p.bookPhone || ''].filter(Boolean).join(' · ');
+  const book = [['Languages', p.langs.join(', ')], ['Based in', p.based || p.country], ['Can work in', p.work], ['Availability', p.avail], [cast ? 'Years casting' : 'Playing age', p.age], ['Skills', (p.skills || []).join(', ')], ['Represented by', ag ? ag.name + ', ' + ag.company : p.agency], [cast ? 'Contact' : 'Booking contact', contact ? (pro ? contact : 'Shown to casting directors and sales agents') : ''], ['Press and publicity', prU ? prU.name + ', ' + prU.company + (pro ? ' · ' + prU.email : '') : '']].filter(([, x]) => x);
+  const extra = (p.extra || []).length ? `<div class="sec" id="sec-extra"><h3>Other credits</h3><div class="scroll"><table class="stack"><thead><tr><th>Title</th><th>Year</th><th>Role</th></tr></thead><tbody>${p.extra.map(r => `<tr><td class="first"><b>${esc(r[0])}</b></td><td data-l="Year" class="num">${esc(r[1] || '')}</td><td data-l="Role">${esc(r[2] || '')}</td></tr>`).join('')}</tbody></table></div></div>` : '';
   modal(`<div class="p-top"><div><div class="p-ph" id="pph">${portrait(p)}</div>${shots}</div><div>
     <p class="brandline">${I.star}<span>${cast ? 'Casting director' : 'Actor'}</span></p><h2>${esc(p.name)}</h2>
-    <p class="m-meta">${p.based || p.country ? `<span>${esc(p.based || p.country)}</span>` : ''}${p.age && !cast ? `<span class="box">Playing age ${esc(p.age)}</span>` : ''}${p.langs.map(l => `<span class="box">${esc(l)}</span>`).join('')}</p>
+    <p class="m-meta">${p.based || p.country ? `<span>${esc(p.based || p.country)}</span>` : ''}${p.avail ? `<span class="box">${esc(p.avail)}</span>` : ''}${p.age && !cast ? `<span class="box">Playing age ${esc(p.age)}</span>` : ''}</p>
     <p style="font-size:16px;margin:0 0 18px">${esc(p.bio || blank)}</p>
-    <div class="cta">${cast ? '' : `<button class="btn pri" data-act="reel" data-id="${pid}">${I.play}Showreel</button>`}${canCast ? `<button class="btn" data-act="short" data-id="${pid}">${sl ? I.check + 'Shortlisted' : I.plus + 'Shortlist'}</button>${ag || p.user ? `<button class="btn" data-act="enquire" data-id="${pid}"${asked ? ' disabled' : ''}>${asked ? 'Enquiry sent' : 'Ask about availability'}</button>` : ''}` : ''}${mine ? `<button class="btn" data-act="editp" data-id="${pid}">Edit profile</button>` : ''}</div>
-    ${rep.map((r, i) => `<p class="avail" style="margin:${i ? 4 : 14}px 0 0">${esc(r)}</p>`).join('')}</div></div>
-    ${n ? `<div class="sec"><h3>${cast ? 'Cast by ' + esc(p.name.split(' ')[0]) : 'On Sidus'}</h3><div class="mgrid">${creds.map(([t, role]) => `<div class="mc"><button class="thumb" data-open="${esc(t.id)}" aria-label="${esc(t.title)}">${art(t, 'thumb')}</button><div><b style="color:#fff">${esc(role)}</b><p class="h-meta" style="margin:6px 0 0">${metaLine(t)}</p></div></div>`).join('')}</div></div>` : ''}`);
+    <div class="cta">${cast ? '' : `<button class="btn pri" data-act="reel" data-id="${pid}">${I.play}Showreel</button>`}${/^https:\/\//.test(p.reel || '') ? `<a class="btn" href="${esc(p.reel)}" target="_blank" rel="noopener noreferrer">Full showreel</a>` : ''}${canCast ? `<button class="btn" data-act="short" data-id="${pid}">${sl ? I.check + 'Shortlisted' : I.plus + 'Shortlist'}</button>${ag || p.user ? `<button class="btn" data-act="enquire" data-id="${pid}"${asked ? ' disabled' : ''}>${asked ? 'Enquiry sent' : 'Ask about availability'}</button>` : ''}<button class="btn" data-labadd="${pid}">Try in casting lab</button>` : ''}${mine ? `<button class="btn" data-act="editp" data-id="${pid}">Edit profile</button>` : ''}</div></div></div>
+    ${book.length ? `<div class="sec" id="sec-book"><h3>${cast ? 'Details' : 'Booking'}</h3><dl class="creds">${book.map(([k, x]) => `<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></div>` : ''}
+    ${n ? `<div class="sec"><h3>${cast ? 'Cast by ' + esc(p.name.split(' ')[0]) : 'On Sidus'}</h3><div class="mgrid">${creds.map(([t, role]) => `<div class="mc"><button class="thumb" data-open="${esc(t.id)}" aria-label="${esc(t.title)}">${art(t, 'thumb')}</button><div><b style="color:#fff">${esc(role)}</b><p class="h-meta" style="margin:6px 0 0">${metaLine(t)}</p></div></div>`).join('')}</div></div>` : ''}${extra}${trackHTML(p)}`);
 }
 function playReel(id) {
   const u = me(), p = person(id), t0 = S.titles.find(t => p.credits.some(c => c.titleId === t.id)) || {};
@@ -848,21 +896,28 @@ function playReel(id) {
   openPlayer({ id: 'reel-' + p.id, title: p.name, orig: 'Showreel', country: p.country, dist: p.agent && S.users[p.agent] ? S.users[p.agent].company : 'Sidus', runtime: 2, motif: t0.motif || 'figure', pal: t0.pal || p.pal, subs: [], kind: 'Reel', cast: '', director: '' }, u, { pos: 0, maxPos: 0 }, null);
 }
 const shrink = file => new Promise((res, rej) => { const im = new Image(), url = URL.createObjectURL(file); im.onload = () => { const k = Math.min(1, 520 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .82)); }; im.onerror = rej; im.src = url; });
+/* the actor, their agent, their publicist and the 11:11 team can edit everything on the page */
 function editPerson(id) {
   const u = me(), ex = id && person(id), p = ex ? JSON.parse(JSON.stringify(ex)) : newPerson('', {}, 'p' + uid());
   let photos = [...(p.photos || (p.photo ? [p.photo] : []))];
-  const on = p.credits.map(c => (S.titles.find(t => t.id === c.titleId) || {}).title).filter(Boolean), cast = kindOf(p) === 'casting';
+  const cast = kindOf(p) === 'casting', own = p.credits.filter(c => c.job !== 'casting').map(c => [c, S.titles.find(t => t.id === c.titleId)]).filter(([, t]) => t);
   const d = modal(`<div class="pad"><h2>${ex ? 'Edit profile' : u.role === 'pr' ? 'Add a client' : 'Add a talent'}</h2><form id="pF" class="f">
     <div class="two"><label>Name <input id="p-name" required maxlength="60" value="${esc(p.name)}"></label><label>Based in <input id="p-based" maxlength="60" value="${esc(p.based)}"></label></div>
     <div class="three"><label>Country of origin <input id="p-country" maxlength="40" value="${esc(p.country)}"></label><label>Region <select id="p-region">${Object.entries(REGIONS).map(([k, l]) => `<option value="${k}"${k === p.region ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>${cast ? 'Years casting' : 'Playing age'} <input id="p-age" maxlength="12" placeholder="${cast ? '12' : '25–35'}" value="${esc(p.age)}"></label></div>
-    <label>Languages, comma separated <input id="p-langs" maxlength="120" value="${esc(p.langs.join(', '))}"></label>
+    <label>Languages spoken, comma separated, with the level in brackets <input id="p-langs" maxlength="200" placeholder="French (native), English (fluent)" value="${esc(p.langs.join(', '))}"></label>
     <label>Biography <textarea id="p-bio" maxlength="400">${esc(p.bio)}</textarea></label>
+    <div class="two"><label>Availability <input id="p-avail" maxlength="60" placeholder="Available from March 2027" value="${esc(p.avail || '')}"></label><label>Can work in <input id="p-work" maxlength="80" placeholder="EU, UK" value="${esc(p.work || '')}"></label></div>
+    <label>Skills, comma separated <input id="p-skills" maxlength="200" placeholder="Horse riding, stage combat, singing" value="${esc((p.skills || []).join(', '))}"></label>
+    <div class="two"><label>Booking email <input id="p-bemail" type="email" maxlength="80" placeholder="Leave empty to use the agent's" value="${esc(p.bookEmail || '')}"></label><label>Booking phone <input id="p-bphone" maxlength="30" value="${esc(p.bookPhone || '')}"></label></div>
+    <label>Full showreel link <input id="p-reel" maxlength="200" placeholder="https://" value="${esc(p.reel || '')}"></label>
+    ${own.map(([c, t]) => `<label>Role in ${esc(t.title)} <input data-role="${esc(t.id)}" maxlength="60" value="${esc(c.role)}"></label>`).join('')}
+    <label>Other credits, one per line: Title | Year | Role <textarea id="p-extra" placeholder="Harbour Lights | 2024 | Nina">${esc((p.extra || []).map(r => r.join(' | ')).join('\n'))}</textarea></label>
     <label>Headshots, up to 4. The first is the main one. <input id="p-file" type="file" accept="image/*" multiple></label>
     <div class="shots" id="p-shots"></div>
-    <p class="muted" style="margin:-4px 0 0;font-size:13px">Film credits are added automatically when a sales agent lists this name on a title.${on.length ? ' On Sidus now: ' + esc(on.join(', ')) + '.' : ''}</p>
+    <p class="muted" style="margin:-4px 0 0;font-size:13px">Sidus credits appear when a sales agent lists this name on a title. Festival and box office figures come from those titles and cannot be edited here.</p>
     <div class="acts"><button class="btn pri" type="submit">${ex ? 'Save profile' : u.role === 'pr' ? 'Add to clients' : 'Add to roster'}</button></div></form></div>`);
-  d.querySelector('.modal').style.width = 'min(660px,100%)';
-  const val = s => $(s, d).value.trim(), box = $('#p-shots', d);
+  d.querySelector('.modal').style.width = 'min(700px,100%)';
+  const val = s => $(s, d).value.trim(), list = s => val(s).split(',').map(x => x.trim()).filter(Boolean), box = $('#p-shots', d);
   const drawShots = () => { box.innerHTML = photos.map((x, i) => `<span class="shot"><img src="${esc(x)}" alt="Headshot ${i + 1}"><button type="button" class="rmx" data-rm="${i}" aria-label="Remove headshot ${i + 1}">×</button></span>`).join(''); };
   drawShots();
   box.onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { photos.splice(+b.dataset.rm, 1); drawShots(); } };
@@ -875,8 +930,9 @@ function editPerson(id) {
     const dup = !ex && byName(val('#p-name'));
     if (dup && u.role === 'agent' && dup.agent && dup.agent !== u.email) return toast(`${dup.name} is already represented on Sidus`);
     if (dup && u.role === 'pr' && dup.pr && dup.pr !== u.email) return toast(`${dup.name} already has a publicist on Sidus`);
-    const tgt = ex || dup || p;
-    Object.assign(tgt, { name: val('#p-name'), based: val('#p-based'), country: val('#p-country'), region: $('#p-region', d).value, age: val('#p-age'), langs: val('#p-langs').split(',').map(s => s.trim()).filter(Boolean), bio: val('#p-bio') });
+    const tgt = ex || dup || p, reel = val('#p-reel');
+    Object.assign(tgt, { name: val('#p-name'), based: val('#p-based'), country: val('#p-country'), region: $('#p-region', d).value, age: val('#p-age'), langs: list('#p-langs'), bio: val('#p-bio'), avail: val('#p-avail'), work: val('#p-work'), skills: list('#p-skills'), bookEmail: val('#p-bemail'), bookPhone: val('#p-bphone'), reel: /^https:\/\//.test(reel) ? reel : '', extra: val('#p-extra').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]) });
+    $$('[data-role]', d).forEach(i => { const c = tgt.credits.find(x => x.titleId === i.dataset.role && x.job !== 'casting'); if (c && i.value.trim()) c.role = i.value.trim(); });
     if (photos.length || ex) { tgt.photos = photos; tgt.photo = photos[0] || ''; }
     if (u.role === 'agent') { tgt.agent = u.email; tgt.agency = u.company; }
     if (u.role === 'pr') tgt.pr = u.email;
@@ -903,6 +959,77 @@ function rosterHTML(u) {
       </tbody></table></div>` : `<p class="muted">${team ? 'Nobody here yet. Add an actor, and their film credits link up as soon as a sales agent lists them in a cast.' : 'No profile yet.'}</p>`}</div>
     <div class="panel"><h2>Casting enquiries</h2>${u.role === 'pr' ? `<p class="muted" style="margin:0">Casting enquiries go to each actor's agent. Here you manage your clients' headshots and profiles.</p>` : enq.length ? enq.map(e => { const w = who(e.from), p = person(e.personId); return `<div class="req"><p><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}${w.role ? ' · ' + esc(ROLES[w.role]) : ''}</span></p><p>asked about <b>${esc(p.name)}</b>'s availability · <span class="muted">${ago(e.ts)}</span></p><p class="muted">Reply to ${esc(w.email || e.from)}</p><span class="acts"><button class="btn sm pri" data-act="answered" data-id="${esc(e.id)}">Mark as answered</button></span></div>`; }).join('') : '<p class="muted" style="margin:0">Nothing waiting. Casting directors can ask about availability from any profile.</p>'}</div></div></section>`;
 }
+/* ---------- track record and casting lab: transparent estimates from the titles on Sidus ---------- */
+const num = s => +String(s || '').replace(/[^\d]/g, '') || 0;
+const adm = t => (t.box || []).reduce((s, r) => s + num(r[2]), 0);
+const fmtN = n => Math.round(n).toLocaleString('en-GB');
+const liveT = () => S.titles.filter(t => t.status === 'live');
+const round2 = n => { if (n <= 0) return 0; const m = 10 ** (Math.floor(Math.log10(n)) - 1); return Math.round(n / m) * m; };
+const titlesOf = p => p.credits.map(c => S.titles.find(t => t.id === c.titleId)).filter(t => t && t.status === 'live');
+/* festival and box office record of one person, from the titles they are credited on */
+function trackHTML(p) {
+  const ts = titlesOf(p), fr = ts.flatMap(t => (t.fests || []).map(f => [f, t])), bx = ts.filter(t => adm(t) > 0);
+  const total = bx.reduce((s, t) => s + adm(t), 0), terr = new Set(bx.flatMap(t => t.box.map(r => r[0]))).size, wins = fr.filter(([f]) => f[3] && !/^selected$/i.test(f[3])).length;
+  return (fr.length ? `<div class="sec" id="sec-pfest"><h3>Festivals</h3><p class="muted" style="margin:-6px 0 12px">${fr.length} selection${fr.length === 1 ? '' : 's'}${wins ? `, ${wins} with a prize or mention` : ''}</p><div class="scroll"><table class="stack"><thead><tr><th>Festival</th><th>Title</th><th>Section</th><th>Year</th><th>Result</th></tr></thead><tbody>${fr.map(([f, t]) => `<tr><td class="first"><b>${esc(f[0])}</b></td><td data-l="Title">${esc(t.title)}</td><td data-l="Section">${esc(f[1] || '')}</td><td data-l="Year" class="num">${esc(f[2] || '')}</td><td data-l="Result">${esc(f[3] || '')}</td></tr>`).join('')}</tbody></table></div></div>` : '')
+    + (bx.length ? `<div class="sec" id="sec-pbox"><h3>Box office</h3><p class="muted" style="margin:-6px 0 12px"><b style="color:#fff;font-size:22px">${fmtN(total)}</b> cinema admissions across ${bx.length} title${bx.length === 1 ? '' : 's'} in ${terr} territor${terr === 1 ? 'y' : 'ies'}</p><div class="scroll"><table class="stack"><thead><tr><th>Title</th><th>Territories</th><th>Admissions</th></tr></thead><tbody>${bx.map(t => `<tr><td class="first"><b>${esc(t.title)}</b></td><td data-l="Territories">${esc(t.box.map(r => r[0]).join(', '))}</td><td data-l="Admissions" class="num">${fmtN(adm(t))}</td></tr>`).join('')}</tbody></table></div></div>` : '');
+}
+let lab = { g: 'drama', dir: '', cast: [], q: '' };
+function labCalc() {
+  const rel = liveT().filter(t => adm(t) > 0), avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const all = avg(rel.map(adm)) || 100000, gs = rel.filter(t => t.g === lab.g), base = gs.length ? avg(gs.map(adm)) : all * .8;
+  const dT = lab.dir ? liveT().filter(t => t.director === lab.dir) : [], dRel = dT.filter(t => adm(t) > 0), dirF = dRel.length ? clamp(avg(dRel.map(adm)) / all, .6, 1.8) : 1;
+  const ppl = lab.cast.map(person).filter(Boolean), acted = p => titlesOf(p).filter(t => p.credits.some(c => c.titleId === t.id && c.job !== 'casting'));
+  const score = p => { const r = acted(p).filter(t => adm(t) > 0); return r.length ? clamp(avg(r.map(adm)) / all, .5, 2) : .9; };
+  const W = [.5, .25, .15, .1], scores = ppl.map(score), castF = ppl.length ? clamp(1 + scores.reduce((s, a, i) => s + (W[i] || .05) * (a - 1), 0), .6, 2.2) : 1;
+  const regions = new Set([...ppl.map(p => p.region), ...dT.map(t => t.region)].filter(Boolean)), langs = [...new Set(ppl.flatMap(p => p.langs.map(l => l.replace(/\s*\(.*\)\s*$/, ''))))];
+  const reachF = Math.min(1.5, 1 + .08 * Math.max(0, regions.size - 1) + .03 * Math.max(0, langs.length - 1)), mid = base * dirF * castF * reachF;
+  const fc = t => (t.fests || []).length, dirFest = dT.reduce((s, t) => s + fc(t), 0), castFest = ppl.reduce((s, p) => s + acted(p).reduce((x, t) => x + fc(t), 0), 0);
+  const fest = clamp(.18 + .1 * Math.min(dirFest, 4) + .05 * Math.min(castFest, 8) + ({ drama: .06, doc: .08, family: 0, comedy: -.04, thrill: -.02 }[lab.g] || 0), .05, .92);
+  return { n: rel.length, base, gsN: gs.length, dirF, dN: dRel.length, castF, scores, reachF, regions: regions.size, langs, lo: round2(mid * .6), hi: round2(mid * 1.5), fest, dirFest, castFest, homes: [...new Set([...ppl.map(p => p.country), ...dT.map(t => t.country)].filter(Boolean))], comps: [...gs].sort((a, b) => adm(b) - adm(a)).slice(0, 3), ppl };
+}
+const labText = r => `${GEN[lab.g]}${lab.dir ? ', directed by ' + lab.dir : ''}. Cast: ${r.ppl.map(p => p.name).join(', ') || 'not chosen'}. Estimate: ${fmtN(r.lo)} to ${fmtN(r.hi)} cinema admissions, ${Math.round(r.fest * 100)}% chance of a festival selection.`;
+function labHTML(u) {
+  const r = labCalc(), dirs = [...new Set(liveT().map(t => t.director).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const sl = (S.short[u.email] || []).map(person).filter(p => p && kindOf(p) === 'actor' && !lab.cast.includes(p.id)), saved = S.sims[u.email] || [];
+  const fx = (l, v, note) => `<div class="fx"><span>${l}</span><i><b style="width:${Math.min(100, v / 2.2 * 100).toFixed(0)}%"></b></i><span class="num">× ${v.toFixed(2)}</span><small>${note}</small></div>`;
+  const names = ids => ids.map(person).filter(Boolean).map(p => p.name).join(', ') || 'No cast';
+  return `<section class="studio"><div class="st-head"><div><p class="muted" style="margin:0 0 6px">Casting lab</p><h1>Try a line-up</h1><p class="muted" style="margin:8px 0 0;max-width:62ch">Pick a genre, a director and up to four actors on Sidus. The estimate changes as you go, so you can compare line-ups with your director.</p></div></div>
+    <div class="st-grid lab"><div class="panel">
+      <h2>Genre</h2><div class="filters" style="margin:0 0 20px;padding:2px 0">${Object.entries(GEN).map(([k, l]) => `<button class="chip" data-labg="${k}" aria-pressed="${lab.g === k}">${l}</button>`).join('')}</div>
+      <h2>Director</h2><label class="f"><select id="lab-dir" aria-label="Director"><option value="">No director chosen</option>${dirs.map(d => `<option${d === lab.dir ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select></label>
+      <h2 style="margin-top:20px">Cast, in billing order <span class="muted" style="font-weight:400">${r.ppl.length} of 4</span></h2>
+      <div id="lab-cast">${r.ppl.map((p, i) => `<div class="lrow"><span class="th">${portrait(p)}</span><span><b>${esc(p.name)}</b><small>${esc(p.based || p.country)}${p.langs.length ? ' · ' + esc(p.langs.join(', ')) : ''}</small></span><span class="num muted">× ${r.scores[i].toFixed(2)}</span><button class="btn sm" data-labrm="${esc(p.id)}">Remove</button></div>`).join('') || '<p class="muted" style="margin:0">Nobody yet. Add actors below; the first one counts most.</p>'}</div>
+      ${sl.length && r.ppl.length < 4 ? `<p class="muted" style="margin:16px 0 8px;font-size:13px">From your shortlist</p><div class="acts">${sl.slice(0, 6).map(p => `<button class="btn sm" data-labadd="${esc(p.id)}">${I.plus.replace('<svg', '<svg width="14" height="14"')}${esc(p.name)}</button>`).join('')}</div>` : ''}
+      ${r.ppl.length < 4 ? `<label class="f" style="margin-top:16px">Find an actor <input id="lab-q" type="search" placeholder="Name, country or language" value="${esc(lab.q)}" autocomplete="off"></label><div id="lab-res" class="acts" style="margin-top:10px"></div>` : ''}
+    </div>
+    <div class="panel" id="lab-out"><h2>Estimate</h2>
+      <p class="big">${fmtN(r.lo)} to ${fmtN(r.hi)}</p><p class="muted" style="margin:2px 0 18px">cinema admissions, all territories</p>
+      <p class="big">${Math.round(r.fest * 100)}%</p><p class="muted" style="margin:2px 0 22px">chance of a festival selection</p>
+      <h2>How it is worked out</h2>
+      <div class="fx"><span>Genre</span><span></span><span class="num">${fmtN(r.base)}</span><small>${r.gsN ? `Average admissions of the ${r.gsN} released ${esc(GEN[lab.g].toLowerCase())} on Sidus` : 'No released title in this genre yet, so the overall average, less 20%'}</small></div>
+      ${fx('Director', r.dirF, lab.dir ? (r.dN ? `${esc(lab.dir)}: ${r.dN} released title${r.dN === 1 ? '' : 's'}, ${r.dirFest} festival selection${r.dirFest === 1 ? '' : 's'}` : `${esc(lab.dir)} has no released title on Sidus yet`) : 'Not chosen')}
+      ${fx('Cast', r.castF, r.ppl.length ? `Each actor's past admissions against the average, weighted 50, 25, 15 and 10% by billing. ${r.castFest} festival selection${r.castFest === 1 ? '' : 's'} between them` : 'Not chosen')}
+      ${fx('Reach', r.reachF, `${r.regions || 0} region${r.regions === 1 ? '' : 's'} and ${r.langs.length} language${r.langs.length === 1 ? '' : 's'} between cast and director`)}
+      ${r.homes.length ? `<h2 style="margin-top:18px">Head start in</h2><p style="margin:0 0 6px">${esc(r.homes.join(', '))}</p>` : ''}
+      ${r.comps.length ? `<h2 style="margin-top:18px">Closest titles on Sidus</h2>${r.comps.map(t => `<p style="margin:0 0 4px"><button class="lnk" data-open="${esc(t.id)}">${esc(t.title)}</button> <span class="muted">${fmtN(adm(t))} admissions</span></p>`).join('')}` : ''}
+      <div class="cta" style="margin-top:18px"><button class="btn pri" data-act="labsave">Save this line-up</button><button class="btn" data-act="labcopy">Copy summary</button></div>
+      ${saved.length ? `<h2 style="margin-top:22px">Saved line-ups</h2>${saved.map((x, i) => `<div class="req"><p><b>${esc(GEN[x.g])}</b>${x.dir ? ' · ' + esc(x.dir) : ''}</p><p class="muted">${esc(names(x.cast))}</p><p>${fmtN(x.lo)} to ${fmtN(x.hi)} admissions · ${Math.round(x.fest * 100)}% festival</p><span class="acts"><button class="btn sm" data-labload="${i}">Open</button><button class="btn sm" data-labdel="${i}">Delete</button></span></div>`).join('')}` : ''}
+      <p class="muted" style="font-size:13px;margin:18px 0 0">A rough estimate from the ${r.n} released titles on Sidus, which are sample data. Use it to compare line-ups, not as a forecast.</p>
+    </div></div></section>`;
+}
+function labResults() {
+  const box = $('#lab-res'); if (!box) return;
+  const s = lab.q.trim().toLowerCase();
+  const list = s ? pubPeople().filter(p => kindOf(p) === 'actor' && !lab.cast.includes(p.id) && [p.name, p.country, p.based, p.langs.join(' ')].join(' ').toLowerCase().includes(s)).slice(0, 8) : [];
+  box.innerHTML = list.map(p => `<button class="btn sm" data-labadd="${esc(p.id)}">${I.plus.replace('<svg', '<svg width="14" height="14"')}${esc(p.name)} <span class="muted" style="font-weight:400">${esc(p.country)}</span></button>`).join('') || (s ? '<span class="muted">Nobody matches.</span>' : '');
+}
+function labWire() {
+  const qi = $('#lab-q'), ds = $('#lab-dir');
+  if (qi) qi.oninput = () => { lab.q = qi.value; labResults(); };
+  if (ds) ds.onchange = () => { lab.dir = ds.value; const y = scrollY; render(); scrollTo(0, y); };
+  labResults();
+}
+
 /* ---------- title page ---------- */
 let opener = null;
 function modal(html, cls = '') {
@@ -948,7 +1075,8 @@ function openTitle(id) {
       <div class="cta"><button class="btn" data-act="presskit" data-id="${esc(t.id)}">Download press notes</button>${/^https:\/\//.test(t.pressUrl || '') ? `<a class="btn" href="${esc(t.pressUrl)}" target="_blank" rel="noopener noreferrer">Open full press kit</a>` : ''}</div></div>`;
   const box = `<div class="sec" id="sec-box"><h3>Box office</h3>${(t.box || []).length ? `<div class="scroll"><table><thead><tr><th>Territory</th><th>Release</th><th>Admissions</th><th>Gross</th></tr></thead><tbody>${t.box.map(r => `<tr><td>${esc(r[0])}</td><td class="num">${/^\d{4}-\d\d-\d\d$/.test(r[1] || '') ? esc(fmtDate(r[1])) : esc(r[1] || '')}</td><td class="num">${esc(r[2] || '')}</td><td class="num">${esc(r[3] || '')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted" style="margin:0">Not released in cinemas yet.</p>'}</div>`;
   const ann = t.annHead ? `<div class="sec" id="sec-ann"><div class="ann"><small>Announcement${t.annDate ? ' · ' + esc(fmtDate(t.annDate)) : ''}</small><b>${esc(t.annHead)}</b><p>${esc(t.annText || '')}</p></div></div>` : '';
-  const jl = [cp.length && ['sec-cast', 'Cast'], ['sec-credits', 'Credits'], t.castingNote && ['sec-casting', 'Casting statement'], ['sec-press', 'Press kit'], ['sec-box', 'Box office']].filter(Boolean);
+  const festS = (t.fests || []).length ? `<div class="sec" id="sec-fest"><h3>Festivals</h3><div class="scroll"><table class="stack"><thead><tr><th>Festival</th><th>Section</th><th>Year</th><th>Result</th></tr></thead><tbody>${t.fests.map(f => `<tr><td class="first"><b>${esc(f[0])}</b></td><td data-l="Section">${esc(f[1] || '')}</td><td data-l="Year" class="num">${esc(f[2] || '')}</td><td data-l="Result">${esc(f[3] || '')}</td></tr>`).join('')}</tbody></table></div></div>` : '';
+  const jl = [cp.length && ['sec-cast', 'Cast'], ['sec-credits', 'Credits'], t.castingNote && ['sec-casting', 'Casting statement'], festS && ['sec-fest', 'Festivals'], ['sec-press', 'Press kit'], ['sec-box', 'Box office']].filter(Boolean);
   const jump = `<div class="jump" role="group" aria-label="Sections">${jl.map(([k, l]) => `<button class="chip" data-jump="${k}">${l}</button>`).join('')}</div>`;
   const more = visible(u).filter(x => x.id !== t.id).map(x => [x, (x.region === t.region ? 2 : 0) + (x.g === t.g ? 3 : 0) + (x.kind === t.kind ? 1 : 0) + (status(x, u).ok ? 1 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([x]) => x);
   modal(`<div class="m-art">${art(scene(t, 0), 'wide', false)}<div class="ttl"><h2>${esc(t.title)}</h2><p class="orig">${esc(t.orig)}</p><div class="cta">${mainBtn(t, u, true)}${st.ok && st.resumable && st.left > 0 ? `<button class="btn" data-play="${esc(t.id)}" data-restart="1">Start over</button>` : ''}${listBtn(t, u, true)}</div></div></div>
@@ -960,6 +1088,7 @@ function openTitle(id) {
     ${cp.length ? `<div class="sec" id="sec-cast"><h3>Cast</h3><div class="pgrid">${cp.map(p => pcard(p, u, roleOf(p))).join('')}</div></div>` : ''}
     <div class="sec" id="sec-credits"><h3>Credits</h3><dl class="creds">${credits.map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl></div>
     ${t.castingNote ? `<div class="sec" id="sec-casting"><h3>Casting supporting statement</h3><blockquote class="stmt"><p>${esc(t.castingNote)}</p><footer>${esc(t.castingBy || 'The casting director')}, casting director</footer></blockquote></div>` : ''}
+    ${festS}
     ${kit}
     ${box}
     ${more.length ? `<div class="sec"><h3>More like this</h3><div class="mgrid">${more.map(x => `<div class="mc"><button class="thumb" data-open="${esc(x.id)}" aria-label="${esc(x.title)}">${art(x, 'thumb')}</button><div><p class="h-meta">${metaLine(x)}</p>${esc(x.logline)}</div></div>`).join('')}</div></div>` : ''}`);
@@ -1030,7 +1159,7 @@ function openPlayer(t, u, v, blob) {
     if (time < 8) {
       const a = Math.min(1, time / 2, (8 - time) / 1.5); ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
       ctx.font = `500 ${14 * sc}px Inter, sans-serif`; ctx.fillText(t.dist + ' presents', W / 2, H / 2 - 44 * sc);
-      ctx.font = `800 ${52 * sc}px Inter, sans-serif`; ctx.fillText(t.title, W / 2, H / 2 + 14 * sc);
+      ctx.font = `700 ${52 * sc}px Didot, 'Bodoni Moda', Georgia, serif`; ctx.fillText(t.title, W / 2, H / 2 + 14 * sc);
       ctx.font = `400 ${18 * sc}px Inter, sans-serif`; ctx.fillText(t.orig || '', W / 2, H / 2 + 48 * sc);
     } else if (time > D - 50) {
       const k = (time - (D - 50)) / 50; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
@@ -1136,6 +1265,7 @@ function editModal(id) {
     <label>Announcement text <textarea id="e-at" maxlength="600">${esc(t.annText || '')}</textarea></label>
     <label>Director's statement, for the press kit <textarea id="e-pn" maxlength="900">${esc(t.pressNote || '')}</textarea></label>
     <label>Full press kit link <input id="e-pu" maxlength="200" placeholder="https://" value="${esc(t.pressUrl || '')}"></label>
+    <label>Festivals, one per line: Festival | Section | Year | Result <textarea id="e-fest" placeholder="Lumen Film Festival | Competition | 2026 | Selected">${esc((t.fests || []).map(r => r.join(' | ')).join('\n'))}</textarea></label>
     <label>Box office, one line per territory: Territory | Release date | Admissions | Gross <textarea id="e-box" placeholder="France | 2026-03-11 | 143,000 | €1.0M">${esc((t.box || []).map(r => r.join(' | ')).join('\n'))}</textarea></label>
     <label>Award categories, comma separated <input id="e-cats" maxlength="200" value="${esc((t.cats || []).join(', '))}"></label>
     <label>Who can watch <select id="e-mode">${opt({ all: 'All members', roles: 'Members with these roles', invite: 'Invite list only' }, t.access.mode)}</select></label>
@@ -1148,7 +1278,7 @@ function editModal(id) {
   <label class="f" style="margin-top:10px"><select id="e-motif" aria-label="Motif">${MOTIFS.map(m => `<option${m === t.motif ? ' selected' : ''}>${m}</option>`).join('')}</select></label></div></div></div>`);
   d.querySelector('.modal').style.width = 'min(940px,100%)';
   const val = s => $(s, d).value;
-  const read = () => { t.annHead = val('#e-ah').trim(); t.annText = val('#e-at').trim(); t.annDate = t.annHead ? (val('#e-ad') || t.annDate || addDays(0)) : ''; t.pressNote = val('#e-pn').trim(); t.pressUrl = /^https:\/\//.test(val('#e-pu').trim()) ? val('#e-pu').trim() : ''; t.box = val('#e-box').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]); t.crew = val('#e-crew').split('\n').map(l => l.split(':')).filter(a => a.length > 1 && a[0].trim() && a.slice(1).join(':').trim()).map(a => [a[0].trim(), a.slice(1).join(':').trim()]); t.castingBy = val('#e-cby').trim(); t.castingNote = val('#e-cnote').trim(); t.title = val('#e-title').trim(); t.orig = val('#e-orig').trim() || t.title; t.country = val('#e-country').trim(); t.region = val('#e-region'); t.lang = val('#e-lang').trim() || 'Original language'; t.subs = $$('#e-subs input:checked', d).map(i => i.value); t.kind = val('#e-kind'); t.year = +val('#e-year') || t.year; t.runtime = Math.max(1, +val('#e-rt') || 90); t.genre = val('#e-genre').trim() || t.kind; t.g = val('#e-g'); t.coll = val('#e-coll'); t.logline = val('#e-log').trim(); t.director = val('#e-dir').trim(); t.cast = val('#e-cast').trim(); t.cats = val('#e-cats').split(',').map(s => s.trim()).filter(Boolean); t.access = { mode: val('#e-mode'), roles: $$('#e-roles input:checked', d).map(i => i.value), invites: val('#e-inv').split(/[\n,]/).map(s => s.trim()).filter(Boolean) }; t.expires = val('#e-exp') || t.expires; t.maxPlays = Math.max(0, +val('#e-plays') || 0); t.nda = $('#e-nda', d).checked; t.motif = val('#e-motif'); };
+  const read = () => { t.fests = val('#e-fest').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]); t.annHead = val('#e-ah').trim(); t.annText = val('#e-at').trim(); t.annDate = t.annHead ? (val('#e-ad') || t.annDate || addDays(0)) : ''; t.pressNote = val('#e-pn').trim(); t.pressUrl = /^https:\/\//.test(val('#e-pu').trim()) ? val('#e-pu').trim() : ''; t.box = val('#e-box').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]); t.crew = val('#e-crew').split('\n').map(l => l.split(':')).filter(a => a.length > 1 && a[0].trim() && a.slice(1).join(':').trim()).map(a => [a[0].trim(), a.slice(1).join(':').trim()]); t.castingBy = val('#e-cby').trim(); t.castingNote = val('#e-cnote').trim(); t.title = val('#e-title').trim(); t.orig = val('#e-orig').trim() || t.title; t.country = val('#e-country').trim(); t.region = val('#e-region'); t.lang = val('#e-lang').trim() || 'Original language'; t.subs = $$('#e-subs input:checked', d).map(i => i.value); t.kind = val('#e-kind'); t.year = +val('#e-year') || t.year; t.runtime = Math.max(1, +val('#e-rt') || 90); t.genre = val('#e-genre').trim() || t.kind; t.g = val('#e-g'); t.coll = val('#e-coll'); t.logline = val('#e-log').trim(); t.director = val('#e-dir').trim(); t.cast = val('#e-cast').trim(); t.cats = val('#e-cats').split(',').map(s => s.trim()).filter(Boolean); t.access = { mode: val('#e-mode'), roles: $$('#e-roles input:checked', d).map(i => i.value), invites: val('#e-inv').split(/[\n,]/).map(s => s.trim()).filter(Boolean) }; t.expires = val('#e-exp') || t.expires; t.maxPlays = Math.max(0, +val('#e-plays') || 0); t.nda = $('#e-nda', d).checked; t.motif = val('#e-motif'); };
   const prev = () => { read(); $('#e-prev', d).innerHTML = art({ ...t, title: t.title || 'Untitled' }, 'thumb'); $('#e-roles', d).hidden = t.access.mode !== 'roles'; };
   prev(); $('#edF', d).addEventListener('input', prev); $('#e-motif', d).onchange = prev;
   $('#e-pal', d).onclick = e => { const b = e.target.closest('[data-pal]'); if (!b) return; t.pal = b.dataset.pal; $$('#e-pal button', d).forEach(x => x.setAttribute('aria-pressed', x === b)); prev(); };
@@ -1208,13 +1338,26 @@ function adminHTML(u) {
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-go],[data-open],[data-play],[data-act],[data-demo],[data-scroll],[data-region],[data-genre],[data-person],[data-tkind],[data-shot],[data-jump],#meBtn');
+  const b = e.target.closest('[data-go],[data-open],[data-play],[data-act],[data-demo],[data-scroll],[data-region],[data-genre],[data-person],[data-tkind],[data-shot],[data-jump],[data-labg],[data-labadd],[data-labrm],[data-labload],[data-labdel],#meBtn');
   if (!b || b.closest('.player')) { if (menuOpen && !e.target.closest('#menu')) { menuOpen = false; render(); } return; }
   clearTimeout(hovT);
   if (b.id === 'meBtn') { menuOpen = !menuOpen; return render(); }
   if (b.dataset.demo) { S.me = b.dataset.demo; save(); return go(landing(S.users[S.me].role)); }
   if (b.dataset.go) return go(b.dataset.go);
   if (b.hasAttribute('data-region')) { region = b.dataset.region; if (!region) genre = ''; return render(); }
+  if (b.dataset.labg) { lab.g = b.dataset.labg; const y = scrollY; render(); return scrollTo(0, y); }
+  if (b.dataset.labadd) {
+    if (lab.cast.length >= 4) return toast('Four actors at most. Remove one first.');
+    if (!lab.cast.includes(b.dataset.labadd)) lab.cast.push(b.dataset.labadd);
+    lab.q = '';
+    if (b.closest('#scrim')) return toast('Added to the casting lab');
+    const y = scrollY; render(); return scrollTo(0, y);
+  }
+  if (b.dataset.labrm) { lab.cast = lab.cast.filter(x => x !== b.dataset.labrm); const y = scrollY; render(); return scrollTo(0, y); }
+  if (b.dataset.labload !== undefined) { const x = (S.sims[me().email] || [])[+b.dataset.labload]; if (x) lab = { g: x.g, dir: x.dir, cast: x.cast.filter(person), q: '' }; render(); return scrollTo(0, 0); }
+  if (b.dataset.labdel !== undefined) { (S.sims[me().email] || []).splice(+b.dataset.labdel, 1); save(); const y = scrollY; render(); return scrollTo(0, y); }
+  if (b.dataset.act === 'labsave') { const r = labCalc(), L = S.sims[me().email] = S.sims[me().email] || []; L.unshift({ g: lab.g, dir: lab.dir, cast: [...lab.cast], lo: r.lo, hi: r.hi, fest: r.fest, ts: Date.now() }); if (L.length > 8) L.length = 8; save(); toast('Line-up saved'); const y = scrollY; render(); return scrollTo(0, y); }
+  if (b.dataset.act === 'labcopy') { const txt = labText(labCalc()); try { navigator.clipboard.writeText(txt).then(() => toast('Summary copied'), () => toast(txt)); } catch (e) { toast(txt); } return; }
   if (b.dataset.jump) { const el = document.getElementById(b.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (b.dataset.act === 'presskit') {
     const t = S.titles.find(x => x.id === b.dataset.id);
@@ -1254,7 +1397,7 @@ let lastWide = innerWidth > 720; window.addEventListener('resize', () => { killH
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS.includes(h) && h !== view) go(h); });
 
 try { S = JSON.parse(localStorage.getItem(LS)); } catch (e) { S = null; }
-if (!S || S.v !== 7) S = seed();
+if (!S || S.v !== 9) S = seed();
 if (SRV) {
   S.users[SRV.email] = { email: SRV.email, name: SRV.name, company: SRV.company, role: SRV.role }; S.me = SRV.email; S.apps = [];
   if (SRV.role === 'actor' && !S.people.some(p => p.user === SRV.email)) { const p = byName(SRV.name); if (p && !p.user) p.user = SRV.email; else if (!p) S.people.push({ ...newPerson(SRV.name, {}, 'p' + uid()), user: SRV.email }); }

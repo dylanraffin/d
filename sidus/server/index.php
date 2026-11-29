@@ -104,7 +104,7 @@ function page(string $title, string $body, string $class = ''): void {
     $me = member();
     $nav = $me ? '<form method="post" action="/logout">' . csrf_field() . '<button class="btn sm">Log out</button></form>' : '<a class="btn sm pri" href="/login">Log in</a>';
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#0a0a0b"><title>' . e($title) . ' · Sidus by 11:11</title>'
-        . '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet"><style>' . CSS . '</style></head>'
+        . '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=GFS+Didot&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet"><style>' . CSS . '</style></head>'
         . '<body class="' . e($class) . '"><header class="top"><a class="logo" href="/">' . STAR . '<span>SIDUS</span><small>by 11:11</small></a>' . $nav . '</header><main>' . $body . '</main>'
         . '<footer>Private platform for accredited film and television professionals. Content is confidential and marked to each viewer.</footer></body></html>';
 }
@@ -115,11 +115,11 @@ const CSS = <<<'CSS'
 html,body{margin:0;background:var(--bg)}
 body{color:var(--ink);font:16px/1.5 Inter,'Helvetica Neue',Arial,sans-serif;min-height:100svh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 a{color:#fff}
-h1,h2{margin:0 0 10px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+h1,h2{margin:0 0 10px;font-family:Didot,'Bodoni Moda','GFS Didot','Bodoni 72',Georgia,serif;font-weight:700;line-height:1.06;letter-spacing:0}
 .muted{color:var(--mute)}
 .top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 16px) var(--g) 12px}
 .top form{margin:0}
-.logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:24px;letter-spacing:.05em;color:var(--acc);text-decoration:none}
+.logo{display:flex;align-items:center;gap:7px;font-family:Didot,'Bodoni Moda','GFS Didot','Bodoni 72',Georgia,serif;font-weight:700;font-size:25px;letter-spacing:.14em;color:var(--acc);text-decoration:none}
 .logo small{font-size:12px;font-weight:500;letter-spacing:.02em;color:#d0d0d6;align-self:flex-end;margin:0 0 4px 1px}
 main{position:relative;z-index:1;flex:1;display:grid;place-items:center;padding:24px var(--g) 48px}
 footer{position:relative;z-index:1;padding:16px var(--g) calc(24px + env(safe-area-inset-bottom,0px));color:#808088;font-size:12.5px}
@@ -151,7 +151,7 @@ textarea{min-height:84px;resize:vertical}
 .adm h1{font-size:clamp(30px,4vw,44px)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:1px;background:var(--line);border-radius:8px;overflow:hidden;margin:18px 0 24px}
 .kpi{background:var(--bg2);padding:14px 16px}
-.kpi b{display:block;font-size:34px;font-weight:800;line-height:1.1}
+.kpi b{display:block;font-family:Didot,'Bodoni Moda','GFS Didot','Bodoni 72',Georgia,serif;font-size:34px;font-weight:700;line-height:1.1}
 .kpi span{color:var(--mute);font-size:13px}
 .panel{background:var(--bg2);border-radius:8px;padding:18px;margin-bottom:20px}
 .panel h2{font-size:18px;font-weight:600;letter-spacing:0}

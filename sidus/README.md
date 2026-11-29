@@ -1,101 +1,58 @@
 # Sidus by 11:11
 
-A streaming platform that promotes actors from everywhere in the world and the international films they're in. It is built for the industry: casting directors, buyers, programmers, voters and press watch; sales agents add films; talent agents and actors keep profiles. The sales agent's rules (who can watch, until when, how many times) work quietly behind the play button.
+A private streaming platform that promotes actors from everywhere in the world and the international films they're in. It is closed to the public: people request access, the 11:11 team approves them, and only then can they log in.
 
-Single self-contained page: `sidus/index.html` (no build step, no dependencies). Live prototype: https://claude.ai/artifact/EAHSCxk3QFgJkW8hQKNMCo
+- Live: https://sidus.1111masterclass.com (IONOS web hosting)
+- Open demo with sample profiles: https://claude.ai/artifact/EAHSCxk3QFgJkW8hQKNMCo
+
+## Layout of this folder
+
+| Path | What it is |
+|---|---|
+| `index.html` | The application: one self-contained page. Opened on its own, it runs as an open demo with sample profiles. |
+| `server/index.php` | The server gate for IONOS: log in, request access, admissions. The only way to the application on the live site. |
+| `site/` | Built output to upload to IONOS. Run `node tools/build-sidus.mjs`. |
+| `DEPLOY.md` | How to put `site/` on IONOS. |
+| `SECURITY.md`, `AUDIT.md` | Security plan and the audit of 29 November 2026. |
 
 ## Who uses it
 
 | Role | What they do |
 |---|---|
-| Sales agent | Adds films in the Studio, sets the audience and viewing window, reads who watched. Each cast name they enter creates a talent profile or links to the actor's existing one. |
-| Actor | Has a profile: headshot, where they're based, playing age, languages, biography, showreel, film credits. Edits it from "My profile". Can watch the films they're in. |
-| Talent agent | Keeps a roster. Adds talents (or claims an unrepresented profile by name), edits their profiles, sees profile views and casting shortlists, answers availability enquiries. Can watch the films their talents are in. |
-| Casting director | Watches films, browses the Talent directory, opens profiles from any cast list, plays showreels, shortlists actors and asks the agent about availability. |
+| 11:11 team | Approves access requests and films, suspends members, edits any profile. |
+| Sales agent | Adds films in the Studio with cast, credits, casting director and statement, festivals, press kit, box office and announcement. Sets who can watch and until when. Films go online after 11:11 approval. |
+| Actor | Has a profile page and can watch the films they're in. |
+| Talent agent | Keeps a roster and edits everything on an actor's page: biography, languages with levels, availability, where they can work, skills, booking contact, showreel link, roles, other credits, up to four headshots. Answers availability enquiries. |
+| Publicist / PR | Keeps a client list and manages their headshots and profiles. |
+| Casting director | Watches, browses actors and casting directors, shortlists, asks about availability, and uses the Casting lab. Has a profile listing the titles they cast. |
 | Buyer, programmer, voter, press | Watch what the sales agent has opened to them. |
 
-## Joining and approvals
+## The application
 
-- **Industry guests apply.** "Apply for access" on the profile screen opens a form: name, work email, company, role, country, professional link, and what brings them to Sidus. The applicant sees "Application under review" until it is decided.
-- **The 11:11 team approves.** The 11:11 profile opens an Approvals desk with guest applications to approve or decline. An approved guest gets a profile and can sign in.
-- **Films are approved before they go online.** A sales agent submits a title from the Studio; it shows as "In review" and stays invisible to viewers. The 11:11 team previews it, then approves it (online) or declines it (the sales agent can resubmit).
+- **Home:** cycling hero, rows of titles, an Actors row, Announcements, Top 10, My list.
+- **Film page:** play, Add to my list, announcement, cast with roles, credits, casting supporting statement, festivals, press kit (stills, director's statement, downloadable press notes), box office by territory, More like this.
+- **Actor page:** headshots, booking details, showreel, credits on Sidus and elsewhere, festival record, total box office admissions. Booking contacts are shown only to casting directors, sales agents, the 11:11 team and the actor's own side.
+- **Casting lab:** pick a genre, a director and up to four actors; see an estimate of cinema admissions and the chance of a festival selection, with the working shown. It is a rough estimate from the released titles on Sidus (sample data), for comparing line-ups, not a forecast.
+- **Player:** subtitles, skip intro, resume, a moving mark with the viewer's name, pause when the window goes to the background.
+- **Typeface:** Didot for titles, headings and figures (Bodoni Moda where a device has no Didot); a plain sans for small labels and buttons.
 
-## Talent
+## The server gate (live site)
 
-- **Talent** tab: every actor on Sidus, filtered by region and searchable by name, country or language. An "Actors from around the world" row sits second on the home page.
-- **Actor profile:** headshot, base, playing age, languages, biography, showreel, representation and contact, and the titles they appear in with the role played.
-- **From a film:** the cast names on a title page are links, and each title has a Cast section of profile cards.
-- **Shortlist and enquiries:** casting directors (and sales agents) shortlist actors; shortlisted talent shows on My list. "Ask about availability" lands in the agent's (or unrepresented actor's) enquiries.
-- Headshots are generated silhouettes until someone uploads a photo.
+- Signed out, a visitor sees only the front door: Request access and Log in. No film data and no script is sent.
+- Passwords are hashed on the server. Forms carry one-time tokens. Five wrong passwords lock an address for 15 minutes.
+- Sessions are private to the site, expire after 2 hours idle or 12 hours, and end at once when a member is suspended.
+- `/admin` (11:11 only): approve, decline, suspend, remove with deletion of personal details, and an activity log.
+- The application is sent only to approved members, with a one-time script nonce.
 
-## What viewers get
-
-- **Who's watching?** profile picker.
-- **Home:** a full-bleed hero that cycles preview shots of the featured title, then rows of wide thumbnails:
-  - Continue watching
-  - New on Sidus
-  - Top 10 with large numerals
-  - Award contenders, Market premieres, Festival favourites
-  - Series from around the world
-  - Leaving soon
-  - one row per genre and one per region
-  - My list
-  - Available on request
-- **Hover card:** on a pointer device, a thumbnail expands into a card with play, add to My list, more info, year, runtime, country and subtitle languages.
-- **Films, Series, My list** pages with region and genre filters. Search covers title, original title, country, language, director and distributor.
-- **Title page:** play or resume, original title, synopsis, cast, original language, subtitles, awards, an episode list for series, and "More like this".
-- **Player:** selectable subtitles, skip intro, 10-second skip, resume where you stopped.
-
-## Screener controls, kept out of the way
-
-- Titles you can't watch stay out of the main rows. They sit in one "Available on request" row, and one click sends the request.
-- A single confidentiality agreement on your first confidential title, never asked again.
-- Each title page shows one quiet line: available until a date, plays left.
-- The player carries a faint moving mark (name, company, session ID, UTC time) and pauses when the window goes to the background.
-
-## Distributors (Studio)
-
-- Live titles, countries of origin, viewers over 30 days, average completion, requests waiting.
-- Viewers, plays and completion per title; withdraw or restore access per viewer.
-- Approve or decline access requests.
-- Add and edit titles: English and original title, country, region, language, subtitles, genre row, audience (all members, by role, or an invite list with `@domain.com` entries), available-until date, plays per viewer, confidential flag, generated artwork and an optional video file.
-- Pause a title for everyone.
+What the gate does not do yet: films, profiles, lists, approvals of films and viewing figures still live in each member's browser as sample content. Moving them to the server is the next step. See `SECURITY.md`.
 
 ## Sample content
 
-25 fictional titles from 25 countries, four of them series, and 51 actor profiles built from their casts. Eight actors have full profiles on the demo agent's roster. All films, companies and people are made up.
+25 fictional titles from 25 countries, 51 actors, 16 casting directors. All films, companies, people, festivals and figures are made up.
 
-| Demo profile | Role | Sees |
-|---|---|---|
-| Rosa, Screen Guild | Awards voter | Award contenders, festival films, series |
-| Daniel, Halcyon Releasing | Acquisitions buyer | Market premieres, invite-by-domain titles |
-| Maya, Northlight Pictures | Sales agent | Everything of Northlight's, plus the Studio |
-| Leila, Haddad Casting | Casting director | Films, the Talent directory, shortlist, enquiries |
-| Oskar, Brenner & Vale Talent | Talent agent | Roster of eight actors, enquiries |
-| Noor Brandt | Actor | Her own profile and the film she's in |
-| 11:11 Team | Admissions | The Approvals desk: guest applications and films waiting to go online |
-
-## Limits of this prototype
-
-- Data lives in the browser (`localStorage`, uploaded files in IndexedDB). There is no server, no real sign-in and no identity verification.
-- Without an uploaded file, the player draws a generated stand-in with sample subtitle lines. Artwork is generated too.
-- The viewer mark is a visible overlay. It discourages casual leaks; it is not forensic watermarking or DRM.
-- The layout follows common streaming-app patterns with its own name, colours and artwork.
-
-## Test
+## Tests
 
 ```
-npm run test:sidus
+npm run test:sidus          # the application as an open demo, at 390px and 1280px
+npm run test:sidus:server   # the built site on PHP: gate, admissions, member app, lockout
 ```
-
-`tools/sidus-smoke.mjs` runs at 390px and 1280px. It covers:
-
-- The profile picker, hero, rows, Top 10 and hover card.
-- Films and Series pages with filters.
-- A one-click access request.
-- The one-time agreement, then playback with the viewer mark, subtitle switching, skip intro and saved progress.
-- The Studio: approving a request, adding a title with a cast, the viewer log.
-- Approvals: a guest application, a submitted film staying offline, the 11:11 team approving both, the approved guest signing in and seeing the film.
-- Talent: cast names creating and linking profiles, the directory, an actor profile, shortlist, enquiry and showreel as a casting director, the agent's roster and enquiries, an actor editing their own profile.
-
-Set `SHOTS=/some/dir` to save screenshots.

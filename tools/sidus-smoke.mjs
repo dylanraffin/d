@@ -110,7 +110,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await shot('player');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(200);
-  const v = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v7')).views.orbit['rosa@screenguild.org']);
+  const v = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v9')).views.orbit['rosa@screenguild.org']);
   check(v && v.plays === 1 && v.maxPos >= 8, `${tag}: play and progress saved ${JSON.stringify(v)}`);
   await p.click('.thumb[data-open="dust"]');
   await p.click('.m-art [data-play="dust"]');
@@ -151,15 +151,19 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   // Back as the voter: approved title now plays, new title is on the home page
   await p.click('#meBtn'); await p.click('[data-act="logout"]');
   await p.click('[data-demo="rosa@screenguild.org"]');
-  const newId = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v7')).titles.find(t => t.title === 'Smoke Signal').id);
+  const newId = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v9')).titles.find(t => t.title === 'Smoke Signal').id);
   check(!(await p.$(`.thumb[data-open="${newId}"]`)), `${tag}: a submitted film stays offline until approved`);
   await p.click('.thumb[data-open="kestrel"]');
   check(!!(await p.$('.m-art [data-play="kestrel"]')), `${tag}: approval grants access`);
   await p.click('[data-close]');
   check(!!(await p.$('.rail.ppl .pcard')), `${tag}: actors row on home`);
+  await p.click('.rail.ppl .pcard:has-text("Noor Brandt")');
+  const bk = await p.textContent('#sec-book');
+  check(bk.includes('Polish (native)') && bk.includes('Shown to casting directors') && !bk.includes('oskar@brennervale.com'), `${tag}: booking details shown, contact kept for casting and sales`);
+  await p.click('[data-close]');
 
   // Sales agent's cast list created and linked talent profiles
-  const ppl = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v7')).people);
+  const ppl = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v9')).people);
   const zed = ppl.find(x => x.name === 'Zed Newface'), noor = ppl.find(x => x.name === 'Noor Brandt');
   check(zed && zed.credits.length === 1 && noor.credits.length === 2, `${tag}: cast names create and link profiles`);
   check(ppl.some(x => x.name === 'Cee Dee' && x.kind === 'casting'), `${tag}: casting director gets a profile`);
@@ -183,11 +187,40 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.click('[data-go="mylist"]');
   check((await p.$$('.pgrid .pcard')).length === 1, `${tag}: shortlist on My list`);
 
+  // Track record on a profile, then the casting lab
+  await p.click('.pgrid .pcard');
+  check((await p.textContent('#sec-pfest')).includes('Lumen Film Festival') && (await p.textContent('#sec-pbox')).includes('187,000'), `${tag}: festival and box office record on the actor page`);
+  await p.click('[data-close]');
+  await p.click('[data-go="lab"]');
+  const est0 = await p.textContent('#lab-out .big');
+  await p.selectOption('#lab-dir', 'Aditi Kulkarni');
+  await p.click('#lab-cast ~ .acts [data-labadd]');
+  await p.fill('#lab-q', 'india');
+  await p.click('#lab-res [data-labadd]');
+  const est1 = await p.textContent('#lab-out .big');
+  check((await p.$$('#lab-cast .lrow')).length === 2 && est1 !== est0 && / to /.test(est1), `${tag}: casting lab estimate changes with the line-up (${est0} -> ${est1})`);
+  await shot('lab', { fullPage: true });
+  await p.click('[data-act="labsave"]');
+  check((await p.$$('#lab-out .req')).length === 1, `${tag}: line-up saved`);
+  await p.click('[data-go="home"]'); await p.click('.thumb[data-open="salt"]');
+  check((await p.textContent('#sec-fest')).includes('Best First Feature'), `${tag}: festivals on the film page`);
+  await p.click('[data-close]');
+
   // Talent agent: roster, enquiries, add a talent
   await p.click('#meBtn'); await p.click('[data-act="logout"]');
   await p.click('[data-demo="oskar@brennervale.com"]');
   check((await p.textContent('.st-head h1')) === 'Your talents' && (await p.$$('.studio tbody tr')).length === 8, `${tag}: agent roster`);
   check((await p.$$('.req')).length === 3, `${tag}: agent sees 3 enquiries`);
+  await p.click('.studio tbody tr:first-child [data-act="editp"]');
+  await p.fill('#p-avail', 'Available from May 2027');
+  await p.fill('[data-role="salt"]', 'Marta (lead)');
+  await p.fill('#p-extra', 'Harbour Lights | 2024 | Nina');
+  await p.fill('#p-skills', 'Sailing, Fencing');
+  await p.click('#pF button[type=submit]');
+  await p.click('.studio tbody tr:first-child [data-person]');
+  const pg = await p.textContent('.modal');
+  check(pg.includes('Available from May 2027') && pg.includes('oskar@brennervale.com') && pg.includes('Harbour Lights') && pg.includes('Marta (lead)') && pg.includes('Fencing'), `${tag}: agent updates the actor's page and booking details`);
+  await p.click('[data-close]');
   await shot('roster', { fullPage: true });
   await p.click('.req [data-act="answered"]');
   await p.click('[data-act="newp"]');
