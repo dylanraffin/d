@@ -184,7 +184,7 @@ main{padding-bottom:40px}
 .f .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .f .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .chk{display:flex!important;align-items:center;gap:8px;color:#fff!important;font-size:14px!important;font-weight:400!important}
-.chk input{width:18px!important;min-height:18px!important;height:18px;accent-color:var(--acc)}
+.chk input{flex:none;width:18px!important;min-height:18px!important;height:18px;accent-color:var(--acc)}
 /* studio */
 .studio{padding:calc(env(safe-area-inset-top,0px) + 108px) var(--gr) 30px var(--gl);max-width:1340px}
 .st-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px}
@@ -246,6 +246,10 @@ td .acts{flex-wrap:nowrap}
 @media(max-width:640px){.p-top{grid-template-columns:1fr;gap:18px}.p-ph{max-width:200px}}
 .lnk{background:none;border:0;padding:0;color:#fff;text-decoration:underline;text-underline-offset:3px}
 .tt .th.sq{width:38px;aspect-ratio:4/5}
+.prof.wait{opacity:.55}
+.okmsg{max-width:560px;margin:0 auto 18px;padding:14px 16px;border-radius:6px;background:#17171a;border-left:3px solid var(--acc);text-align:left}
+.apply{max-width:580px;margin:0 auto;background:#17171a;border-radius:8px;padding:clamp(18px,3vw,28px)}
+.apply h2{font-size:24px}
 @media(max-width:980px){.st-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.ed{grid-template-columns:1fr}.ed .prev{position:static;max-width:240px}.f .two,.f .three{grid-template-columns:1fr}
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12.5px}.stack td.first::before{display:none}}
@@ -279,7 +283,7 @@ td .acts{flex-wrap:nowrap}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const DAY = 864e5, LS = 'sidus.v4';
+const DAY = 864e5, LS = 'sidus.v5';
 const iso = d => new Date(d).toISOString().slice(0, 10);
 const addDays = n => iso(Date.now() + n * DAY);
 const daysLeft = s => Math.ceil((new Date(s + 'T23:59:59') - Date.now()) / DAY);
@@ -294,9 +298,9 @@ const initials = n => String(n || '?').split(/\s+/).map(w => w[0]).slice(0, 2).j
 const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 
 const SHORT = { voter: 'Voters', programmer: 'Programmers', buyer: 'Buyers', press: 'Press', casting: 'Casting', rights: 'Sales agents' };
-const ROLES = { voter: 'Awards voter', programmer: 'Festival programmer', buyer: 'Acquisitions buyer', press: 'Press & critics', casting: 'Casting director', rights: 'Sales agent', agent: 'Talent agent', actor: 'Actor' };
+const ROLES = { voter: 'Awards voter', programmer: 'Festival programmer', buyer: 'Acquisitions buyer', press: 'Press & critics', casting: 'Casting director', rights: 'Sales agent', agent: 'Talent agent', actor: 'Actor', admin: '11:11 team' };
 const WATCH = ['voter', 'programmer', 'buyer', 'press', 'casting'];
-const landing = r => r === 'rights' ? 'studio' : r === 'agent' || r === 'actor' ? 'roster' : 'home';
+const landing = r => r === 'admin' ? 'admin' : r === 'rights' ? 'studio' : r === 'agent' || r === 'actor' ? 'roster' : 'home';
 const COLL = { fyc: 'Award contenders', festival: 'Festival favourites', market: 'Market premieres', series: 'Series' };
 const REGIONS = { europe: 'Europe', asia: 'Asia & Pacific', americas: 'Latin America', africa: 'Middle East & Africa' };
 const GEN = { drama: 'Dramas', thrill: 'Thrillers, horror & sci-fi', doc: 'Documentaries', comedy: 'Comedy & romance', family: 'Animation & family' };
@@ -363,7 +367,8 @@ const DEMO = [
   { email: 'maya@northlight.film', name: 'Maya Coren', company: 'Northlight Pictures', role: 'rights', col: '#3d7bff' },
   { email: 'leila@haddadcasting.com', name: 'Leila Haddad', company: 'Haddad Casting', role: 'casting', col: '#b8459a' },
   { email: 'oskar@brennervale.com', name: 'Oskar Brenner', company: 'Brenner & Vale Talent', role: 'agent', col: '#c9952a' },
-  { email: 'noor@noorbrandt.com', name: 'Noor Brandt', company: 'Brenner & Vale Talent', role: 'actor', col: '#6a5ae0' }
+  { email: 'noor@noorbrandt.com', name: 'Noor Brandt', company: 'Brenner & Vale Talent', role: 'actor', col: '#6a5ae0' },
+  { email: 'admissions@sidus.example', name: '11:11 Team', company: 'Admissions', role: 'admin', col: '#5a5a62' }
 ];
 /* actors with full profiles, all on the demo talent agent's roster */
 const AG = 'oskar@brennervale.com';
@@ -399,6 +404,7 @@ const person = id => S.people.find(p => p.id === id);
 const byName = n => S.people.find(p => p.name.toLowerCase() === String(n).toLowerCase());
 const castNames = t => (t.cast || '').replace(/^Voices of /i, '').split(',').map(s => s.trim()).filter(Boolean);
 const canEditP = (p, u) => (u.role === 'agent' && p.agent === u.email) || (u.role === 'actor' && p.user === u.email);
+const pubPeople = () => S.people.filter(p => p.bio || p.agent || p.user || p.credits.some(c => (S.titles.find(t => t.id === c.titleId) || {}).status === 'live'));
 const slCount = id => Object.values(S.short).filter(a => a.includes(id)).length;
 const newPerson = (name, t = {}, id) => ({ id: id || 'p' + hash(name).toString(36), name, country: t.country || '', region: t.region || 'europe', langs: (t.lang || '').split(',').map(s => s.trim()).filter(Boolean), based: '', age: '', bio: '', agent: '', agency: '', user: '', credits: [], photo: '', pal: Object.keys(PAL)[hash(name || 'x') % 8] });
 function syncCast(t, people = S.people) {
@@ -411,7 +417,7 @@ function syncCast(t, people = S.people) {
 }
 function canSee(t, u) {
   if (!u) return false;
-  if (isOwner(t, u)) return true;
+  if (isOwner(t, u) || u.role === 'admin') return true;
   if ((u.role === 'actor' || u.role === 'agent') && S && S.people.some(p => (p.user === u.email || p.agent === u.email) && p.credits.some(c => c.titleId === t.id))) return true;
   const a = t.access, e = u.email.toLowerCase();
   if (a.mode === 'all') return true;
@@ -420,8 +426,8 @@ function canSee(t, u) {
 }
 function status(t, u) {
   const v = vw(t, u), d = daysLeft(t.expires);
-  if (isOwner(t, u)) return { k: 'owner', ok: true, v, d, left: Infinity, resumable: !!(v && v.pos > 30) };
-  if (t.status === 'paused') return { k: 'paused', msg: 'Not available right now', v, d };
+  if (isOwner(t, u) || u.role === 'admin') return { k: 'owner', ok: true, v, d, left: Infinity, resumable: !!(v && v.pos > 30) };
+  if (t.status !== 'live') return { k: 'paused', msg: 'Not available right now', v, d };
   if (d < 0) return { k: 'expired', msg: 'This title has left Sidus', v, d };
   if (v && v.revoked) return { k: 'revoked', msg: 'No longer available to you', v, d };
   if (!canSee(t, u)) {
@@ -436,7 +442,7 @@ function status(t, u) {
   return { k: 'ok', ok: true, v, d, left, resumable };
 }
 function seed() {
-  const st = { v: 4, me: null, users: {}, titles: [], views: {}, requests: [], terms: {}, lists: {}, people: [], short: {}, enq: [], pviews: {} };
+  const st = { v: 5, apps: [], me: null, users: {}, titles: [], views: {}, requests: [], terms: {}, lists: {}, people: [], short: {}, enq: [], pviews: {} };
   DEMO.forEach(u => st.users[u.email] = { email: u.email, name: u.name, company: u.company, role: u.role });
   SEEDV.forEach(([name, company, role, email]) => st.users[email] = { email, name, company, role });
   const forCasting = a => a.mode === 'roles' && (a.roles.includes('voter') || a.roles.includes('press')) ? ['casting'] : [];
@@ -466,6 +472,11 @@ function seed() {
   st.enq = [
     { id: uid(), personId: pid('Noor Brandt'), from: 'marta@casacasting.mx', ts: Date.now() - 3 * 3600e3, status: 'new' },
     { id: uid(), personId: pid('Haruka Mori'), from: 'tobias@nordcast.dk', ts: Date.now() - 30 * 3600e3, status: 'new' }
+  ];
+  st.apps = [
+    { id: uid(), name: 'Camille Fontaine', email: 'camille@fontainecasting.fr', company: 'Fontaine Casting', role: 'casting', country: 'France', link: 'fontainecasting.fr', note: 'Casting a French and Senegalese co-production that shoots in Dakar next spring.', ts: Date.now() - 4 * 3600e3, status: 'pending' },
+    { id: uid(), name: 'Kenji Morita', email: 'kenji@aozorafilms.jp', company: 'Aozora Films', role: 'buyer', country: 'Japan', link: 'aozorafilms.jp', note: 'We release twelve European and Latin American titles a year in Japan.', ts: Date.now() - 22 * 3600e3, status: 'pending' },
+    { id: uid(), name: 'Thandi Mokoena', email: 'thandi@mokoena.co.za', company: 'Independent', role: 'actor', country: 'South Africa', link: '', note: 'Stage and screen actor in Johannesburg, looking for international representation.', ts: Date.now() - 50 * 3600e3, status: 'pending' }
   ];
   return st;
 }
@@ -552,7 +563,7 @@ function portrait(p) {
 
 /* ---------- shell ---------- */
 const app = $('#app');
-const VIEWS = ['home', 'films', 'series', 'talent', 'mylist', 'studio', 'roster'];
+const VIEWS = ['home', 'films', 'series', 'talent', 'mylist', 'studio', 'roster', 'admin'];
 let view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home', q = '', region = '', genre = '', menuOpen = false, addProf = false;
 function toast(msg) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = msg; document.body.append(d); setTimeout(() => d.remove(), 2600); }
 function go(v) { view = v; q = ''; region = ''; genre = ''; menuOpen = false; try { history.replaceState(null, '', v === 'home' ? location.pathname + location.search : '#' + v); } catch (e) { } render(); scrollTo(0, 0); }
@@ -563,14 +574,15 @@ function render() {
   if (!u) return renderWho();
   if (view === 'studio' && u.role !== 'rights') view = 'home';
   if (view === 'roster' && !['agent', 'actor'].includes(u.role)) view = 'home';
-  const tabs = [['home', 'Home'], ['films', 'Films'], ['series', 'Series'], ['talent', 'Talent'], ['mylist', 'My list']].concat(u.role === 'rights' ? [['studio', 'Studio']] : u.role === 'agent' ? [['roster', 'Roster']] : u.role === 'actor' ? [['roster', 'My profile']] : []);
-  const desk = view === 'studio' || view === 'roster', page = view !== 'home' || q;
+  if (view === 'admin' && u.role !== 'admin') view = 'home';
+  const tabs = [['home', 'Home'], ['films', 'Films'], ['series', 'Series'], ['talent', 'Talent'], ['mylist', 'My list']].concat(u.role === 'rights' ? [['studio', 'Studio']] : u.role === 'agent' ? [['roster', 'Roster']] : u.role === 'actor' ? [['roster', 'My profile']] : u.role === 'admin' ? [['admin', 'Admissions']] : []);
+  const desk = view === 'studio' || view === 'roster' || view === 'admin', page = view !== 'home' || q;
   app.innerHTML = `<nav class="nav" id="nav"><button class="logo" data-go="home" aria-label="Sidus by 11:11, home">${I.star}<span>SIDUS</span><small>by 11:11</small></button>
     <div class="tabs">${tabs.map(([k, l]) => `<button data-go="${k}" aria-current="${view === k}">${l}</button>`).join('')}</div><div class="sp"></div>
     ${!desk ? `<label class="search">${I.search}<input id="q" type="search" placeholder="${view === 'talent' ? 'Names, countries, languages' : 'Titles, people, countries'}" value="${esc(q)}" aria-label="Search"></label>` : ''}
     <button class="me" id="meBtn" aria-label="Account">${face(userCol(u))}</button></nav>
     ${menuOpen ? `<div class="menu" id="menu"><p><b>${esc(u.name)}</b></p><p class="muted">${esc(u.company)}<br>${esc(ROLES[u.role])}<br>${esc(u.email)}</p><hr><div class="cta"><button class="btn sm" data-act="logout">Switch profile</button><button class="btn sm line" data-act="reset">Reset demo</button></div></div>` : ''}
-    <main id="main">${view === 'studio' ? studioHTML(u) : view === 'roster' ? rosterHTML(u) : view === 'talent' ? talentHTML(u) : page ? pageHTML(u) : homeHTML(u)}</main>
+    <main id="main">${view === 'studio' ? studioHTML(u) : view === 'roster' ? rosterHTML(u) : view === 'admin' ? adminHTML(u) : view === 'talent' ? talentHTML(u) : page ? pageHTML(u) : homeHTML(u)}</main>
     <footer class="foot">Sidus by 11:11, prototype. Films, people, companies and viewing figures are sample content. Playback is a generated stand-in unless the distributor uploaded a file. Profiles and data stay in this browser.</footer>`;
   const nav = $('#nav'); const onScroll = () => nav.classList.toggle('solid', scrollY > 30 || page || view === 'studio'); onScroll(); window.onscroll = onScroll;
   const qi = $('#q'); if (qi) qi.oninput = () => { q = qi.value; const pos = qi.selectionStart; render(); const n = $('#q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } };
@@ -669,7 +681,7 @@ function pageHTML(u) {
   const chip = (attr, k, l, on) => `<button class="chip" data-${attr}="${k}" aria-pressed="${on}">${l}</button>`;
   const filters = view === 'mylist' && !s ? '' : `<div class="filters" role="group" aria-label="Filters">${chip('region', '', 'All regions', !region)}${Object.entries(REGIONS).map(([k, l]) => chip('region', k, l, region === k)).join('')}${Object.entries(GEN).map(([k, l]) => chip('genre', k, l, genre === k)).join('')}</div>`;
   const nC = new Set(list.map(t => t.country)).size;
-  const sl = (S.short[u.email] || []).map(person).filter(Boolean), pm = s ? S.people.filter(p => [p.name, p.country, p.based, p.langs.join(' ')].join(' ').toLowerCase().includes(s)).slice(0, 12) : [];
+  const sl = (S.short[u.email] || []).map(person).filter(Boolean), pm = s ? pubPeople().filter(p => [p.name, p.country, p.based, p.langs.join(' ')].join(' ').toLowerCase().includes(s)).slice(0, 12) : [];
   const extra = (view === 'mylist' && !s && sl.length ? `<h2 class="sub">Shortlisted talent</h2><div class="pgrid">${sl.map(p => pcard(p, u)).join('')}</div>` : '') + (pm.length ? `<h2 class="sub">Talent</h2><div class="pgrid">${pm.map(p => pcard(p, u)).join('')}</div>` : '');
   return `<section class="page"><div class="page-h"><h1>${esc(head)}</h1><span class="muted">${list.length} title${list.length === 1 ? '' : 's'}${nC ? ' from ' + nC + ' countr' + (nC === 1 ? 'y' : 'ies') : ''}${s ? ` for “${esc(q)}”` : ''}</span></div>${filters}
     <div class="grid">${list.map(t => tile(t, u)).join('') || `<p class="empty">${s || region || genre ? 'Nothing matches. Try a country, a language or a director.' : 'Your list is empty. Add titles with the + button.'}</p>`}</div>${extra}</section>`;
@@ -685,7 +697,7 @@ function prail(title, list, u) {
 }
 function talentHTML(u) {
   const s = q.trim().toLowerCase();
-  let list = [...S.people];
+  let list = pubPeople();
   if (region) list = list.filter(p => p.region === region);
   if (s) list = list.filter(p => [p.name, p.country, p.based, p.langs.join(' '), p.agency, p.bio].join(' ').toLowerCase().includes(s));
   list.sort((a, b) => !!b.bio - !!a.bio || b.credits.length - a.credits.length || a.name.localeCompare(b.name));
@@ -781,7 +793,7 @@ function openTitle(id) {
   const u = me(), t = S.titles.find(x => x.id === id); if (!t) return;
   curTitle = id;
   const st = status(t, u), v = st.v;
-  const avail = st.ok ? (st.k === 'owner' ? 'Your title. Viewers can watch until ' + fmtDate(t.expires) + '.' : `Available to you until ${fmtDate(t.expires)}${t.maxPlays ? ` · ${Math.max(0, st.left)} of ${t.maxPlays} plays left` : ''}${v && v.maxPos ? ` · ${Math.min(100, Math.round(v.maxPos / dur(t) * 100))}% watched` : ''}`) : st.msg;
+  const avail = st.ok ? (st.k === 'owner' ? (t.status === 'review' ? 'Waiting for 11:11 approval. Not online yet.' : t.status === 'declined' ? 'Declined by 11:11. Not online.' : (u.role === 'admin' ? 'Online. ' : 'Your title. ') + 'Viewers can watch until ' + fmtDate(t.expires) + '.') : `Available to you until ${fmtDate(t.expires)}${t.maxPlays ? ` · ${Math.max(0, st.left)} of ${t.maxPlays} plays left` : ''}${v && v.maxPos ? ` · ${Math.min(100, Math.round(v.maxPos / dur(t) * 100))}% watched` : ''}`) : st.msg;
   const side = [['Cast', t.cast], ['Director', t.director], ['Genre', t.genre], ['Original language', t.lang], ['Subtitles', (t.subs || []).map(s => SUBL[s] || s).join(', ')], ['Awards', (t.cats || []).join(', ')], ['Rights available', t.sales], ['Distributor', t.dist]].filter(([, x]) => x);
   const eps = t.kind === 'Series' && t.eps ? `<div class="sec"><h3>Episodes</h3><ol class="eps">${t.eps.map((e, i) => { const inS = i < (t.epsIn || 1); return `<li class="${inS ? (i === 0 ? 'on' : '') : 'na'}"><span class="no">${i + 1}</span><span class="et">${art(scene(t, i), 'thumb', false)}</span><span><b>${esc(e)}</b><span class="muted">${inS ? 'Included in this screener' : 'Not yet sent by the distributor'}</span></span><span class="muted">${t.runtime}m</span></li>`; }).join('')}</ol></div>` : '';
   const cp = S.people.filter(p => p.credits.some(c => c.titleId === t.id));
@@ -924,16 +936,16 @@ function studioHTML(u) {
   const stats = t => { const e = Object.values(S.views[t.id] || {}); return { n: e.length, c: e.length ? Math.round(e.reduce((s, v) => s + Math.min(1, v.maxPos / dur(t)), 0) / e.length * 100) : 0, p: e.reduce((s, v) => s + v.plays, 0) }; };
   const feed = vs.sort((a, b) => b.v.last - a.v.last).slice(0, 7);
   const who = e => S.users[e] || { name: e, company: '', role: '' };
-  return `<section class="studio"><div class="st-head"><div><p class="muted" style="margin:0 0 6px">Studio · ${esc(u.company)}</p><h1>Your titles</h1></div><button class="btn pri" data-act="new">${I.plus}Add a title</button></div>
+  return `<section class="studio"><div class="st-head"><div><p class="muted" style="margin:0 0 6px">Studio · ${esc(u.company)}</p><h1>Your titles</h1><p class="muted" style="margin:8px 0 0">A new title goes online once the 11:11 team has approved it.</p></div><button class="btn pri" data-act="new">${I.plus}Add a title</button></div>
     <div class="kpis"><div class="kpi"><b>${live}</b><span>Live titles</span></div><div class="kpi"><b>${nC}</b><span>Countries of origin</span></div><div class="kpi"><b>${uniq}</b><span>Viewers, last 30 days</span></div><div class="kpi"><b>${comp}%</b><span>Average completion</span></div><div class="kpi"><b>${reqs.length}</b><span>Requests waiting</span></div></div>
     <div class="st-grid"><div class="panel"><h2>Titles <span class="muted" style="font-weight:400">${mine.length}</span></h2>
       ${mine.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Title</th><th>Available until</th><th>Audience</th><th>Viewers</th><th>Completion</th><th></th></tr></thead><tbody>
       ${mine.map(t => { const s = stats(t), d = daysLeft(t.expires); return `<tr><td class="first"><div class="tt"><span class="th">${art(t, 'thumb', false)}</span><span><b>${esc(t.title)}</b><small>${esc(t.country)} · ${esc(t.lang)}${t.video ? ' · file uploaded' : ''}</small></span></div></td>
-        <td data-l="Available until" class="num">${t.status === 'paused' ? '<span class="pill no">Paused</span>' : d < 0 ? '<span class="pill no">Ended</span>' : d <= 7 ? `<span class="pill warn">${d} d left</span>` : esc(fmtDate(t.expires))}</td>
+        <td data-l="Available until" class="num">${t.status === 'review' ? '<span class="pill warn">In review</span>' : t.status === 'declined' ? '<span class="pill no">Declined</span>' : t.status === 'paused' ? '<span class="pill no">Paused</span>' : d < 0 ? '<span class="pill no">Ended</span>' : d <= 7 ? `<span class="pill warn">${d} d left</span>` : esc(fmtDate(t.expires))}</td>
         <td data-l="Audience"><span>${esc(accessLabel(t))}${t.access.invites.length && t.access.mode !== 'invite' ? ` <span class="muted">+${t.access.invites.length}</span>` : t.access.mode === 'invite' ? ` <span class="muted">(${t.access.invites.length})</span>` : ''}</span></td>
         <td data-l="Viewers" class="num"><span>${s.n} <span class="muted">· ${s.p} plays</span></span></td>
         <td data-l="Completion"><span class="cbar"><i><b style="width:${s.c}%"></b></i><span class="num">${s.c}%</span></span></td>
-        <td data-l=""><span class="acts"><button class="btn sm" data-act="viewers" data-id="${esc(t.id)}">Viewers</button><button class="btn sm" data-act="edit" data-id="${esc(t.id)}">Edit</button><button class="btn sm" data-act="pause" data-id="${esc(t.id)}">${t.status === 'paused' ? 'Resume' : 'Pause'}</button></span></td></tr>`; }).join('')}
+        <td data-l=""><span class="acts"><button class="btn sm" data-act="viewers" data-id="${esc(t.id)}">Viewers</button><button class="btn sm" data-act="edit" data-id="${esc(t.id)}">Edit</button>${t.status === 'review' ? '' : t.status === 'declined' ? `<button class="btn sm" data-act="resubmit" data-id="${esc(t.id)}">Resubmit</button>` : `<button class="btn sm" data-act="pause" data-id="${esc(t.id)}">${t.status === 'paused' ? 'Resume' : 'Pause'}</button>`}</span></td></tr>`; }).join('')}
       </tbody></table></div>` : `<p class="muted">Nothing here yet. Add a title, set its country, language and subtitles, and choose who can watch it and until when.</p>`}</div>
     <div style="display:grid;gap:22px"><div class="panel"><h2>Access requests</h2>${reqs.length ? reqs.map(r => { const w = who(r.email), t = S.titles.find(x => x.id === r.titleId); return `<div class="req"><p><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}${w.role ? ' · ' + esc(ROLES[w.role]) : ''}</span></p><p>wants to watch <b>${esc(t.title)}</b> · <span class="muted">${ago(r.ts)}</span></p><span class="acts"><button class="btn sm pri" data-act="approve" data-id="${esc(r.id)}">Approve</button><button class="btn sm" data-act="deny" data-id="${esc(r.id)}">Decline</button></span></div>`; }).join('') : '<p class="muted" style="margin:0">Nothing waiting.</p>'}</div>
       <div class="panel"><h2>Recent viewing</h2>${feed.length ? `<ul class="feed">${feed.map(x => { const w = who(x.email); return `<li><span class="av">${esc(initials(w.name))}</span><span><b>${esc(w.name)}</b> <span class="muted">${esc(w.company)}</span><br>${Math.min(100, Math.round(x.v.maxPos / dur(x.t) * 100))}% of ${esc(x.t.title)} · <span class="muted">${ago(x.v.last)}</span></span></li>`; }).join('')}</ul>` : '<p class="muted" style="margin:0">Plays appear here as they happen.</p>'}</div></div></div></section>`;
@@ -964,7 +976,7 @@ function editModal(id) {
     <label>Invite list: emails or whole domains like @company.com, one per line <textarea id="e-inv">${esc(t.access.invites.join('\n'))}</textarea></label>
     <div class="three"><label>Available until <input id="e-exp" type="date" value="${t.expires}"></label><label>Plays per viewer <input id="e-plays" type="number" min="0" max="20" value="${t.maxPlays}"></label><label class="chk" style="align-self:end;min-height:44px"><input id="e-nda" type="checkbox"${t.nda ? ' checked' : ''}> Confidential</label></div>
     <label>Video file, optional <input id="e-file" type="file" accept="video/*"></label><p class="muted" style="margin:-6px 0 0;font-size:13px">${t.video ? 'A file is uploaded. Choosing another replaces it.' : 'Without a file, the player shows a generated stand-in.'} Files are kept in this browser for the prototype.</p>
-    <div class="acts"><button class="btn pri" type="submit">${ex ? 'Save changes' : 'Publish'}</button>${ex ? `<button class="btn" type="button" id="e-del">Delete</button>` : ''}${t.video ? `<button class="btn" type="button" id="e-rmv">Remove file</button>` : ''}</div>
+    <div class="acts"><button class="btn pri" type="submit">${ex ? 'Save changes' : 'Submit for approval'}</button>${ex ? `<button class="btn" type="button" id="e-del">Delete</button>` : ''}${t.video ? `<button class="btn" type="button" id="e-rmv">Remove file</button>` : ''}</div>
   </form><div class="prev"><div class="p" id="e-prev"></div><p class="muted" style="font-size:13px;margin:12px 0 6px">Artwork</p><div class="swatches" id="e-pal">${Object.entries(PAL).map(([k, p]) => `<button type="button" data-pal="${k}" aria-label="${k}" aria-pressed="${k === t.pal}" style="background:${p[1]}"></button>`).join('')}</div>
   <label class="f" style="margin-top:10px"><select id="e-motif" aria-label="Motif">${MOTIFS.map(m => `<option${m === t.motif ? ' selected' : ''}>${m}</option>`).join('')}</select></label></div></div></div>`);
   d.querySelector('.modal').style.width = 'min(940px,100%)';
@@ -980,27 +992,51 @@ function editModal(id) {
     e.preventDefault(); read(); if (!t.title || !t.country) return;
     if (t.access.mode === 'roles' && !t.access.roles.length) return toast('Pick at least one role, or choose another audience');
     if (file) { try { await vidPut(t.id, file); t.video = true; } catch (err) { toast('This browser could not store the file'); } }
-    if (ex) Object.assign(ex, t); else S.titles.unshift({ ...t, added: addDays(0) });
+    if (ex) Object.assign(ex, t); else S.titles.unshift({ ...t, status: 'review', added: addDays(0) });
     syncCast(t);
-    save(); closeModal(); render(); toast(ex ? 'Saved' : `${t.title} is live`);
+    save(); closeModal(); render(); toast(ex ? 'Saved' : `${t.title} was sent to 11:11 for approval`);
   };
 }
 
 /* ---------- who's watching ---------- */
+let applied = '';
+function admit(a) {
+  S.users[a.email] = { email: a.email, name: a.name, company: a.company, role: a.role };
+  if (a.role === 'actor') { const p = byName(a.name); if (p) { if (!p.user) p.user = a.email; } else S.people.push({ ...newPerson(a.name, { country: a.country }, 'p' + uid()), user: a.email }); }
+}
 function renderWho() {
+  const mine = S.apps.filter(a => a.mine), guests = mine.filter(a => a.status === 'approved' && S.users[a.email]), pend = mine.filter(a => a.status !== 'approved');
+  const prof = (email, name, role, company, col) => `<button class="prof" data-demo="${esc(email)}"><span class="sq">${face(col)}</span><b>${esc(name.split(' ')[0])}</b><small>${esc(ROLES[role])}<br>${esc(company)}</small></button>`;
   app.innerHTML = `<section class="who"><span class="logo">${I.star}<span>SIDUS</span><small>by 11:11</small></span><div class="who-in"><h1>Who's watching?</h1><p class="muted" style="margin:0">Actors from everywhere in the world, and the international films they're in.</p>
-    <div class="profs">${DEMO.map(u => `<button class="prof" data-demo="${esc(u.email)}"><span class="sq">${face(u.col)}</span><b>${esc(u.name.split(' ')[0])}</b><small>${esc(ROLES[u.role])}<br>${esc(u.company)}</small></button>`).join('')}
-      <button class="prof" data-act="addprof"><span class="sq">+</span><b>Add profile</b><small>&nbsp;</small></button></div>
-    ${addProf ? `<form id="signF" class="f" style="max-width:520px;margin:0 auto"><div class="two"><label>Full name <input id="s-name" required maxlength="60" autocomplete="name"></label><label>Work email <input id="s-email" type="email" required maxlength="80" autocomplete="email"></label></div>
-    <div class="two"><label>Company or body <input id="s-co" required maxlength="60" autocomplete="organization"></label><label>Role <select id="s-role">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label></div>
-    <button class="btn pri" type="submit">Start watching</button></form>` : ''}
-    <p class="muted" style="font-size:13px;margin:22px 0 0">Prototype: sample profiles, no sign-in or verification yet.</p></div></section>`;
-  const f = $('#signF'); if (f) f.onsubmit = e => {
-    e.preventDefault(); const email = $('#s-email').value.trim().toLowerCase(), name = $('#s-name').value.trim(), role = $('#s-role').value;
-    S.users[email] = { email, name, company: $('#s-co').value.trim(), role }; S.me = email; addProf = false;
-    if (role === 'actor') { const p = byName(name); if (p) { if (!p.user) p.user = email; } else S.people.push({ ...newPerson(name, {}, 'p' + uid()), user: email }); }
-    save(); go(landing(role));
+    <div class="profs">${DEMO.map(u => prof(u.email, u.name, u.role, u.company, u.col)).join('')}${guests.map(a => prof(a.email, a.name, a.role, a.company, COLS[hash(a.email) % COLS.length])).join('')}
+      ${pend.map(a => `<div class="prof wait"><span class="sq">${face('#3a3a40')}</span><b>${esc(a.name.split(' ')[0])}</b><small>${a.status === 'declined' ? 'Application declined' : 'Application under review'}</small></div>`).join('')}
+      <button class="prof" data-act="addprof"><span class="sq">+</span><b>Apply for access</b><small>Industry guests</small></button></div>
+    ${applied ? `<p class="okmsg" role="status">Application received, ${esc(applied)}. The 11:11 team reviews every request, and your profile appears here once it is approved.</p>` : ''}
+    ${addProf ? `<form id="applyF" class="f apply"><h2>Apply as an industry guest</h2><p class="muted" style="margin:0">Sidus is open to people working in film and television. Tell us who you are and the 11:11 team will review your application.</p>
+    <div class="two"><label>Full name <input id="a-name" required maxlength="60" autocomplete="name"></label><label>Work email <input id="a-email" type="email" required maxlength="80" autocomplete="email"></label></div>
+    <div class="two"><label>Company or organisation <input id="a-co" required maxlength="60" autocomplete="organization"></label><label>I am applying as <select id="a-role">${Object.entries(ROLES).filter(([k]) => k !== 'admin').map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label></div>
+    <div class="two"><label>Country <input id="a-country" required maxlength="40" autocomplete="country-name"></label><label>Professional link <input id="a-link" maxlength="160" placeholder="Company site, IMDb or LinkedIn page"></label></div>
+    <label>What brings you to Sidus? <textarea id="a-note" maxlength="400" placeholder="e.g. Casting a co-production shooting in Lisbon next spring"></textarea></label>
+    <label class="chk"><input type="checkbox" id="a-ok" required> I work in the film or television industry and accept the confidentiality terms for screeners.</label>
+    <div class="acts"><button class="btn pri" type="submit">Send application</button><button class="btn" type="button" data-act="addprof">Cancel</button></div></form>` : ''}
+    <p class="muted" style="font-size:13px;margin:22px 0 0">Prototype: sample profiles and no real sign-in yet. Open the 11:11 profile to review applications.</p></div></section>`;
+  const f = $('#applyF'); if (f) f.onsubmit = e => {
+    e.preventDefault(); const v = id => $(id).value.trim(), email = v('#a-email').toLowerCase();
+    if (S.users[email] || S.apps.some(a => a.email === email && a.status === 'pending')) return toast(S.users[email] ? 'That email already has a profile on Sidus' : 'An application from that email is already waiting');
+    S.apps.push({ id: uid(), name: v('#a-name'), email, company: v('#a-co'), role: $('#a-role').value, country: v('#a-country'), link: v('#a-link'), note: v('#a-note'), ts: Date.now(), status: 'pending', mine: true });
+    applied = v('#a-name').split(' ')[0]; addProf = false; save(); render(); scrollTo(0, 0);
   };
+}
+function adminHTML(u) {
+  const wait = S.apps.filter(a => a.status === 'pending').sort((a, b) => a.ts - b.ts), done = S.apps.filter(a => a.status !== 'pending').sort((a, b) => b.ts - a.ts);
+  const n = k => S.apps.filter(a => a.status === k).length, films = S.titles.filter(t => t.status === 'review');
+  return `<section class="studio"><div class="st-head"><div><p class="muted" style="margin:0 0 6px">Admissions · 11:11</p><h1>Approvals</h1></div></div>
+    <div class="kpis"><div class="kpi"><b>${films.length}</b><span>Films to approve</span></div><div class="kpi"><b>${wait.length}</b><span>Guests to review</span></div><div class="kpi"><b>${n('approved')}</b><span>Approved</span></div><div class="kpi"><b>${n('declined')}</b><span>Declined</span></div><div class="kpi"><b>${Object.keys(S.users).length}</b><span>Members</span></div><div class="kpi"><b>${S.people.length}</b><span>Actor profiles</span></div><div class="kpi"><b>${S.titles.length}</b><span>Titles</span></div></div>
+    <div class="st-grid"><div style="display:grid;gap:22px"><div class="panel" id="filmQ"><h2>Films waiting to go online <span class="muted" style="font-weight:400">${films.length}</span></h2>
+      ${films.map(t => `<div class="req"><div class="tt"><span class="th">${art(t, 'thumb', false)}</span><span><b>${esc(t.title)}</b><small>${esc(t.country)} · ${esc(t.lang)} · ${hm(t.runtime)} · submitted by ${esc(t.dist)}</small></span></div>${t.logline ? `<p>${esc(t.logline)}</p>` : ''}<p class="muted">${t.cast ? 'Cast: ' + esc(t.cast) + '. ' : ''}${t.video ? 'Video file uploaded.' : 'No video file yet.'}</p><span class="acts"><button class="btn sm" data-open="${esc(t.id)}">Preview</button><button class="btn sm pri" data-act="film-ok" data-id="${esc(t.id)}">Approve and put online</button><button class="btn sm" data-act="film-no" data-id="${esc(t.id)}">Decline</button></span></div>`).join('') || '<p class="muted" style="margin:0">No films waiting. Titles submitted by sales agents land here before they go online.</p>'}</div>
+    <div class="panel" id="guestQ"><h2>Guest applications <span class="muted" style="font-weight:400">${wait.length}</span></h2>
+      ${wait.map(a => `<div class="req"><p><b>${esc(a.name)}</b> <span class="muted">${esc(ROLES[a.role] || a.role)} · ${esc(a.company)} · ${esc(a.country)}</span></p>${a.note ? `<p>“${esc(a.note)}”</p>` : ''}<p class="muted" style="overflow-wrap:anywhere">${esc(a.email)}${a.link ? ' · ' + esc(a.link) : ''} · applied ${ago(a.ts)}</p><span class="acts"><button class="btn sm pri" data-act="app-ok" data-id="${esc(a.id)}">Approve</button><button class="btn sm" data-act="app-no" data-id="${esc(a.id)}">Decline</button></span></div>`).join('') || '<p class="muted" style="margin:0">No applications waiting.</p>'}</div></div>
+    <div class="panel"><h2>Decided</h2>${done.map(a => `<div class="req"><p><b>${esc(a.name)}</b> <span class="muted">${esc(ROLES[a.role] || a.role)} · ${esc(a.company)}</span></p><p><span class="pill ${a.status === 'approved' ? '' : 'no'}">${a.status === 'approved' ? 'Approved' : 'Declined'}</span></p></div>`).join('') || '<p class="muted" style="margin:0">Approved and declined applications appear here.</p>'}</div></div></section>`;
 }
 
 /* ---------- events ---------- */
@@ -1024,7 +1060,9 @@ document.addEventListener('click', e => {
   if (a === 'editp') return editPerson(id);
   if (a === 'newp') return editPerson(null);
   if (a === 'answered') { S.enq.find(x => x.id === id).status = 'answered'; save(); toast('Marked as answered'); return render(); }
-  if (a === 'addprof') { addProf = !addProf; render(); const n = $('#s-name'); if (n) n.focus(); return; }
+  if (a === 'addprof') { addProf = !addProf; applied = ''; render(); const n = $('#a-name'); if (n) { n.focus(); n.scrollIntoView({ block: 'center' }); } return; }
+  if (a === 'film-ok' || a === 'film-no' || a === 'resubmit') { const t = S.titles.find(x => x.id === id); t.status = a === 'film-ok' ? 'live' : a === 'film-no' ? 'declined' : 'review'; if (a === 'film-ok') t.added = addDays(0); save(); toast(a === 'film-ok' ? `${t.title} is now online` : a === 'film-no' ? `${t.title} was declined` : `${t.title} was sent to 11:11 again`); return render(); }
+  if (a === 'app-ok' || a === 'app-no') { const ap = S.apps.find(x => x.id === id); ap.status = a === 'app-ok' ? 'approved' : 'declined'; if (a === 'app-ok') admit(ap); save(); toast(a === 'app-ok' ? ap.name + ' is approved and can now sign in' : 'Application declined'); return render(); }
   if (a === 'logout') { S.me = null; menuOpen = false; save(); return render(); }
   if (a === 'reset') { if (!b.dataset.c) { b.dataset.c = 1; b.textContent = 'Tap again to reset'; return; } S = seed(); save(); menuOpen = false; toast('Demo data restored'); return render(); }
   if (a === 'list') { const L = S.lists[u.email] = S.lists[u.email] || []; const i = L.indexOf(id); i < 0 ? L.push(id) : L.splice(i, 1); save(); const y = scrollY; render(); scrollTo(0, y); toast(i < 0 ? 'Added to My list' : 'Removed from My list'); if (inModal) openTitle(curTitle); return; }
@@ -1041,7 +1079,7 @@ let lastWide = innerWidth > 720; window.addEventListener('resize', () => { killH
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS.includes(h) && h !== view) go(h); });
 
 try { S = JSON.parse(localStorage.getItem(LS)); } catch (e) { S = null; }
-if (!S || S.v !== 4) S = seed();
+if (!S || S.v !== 5) S = seed();
 render();
 }
 </script>

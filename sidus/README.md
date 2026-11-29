@@ -14,6 +14,12 @@ Single self-contained page: `sidus/index.html` (no build step, no dependencies).
 | Casting director | Watches films, browses the Talent directory, opens profiles from any cast list, plays showreels, shortlists actors and asks the agent about availability. |
 | Buyer, programmer, voter, press | Watch what the sales agent has opened to them. |
 
+## Joining and approvals
+
+- **Industry guests apply.** "Apply for access" on the profile screen opens a form: name, work email, company, role, country, professional link, and what brings them to Sidus. The applicant sees "Application under review" until it is decided.
+- **The 11:11 team approves.** The 11:11 profile opens an Approvals desk with guest applications to approve or decline. An approved guest gets a profile and can sign in.
+- **Films are approved before they go online.** A sales agent submits a title from the Studio; it shows as "In review" and stays invisible to viewers. The 11:11 team previews it, then approves it (online) or declines it (the sales agent can resubmit).
+
 ## Talent
 
 - **Talent** tab: every actor on Sidus, filtered by region and searchable by name, country or language. An "Actors from around the world" row sits second on the home page.
@@ -67,6 +73,7 @@ Single self-contained page: `sidus/index.html` (no build step, no dependencies).
 | Leila, Haddad Casting | Casting director | Films, the Talent directory, shortlist, enquiries |
 | Oskar, Brenner & Vale Talent | Talent agent | Roster of eight actors, enquiries |
 | Noor Brandt | Actor | Her own profile and the film she's in |
+| 11:11 Team | Admissions | The Approvals desk: guest applications and films waiting to go online |
 
 ## Limits of this prototype
 
@@ -88,6 +95,7 @@ npm run test:sidus
 - A one-click access request.
 - The one-time agreement, then playback with the viewer mark, subtitle switching, skip intro and saved progress.
 - The Studio: approving a request, adding a title with a cast, the viewer log.
+- Approvals: a guest application, a submitted film staying offline, the 11:11 team approving both, the approved guest signing in and seeing the film.
 - Talent: cast names creating and linking profiles, the directory, an actor profile, shortlist, enquiry and showreel as a casting director, the agent's roster and enquiries, an actor editing their own profile.
 
 Set `SHOTS=/some/dir` to save screenshots.

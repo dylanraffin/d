@@ -26,6 +26,20 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.waitForTimeout(300);
   await shot('who');
 
+  // Industry guest applies for access
+  await p.click('[data-act="addprof"]');
+  await p.fill('#a-name', 'Ines Duarte');
+  await p.fill('#a-email', 'ines@duartecasting.pt');
+  await p.fill('#a-co', 'Duarte Casting');
+  await p.selectOption('#a-role', 'casting');
+  await p.fill('#a-country', 'Portugal');
+  await p.fill('#a-note', 'Casting a series in Porto.');
+  await shot('apply');
+  await p.check('#a-ok');
+  await p.click('#applyF button[type=submit]');
+  check(!!(await p.$('.okmsg')) && (await p.textContent('.prof.wait')).includes('under review'), `${tag}: application received and shown as pending`);
+  check(!(await p.$('[data-demo="ines@duartecasting.pt"]')), `${tag}: no access before approval`);
+
   // Awards voter: streaming home
   await p.click('[data-demo="rosa@screenguild.org"]');
   await p.waitForTimeout(400);
@@ -87,7 +101,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await shot('player');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(200);
-  const v = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v4')).views.orbit['rosa@screenguild.org']);
+  const v = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v5')).views.orbit['rosa@screenguild.org']);
   check(v && v.plays === 1 && v.maxPos >= 8, `${tag}: play and progress saved ${JSON.stringify(v)}`);
   await p.click('.thumb[data-open="dust"]');
   await p.click('.m-art [data-play="dust"]');
@@ -115,7 +129,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await shot('editor');
   await p.click('#edF button[type=submit]');
   await p.waitForTimeout(300);
-  check((await p.textContent('.studio table')).includes('Smoke Signal'), `${tag}: new title listed`);
+  check((await p.textContent('.studio table')).includes('Smoke Signal') && (await p.textContent('.studio table')).includes('In review'), `${tag}: new title listed as in review`);
   await p.click('[data-act="viewers"][data-id="salt"]');
   check((await p.$$('[data-act="revoke"]')).length > 0, `${tag}: viewer log`);
   await p.click('[data-close]');
@@ -123,14 +137,15 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   // Back as the voter: approved title now plays, new title is on the home page
   await p.click('#meBtn'); await p.click('[data-act="logout"]');
   await p.click('[data-demo="rosa@screenguild.org"]');
-  check(!!(await p.$('.thumb[data-open^="u"]')), `${tag}: distributor's new title appears for viewers`);
+  const newId = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v5')).titles.find(t => t.title === 'Smoke Signal').id);
+  check(!(await p.$(`.thumb[data-open="${newId}"]`)), `${tag}: a submitted film stays offline until approved`);
   await p.click('.thumb[data-open="kestrel"]');
   check(!!(await p.$('.m-art [data-play="kestrel"]')), `${tag}: approval grants access`);
   await p.click('[data-close]');
   check(!!(await p.$('.rail.ppl .pcard')), `${tag}: actors row on home`);
 
   // Sales agent's cast list created and linked talent profiles
-  const ppl = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v4')).people);
+  const ppl = await p.evaluate(() => JSON.parse(localStorage.getItem('sidus.v5')).people);
   const zed = ppl.find(x => x.name === 'Zed Newface'), noor = ppl.find(x => x.name === 'Noor Brandt');
   check(zed && zed.credits.length === 1 && noor.credits.length === 2, `${tag}: cast names create and link profiles`);
 
@@ -141,7 +156,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   check((await p.$$('.pgrid .pcard')).length >= 40, `${tag}: talent directory`);
   await shot('talent');
   await p.click('.pcard:has-text("Noor Brandt")');
-  check((await p.textContent('.p-top h2')) === 'Noor Brandt' && (await p.$$('.sec .mc')).length === 2, `${tag}: actor profile with credits`);
+  check((await p.textContent('.p-top h2')) === 'Noor Brandt' && (await p.$$('.sec .mc')).length === 1, `${tag}: actor profile with live credits only`);
   await shot('actor');
   await p.click('[data-act="short"]');
   await p.click('[data-act="enquire"]');
@@ -174,6 +189,23 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.fill('#p-based', 'Berlin, Germany');
   await p.click('#pF button[type=submit]');
   check((await p.textContent('.studio table')).includes('Berlin, Germany'), `${tag}: actor edits own profile`);
+
+  // 11:11 team reviews the application; the guest can then sign in
+  await p.click('#meBtn'); await p.click('[data-act="logout"]');
+  await p.click('[data-demo="admissions@sidus.example"]');
+  check((await p.$$('#guestQ .req')).length === 4, `${tag}: four applications waiting`);
+  check((await p.$$('#filmQ .req')).length === 1, `${tag}: one film waiting for approval`);
+  await p.click('#filmQ [data-open]');
+  check(!!(await p.$('.m-art [data-play]')), `${tag}: 11:11 can preview a film in review`);
+  await p.click('[data-close]');
+  await p.click('#filmQ [data-act="film-ok"]');
+  await shot('admissions', { fullPage: true });
+  await p.click('.req:has-text("Ines Duarte") [data-act="app-ok"]');
+  await p.click('.req:has-text("Kenji Morita") [data-act="app-no"]');
+  await p.click('#meBtn'); await p.click('[data-act="logout"]');
+  await p.click('[data-demo="ines@duartecasting.pt"]');
+  check(!!(await p.$('.bill')) && !!(await p.$('[data-go="talent"]')), `${tag}: approved guest signs in`);
+  check(!!(await p.$(`.thumb[data-open="${newId}"]`)), `${tag}: approved film is online for viewers`);
   await ctx.close();
 }
 await b.close();
