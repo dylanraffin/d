@@ -9,7 +9,8 @@ import { root, launch } from './pw.mjs';
 
 const body = fs.readFileSync(path.join(root, 'sidus/index.html'), 'utf8');
 const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sidus-')), 'index.html');
-fs.writeFileSync(file, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>${body}</body></html>`);
+/* SITE=1 tests the built, hardened site (sidus/site/index.html) instead of the source page */
+fs.writeFileSync(file, process.env.SITE ? fs.readFileSync(path.join(root, 'sidus/site/index.html'), 'utf8') : `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>${body}</body></html>`);
 const shots = process.env.SHOTS;
 const errors = [];
 const check = (cond, msg) => { if (!cond) errors.push(msg); };
@@ -22,6 +23,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   const tag = `${w}px`;
   const shot = async (name, opts = {}) => { if (shots) await p.screenshot({ path: `${shots}/${name}-${w}.png`, ...opts }); };
   p.on('pageerror', e => errors.push(`${tag}: ${e.message}`));
+  p.on('console', m => { if (/Content Security Policy/i.test(m.text())) errors.push(`${tag}: CSP blocked something: ${m.text().slice(0, 160)}`); });
   await p.goto('file://' + file);
   await p.waitForTimeout(300);
   await shot('who');
