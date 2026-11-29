@@ -51,6 +51,23 @@ fs.writeFileSync(path.join(out, '_headers'), `/*
   Cross-Origin-Opener-Policy: same-origin
   X-Robots-Tag: noindex, nofollow
 `);
+/* the same protections for Apache hosts such as IONOS web hosting */
+fs.writeFileSync(path.join(out, '.htaccess'), `# Sidus by 11:11: HTTPS and security headers (Apache, IONOS web hosting)
+Options -Indexes
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+<IfModule mod_headers.c>
+Header always set Strict-Transport-Security "max-age=63072000"
+Header always set Content-Security-Policy "${csp}; frame-ancestors 'none'"
+Header always set X-Frame-Options "DENY"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "no-referrer"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), display-capture=()"
+Header always set Cross-Origin-Opener-Policy "same-origin"
+Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+`);
 const domain = process.argv[2];
 if (domain) fs.writeFileSync(path.join(out, 'CNAME'), domain.trim() + '\n');
 console.log(`sidus/site/index.html written (${Math.round(html.length / 1024)} KB)${domain ? ', CNAME: ' + domain : ''}`);
