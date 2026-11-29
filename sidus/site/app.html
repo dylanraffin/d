@@ -3,13 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Actors from everywhere in the world, and the international films they're in. A private streaming platform for the film industry.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nhgFmb1wZBRFUseIgGG12mvcySi/6Kzks2hN3QkbUuc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a0a0b">
-<meta property="og:title" content="Sidus by 11:11">
-<meta property="og:description" content="Actors from everywhere in the world, and the international films they're in. A private streaming platform for the film industry.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%225%22%20fill%3D%22%230a0a0b%22%2F%3E%3Cpath%20transform%3D%22translate(4%204)%20scale(.667)%22%20fill%3D%22%233d7bff%22%20d%3D%22M12%200c.8%207%204.2%2010.6%2012%2012-7.8%201.4-11.2%205-12%2012-.8-7-4.2-10.6-12-12C7.8%2010.6%2011.2%207%2012%200z%22%2F%3E%3C%2Fsvg%3E">
 <title>Sidus by 11:11</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -32,6 +28,8 @@ h1,h2,h3{margin:0;font-weight:800;line-height:1.02;letter-spacing:-.01em}
 .btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 24px;border-radius:6px;border:0;background:#6d6d74b3;font-weight:600;font-size:16px;white-space:nowrap}
 .btn:hover{background:#6d6d7480}
 .btn.pri{background:#fff;color:#000}
+a.btn{color:#fff;text-decoration:none}
+a.btn.pri{color:#000}
 .btn.pri:hover{background:#ffffffc7}
 .btn.line{background:transparent;border:1px solid #ffffff66}
 .btn.sm{min-height:34px;padding:0 12px;font-size:13px}
@@ -322,12 +320,14 @@ td .acts{flex-wrap:nowrap}
 <body>
 <div id="app"></div>
 
-<script>
+<!--SIDUS_BOOT--><script nonce="__SIDUS_NONCE__">
 {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DAY = 864e5, LS = 'sidus.v7';
+/* On the server, index.php sets window.SIDUS_USER to the signed-in member. Without it the page runs as the open demo. */
+const SRV = window.SIDUS_USER || null;
 const iso = d => new Date(d).toISOString().slice(0, 10);
 const addDays = n => iso(Date.now() + n * DAY);
 const daysLeft = s => Math.ceil((new Date(s + 'T23:59:59') - Date.now()) / DAY);
@@ -687,9 +687,9 @@ function render() {
     <div class="tabs">${tabs.map(([k, l]) => `<button data-go="${k}" aria-current="${view === k}">${l}</button>`).join('')}</div><div class="sp"></div>
     ${!desk ? `<label class="search">${I.search}<input id="q" type="search" placeholder="${view === 'talent' ? 'Names, countries, languages' : 'Titles, people, countries'}" value="${esc(q)}" aria-label="Search"></label>` : ''}
     <button class="me" id="meBtn" aria-label="Account">${face(userCol(u))}</button></nav>
-    ${menuOpen ? `<div class="menu" id="menu"><p><b>${esc(u.name)}</b></p><p class="muted">${esc(u.company)}<br>${esc(ROLES[u.role])}<br>${esc(u.email)}</p><hr><div class="cta"><button class="btn sm" data-act="logout">Switch profile</button><button class="btn sm line" data-act="reset">Reset demo</button></div></div>` : ''}
+    ${menuOpen ? `<div class="menu" id="menu"><p><b>${esc(u.name)}</b></p><p class="muted">${esc(u.company)}<br>${esc(ROLES[u.role])}<br>${esc(u.email)}</p><hr>${SRV ? `<div class="cta"><form method="post" action="/logout" style="margin:0"><input type="hidden" name="csrf" value="${esc(SRV.csrf)}"><button class="btn sm">Log out</button></form>${u.role === 'admin' ? '<a class="btn sm line" href="/admin">Admissions</a>' : ''}</div>` : `<div class="cta"><button class="btn sm" data-act="logout">Switch profile</button><button class="btn sm line" data-act="reset">Reset demo</button></div>`}</div>` : ''}
     <main id="main">${view === 'studio' ? studioHTML(u) : view === 'roster' ? rosterHTML(u) : view === 'admin' ? adminHTML(u) : view === 'talent' ? talentHTML(u) : page ? pageHTML(u) : homeHTML(u)}</main>
-    <footer class="foot">Sidus by 11:11, prototype. Films, people, companies and viewing figures are sample content. Playback is a generated stand-in unless the distributor uploaded a file. Profiles and data stay in this browser.</footer>`;
+    <footer class="foot">Sidus by 11:11, prototype. Films, people, companies and viewing figures are sample content. Playback is a generated stand-in unless the distributor uploaded a file. ${SRV ? 'Signed in as ' + esc(u.name) + '.' : 'Profiles and data stay in this browser.'}</footer>`;
   const nav = $('#nav'); const onScroll = () => nav.classList.toggle('solid', scrollY > 30 || page || view === 'studio'); onScroll(); window.onscroll = onScroll;
   const qi = $('#q'); if (qi) qi.oninput = () => { q = qi.value; const pos = qi.selectionStart; render(); const n = $('#q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } };
 }
@@ -1202,7 +1202,7 @@ function adminHTML(u) {
     <div class="st-grid"><div style="display:grid;gap:22px"><div class="panel" id="filmQ"><h2>Films waiting to go online <span class="muted" style="font-weight:400">${films.length}</span></h2>
       ${films.map(t => `<div class="req"><div class="tt"><span class="th">${art(t, 'thumb', false)}</span><span><b>${esc(t.title)}</b><small>${esc(t.country)} · ${esc(t.lang)} · ${hm(t.runtime)} · submitted by ${esc(t.dist)}</small></span></div>${t.logline ? `<p>${esc(t.logline)}</p>` : ''}<p class="muted">${t.cast ? 'Cast: ' + esc(t.cast) + '. ' : ''}${t.video ? 'Video file uploaded.' : 'No video file yet.'}</p><span class="acts"><button class="btn sm" data-open="${esc(t.id)}">Preview</button><button class="btn sm pri" data-act="film-ok" data-id="${esc(t.id)}">Approve and put online</button><button class="btn sm" data-act="film-no" data-id="${esc(t.id)}">Decline</button></span></div>`).join('') || '<p class="muted" style="margin:0">No films waiting. Titles submitted by sales agents land here before they go online.</p>'}</div>
     <div class="panel" id="guestQ"><h2>Guest applications <span class="muted" style="font-weight:400">${wait.length}</span></h2>
-      ${wait.map(a => `<div class="req"><p><b>${esc(a.name)}</b> <span class="muted">${esc(ROLES[a.role] || a.role)} · ${esc(a.company)} · ${esc(a.country)}</span></p>${a.note ? `<p>“${esc(a.note)}”</p>` : ''}<p class="muted" style="overflow-wrap:anywhere">${esc(a.email)}${a.link ? ' · ' + esc(a.link) : ''} · applied ${ago(a.ts)}</p><span class="acts"><button class="btn sm pri" data-act="app-ok" data-id="${esc(a.id)}">Approve</button><button class="btn sm" data-act="app-no" data-id="${esc(a.id)}">Decline</button></span></div>`).join('') || '<p class="muted" style="margin:0">No applications waiting.</p>'}</div></div>
+      ${SRV ? '<p class="muted">Access requests are reviewed on the secure admissions page.</p><a class="btn sm pri" href="/admin">Open admissions</a>' : (wait.map(a => `<div class="req"><p><b>${esc(a.name)}</b> <span class="muted">${esc(ROLES[a.role] || a.role)} · ${esc(a.company)} · ${esc(a.country)}</span></p>${a.note ? `<p>“${esc(a.note)}”</p>` : ''}<p class="muted" style="overflow-wrap:anywhere">${esc(a.email)}${a.link ? ' · ' + esc(a.link) : ''} · applied ${ago(a.ts)}</p><span class="acts"><button class="btn sm pri" data-act="app-ok" data-id="${esc(a.id)}">Approve</button><button class="btn sm" data-act="app-no" data-id="${esc(a.id)}">Decline</button></span></div>`).join('') || '<p class="muted" style="margin:0">No applications waiting.</p>')}</div></div>
     <div class="panel"><h2>Decided</h2>${done.map(a => `<div class="req"><p><b>${esc(a.name)}</b> <span class="muted">${esc(ROLES[a.role] || a.role)} · ${esc(a.company)}</span></p><p><span class="pill ${a.status === 'approved' ? '' : 'no'}">${a.status === 'approved' ? 'Approved' : 'Declined'}</span></p></div>`).join('') || '<p class="muted" style="margin:0">Approved and declined applications appear here.</p>'}</div></div></section>`;
 }
 
@@ -1255,6 +1255,12 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
 
 try { S = JSON.parse(localStorage.getItem(LS)); } catch (e) { S = null; }
 if (!S || S.v !== 7) S = seed();
+if (SRV) {
+  S.users[SRV.email] = { email: SRV.email, name: SRV.name, company: SRV.company, role: SRV.role }; S.me = SRV.email; S.apps = [];
+  if (SRV.role === 'actor' && !S.people.some(p => p.user === SRV.email)) { const p = byName(SRV.name); if (p && !p.user) p.user = SRV.email; else if (!p) S.people.push({ ...newPerson(SRV.name, {}, 'p' + uid()), user: SRV.email }); }
+  if (!location.hash) view = landing(SRV.role);
+  save();
+}
 render();
 }
 </script>

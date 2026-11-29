@@ -10,7 +10,7 @@
     "render:video": "node tools/render.mjs video",
     "test:sidus": "node tools/sidus-smoke.mjs",
     "build:sidus": "node tools/build-sidus.mjs",
-    "test:sidus:site": "node tools/build-sidus.mjs && SITE=1 node tools/sidus-smoke.mjs"
+    "test:sidus:server": "node tools/sidus-server-test.mjs"
   },
   "engines": {
     "node": ">=22"

@@ -1,15 +1,13 @@
-# Sidus by 11:11: HTTPS and security headers (Apache, IONOS web hosting)
+# Sidus by 11:11 (Apache, IONOS web hosting)
 Options -Indexes
+DirectoryIndex index.php
 RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-<IfModule mod_headers.c>
-Header always set Strict-Transport-Security "max-age=63072000"
-Header always set Content-Security-Policy "default-src 'none'; script-src 'sha256-nhgFmb1wZBRFUseIgGG12mvcySi/6Kzks2hN3QkbUuc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-Header always set X-Frame-Options "DENY"
-Header always set X-Content-Type-Options "nosniff"
-Header always set Referrer-Policy "no-referrer"
-Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), display-capture=()"
-Header always set Cross-Origin-Opener-Policy "same-origin"
-Header always set X-Robots-Tag "noindex, nofollow"
-</IfModule>
+# Nothing is served directly. Every request goes through index.php, which decides who may see what.
+RewriteRule ^index\.php$ - [L]
+RewriteRule ^ index.php [L]
+# If rewriting were ever switched off, these files still stay private.
+<FilesMatch "^(app\.html|config(\.sample)?\.php|.*\.sqlite.*)$">
+  Require all denied
+</FilesMatch>

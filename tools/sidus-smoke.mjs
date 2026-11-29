@@ -9,8 +9,7 @@ import { root, launch } from './pw.mjs';
 
 const body = fs.readFileSync(path.join(root, 'sidus/index.html'), 'utf8');
 const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'sidus-')), 'index.html');
-/* SITE=1 tests the built, hardened site (sidus/site/index.html) instead of the source page */
-fs.writeFileSync(file, process.env.SITE ? fs.readFileSync(path.join(root, 'sidus/site/index.html'), 'utf8') : `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>${body}</body></html>`);
+fs.writeFileSync(file, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>${body}</body></html>`);
 const shots = process.env.SHOTS;
 const errors = [];
 const check = (cond, msg) => { if (!cond) errors.push(msg); };
