@@ -157,7 +157,7 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.click('[data-act="new"]');
   await p.fill('#e-title', 'Smoke Signal');
   await p.fill('#e-country', 'Chile');
-  await p.fill('#e-cast', 'Zed Newface, Noor Brandt');
+  await p.fill('#e-castl', 'Zed Newface | The stranger | Nova Talent\nNoor Brandt | Ana');
   await p.fill('#e-crew', 'Producer: Ana Prod');
   await p.fill('#e-cby', 'Cee Dee');
   await p.fill('#e-cnote', 'We cast it in a week.');

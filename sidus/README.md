@@ -11,6 +11,8 @@ A private screening platform that promotes actors from everywhere in the world a
 |---|---|
 | `index.html` | The application: one self-contained page. Opened on its own, it runs as an open demo with sample profiles. |
 | `server/index.php` | The server gate for IONOS: log in, request access, admissions. The only way to the application on the live site. |
+| `server/api.php` | Films, their files and their approval, kept on the server, with every rule checked there. |
+| `server/s3.php` | A small client for Object Storage (IONOS or any S3-compatible service), so screeners go straight from the browser to the bucket. |
 | `site/` | Built output to upload to IONOS. Run `node tools/build-sidus.mjs`. |
 | `DEPLOY.md` | How to put `site/` on IONOS. |
 | `SECURITY.md`, `AUDIT.md` | Security plan and the audit of 29 November 2026. |
@@ -51,7 +53,17 @@ A private screening platform that promotes actors from everywhere in the world a
 - `/admin` (11:11 only): approve, decline, suspend, remove with deletion of personal details, change a member's kind of account (never to admin), members listed kind by kind, and an activity log.
 - The application is sent only to approved members, with a one-time script nonce.
 
-What the gate does not do yet: films, uploaded files, proof documents, profiles, lists, approvals of films and viewing figures still live in each member's browser as sample content. Moving them to the server is the next step. See `SECURITY.md`.
+## Films on the server (live site)
+
+- Films, their files, their proof and their approval are kept on the server (`api.php`), in the same database as the members.
+- Only sales agents add films, and only for their own company. Only 11:11 approves, and only when the proof is complete; the server checks this, not the page.
+- Proof documents are sent only to 11:11 and the film's own sales agent. Members are not told they exist.
+- Screener, stills and press pack are served only to members the sales agent opened the film to, while it is online and not expired. Screeners stream in ranges; from Object Storage, through signed addresses that expire after six hours.
+- Each file is checked by its first bytes: PDFs, JPG, PNG and WebP images, MP4, MOV and WebM videos. Anything else is refused.
+- Pausing a film withdraws access at once. Deleting it deletes its files.
+- The activity log records each film sent, sent back, approved, declined and deleted, and each request for more proof.
+
+What is still in each member's browser: actor profiles, rosters, lists, shortlists, enquiries, access requests on single films, the Casting lab and viewing figures. Those are the next step. Moving them to the server is the next step. See `SECURITY.md`.
 
 ## Sample content
 
@@ -62,4 +74,7 @@ What the gate does not do yet: films, uploaded files, proof documents, profiles,
 ```
 npm run test:sidus          # the application as an open demo, at 390px and 1280px
 npm run test:sidus:server   # the built site on PHP: gate, admissions, member app, lockout
+npm run test:sidus:films    # films on the server: upload, proof, review, approval, who may open which file
+S3_ENDPOINT=http://127.0.0.1:5056 npm run test:sidus:films   # the same, with screeners in a local S3 test server
+php tools/sidus-s3-test.php # Object Storage signing against Amazon's published example
 ```

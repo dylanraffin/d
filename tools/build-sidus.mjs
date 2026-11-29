@@ -46,7 +46,7 @@ const out = path.join(root, 'sidus/site');
 fs.mkdirSync(path.join(out, 'data'), { recursive: true });
 for (const old of ['index.html', '_headers', 'CNAME']) fs.rmSync(path.join(out, old), { force: true }); // files of the earlier static build
 fs.writeFileSync(path.join(out, 'app.html'), app);
-fs.copyFileSync(path.join(root, 'sidus/server/index.php'), path.join(out, 'index.php'));
+for (const f of ['index.php', 'api.php', 's3.php']) fs.copyFileSync(path.join(root, 'sidus/server', f), path.join(out, f));
 fs.rmSync(path.join(out, 'fonts'), { recursive: true, force: true });
 fs.cpSync(path.join(root, 'sidus/server/fonts'), path.join(out, 'fonts'), { recursive: true });
 fs.writeFileSync(path.join(out, 'data/.htaccess'), 'Require all denied\n');
@@ -60,7 +60,7 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteRule ^index\\.php$ - [L]
 RewriteRule ^ index.php [L]
 # If rewriting were ever switched off, these files still stay private.
-<FilesMatch "^(app\\.html|config(\\.sample)?\\.php|.*\\.sqlite.*)$">
+<FilesMatch "^(app\\.html|api\\.php|s3\\.php|config(\\.sample)?\\.php|.*\\.sqlite.*)$">
   Require all denied
 </FilesMatch>
 `);
@@ -76,6 +76,20 @@ return [
     'mail_from'   => '',   // e.g. no-reply@1111masterclass.com
     'notify'      => '',   // who is told about new access requests
     'contact'     => '',   // shown on the request page for privacy questions
+    // Show the fictional sample films and actors next to the real ones. Set to false once real films are in.
+    'sample_content' => true,
+    // Object Storage for screeners (IONOS Object Storage or any S3-compatible service). Leave empty to keep
+    // screeners in the data folder, which only works for files as large as PHP accepts.
+    // Copy the endpoint and region shown for your bucket in IONOS. The key and secret are secrets: type them here on
+    // the server only, never in a chat, an email or the repository.
+    's3' => [
+        'endpoint'   => '',     // e.g. https://s3.eu-central-1.ionoscloud.com
+        'region'     => '',     // e.g. eu-central-1
+        'bucket'     => '',     // e.g. sidus-screeners
+        'key'        => '',
+        'secret'     => '',
+        'path_style' => true,
+    ],
 ];
 `);
-console.log(`sidus/site written: index.php, app.html (${Math.round(app.length / 1024)} KB), fonts/, .htaccess, config.sample.php, data/.htaccess`);
+console.log(`sidus/site written: index.php, api.php, s3.php, app.html (${Math.round(app.length / 1024)} KB), fonts/, .htaccess, config.sample.php, data/.htaccess`);

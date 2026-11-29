@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+define('SIDUS', 1);
 /* Sidus by 11:11: server gate.
    Every request comes through this file. Sign-in, access requests and approvals are checked here, on the server,
    and the application (app.html) is only ever sent to a signed-in, approved member. */
@@ -14,10 +15,13 @@ $CFG = array_merge([
     'contact'      => '',                // shown on the request page for privacy questions
     'idle_minutes' => 120,               // signed out after this long without activity
     'max_hours'    => 12,                // signed out after this long whatever happens
+    'sample_content' => true,            // show the fictional sample films and actors next to the real ones; set to false once real films are in
+    's3'           => [],                // Object Storage for screeners: endpoint, region, bucket, key, secret (see config.sample.php)
 ], is_file(__DIR__ . '/config.php') ? (array) require __DIR__ . '/config.php' : []);
 foreach (['data_dir' => 'SIDUS_DATA', 'setup_token' => 'SIDUS_SETUP_TOKEN'] as $k => $env) {
     if (getenv($env)) $CFG[$k] = getenv($env);
 }
+if (getenv('SIDUS_S3')) $CFG['s3'] = (array) json_decode((string) getenv('SIDUS_S3'), true); // tests only
 
 /* Fonts are served from this site, never from a third party. They are public, so this runs before any session starts. */
 $reqPath = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
@@ -29,6 +33,8 @@ if (preg_match('#^fonts/([a-z0-9-]+\.woff2)$#', $reqPath, $fm) && is_file(__DIR_
     exit;
 }
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'POST'], true)) { http_response_code(405); header('Allow: GET, HEAD, POST'); exit; }
+require __DIR__ . '/s3.php';
+require __DIR__ . '/api.php';
 
 const ROLES = ['rights' => 'Sales agent', 'agent' => 'Talent agent', 'pr' => 'Publicist / PR', 'casting' => 'Casting director', 'actor' => 'Actor', 'press' => 'Journalist or critic', 'buyer' => 'Acquisitions buyer', 'programmer' => 'Festival programmer', 'voter' => 'Awards voter'];
 /* what each kind of account is for, shown when someone asks for access */
@@ -65,6 +71,9 @@ function db(): PDO {
     $pdo->exec('CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, name TEXT, company TEXT, role TEXT, country TEXT, link TEXT, note TEXT, pw TEXT, status TEXT, created INTEGER, decided INTEGER, decided_by TEXT, last_login INTEGER)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS attempts (k TEXT, ts INTEGER)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS log (ts INTEGER, who TEXT, what TEXT, ip TEXT)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS titles (id TEXT PRIMARY KEY, owner TEXT, company TEXT, status TEXT, data TEXT, created INTEGER, updated INTEGER)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS files (k TEXT PRIMARY KEY, title_id TEXT, owner TEXT, cat TEXT, name TEXT, size INTEGER, type TEXT, store TEXT, path TEXT, upload_id TEXT, done INTEGER, created INTEGER)');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS files_title ON files (title_id)');
     return $pdo;
 }
 function user(string $email): ?array { $st = db()->prepare('SELECT * FROM users WHERE email = ?'); $st->execute([strtolower($email)]); return $st->fetch() ?: null; }
@@ -244,6 +253,12 @@ $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 $me = member();
 $hasAdmin = (int) db()->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn() > 0;
 
+/* ---------- films, files and approvals: JSON for the application, members only ---------- */
+if (strpos($path, 'api/') === 0) {
+    if (!$me) api_fail('Please log in again.', 401);
+    api_route($path, $me, $isPost);
+}
+
 /* ---------- first-run setup: create the 11:11 admin, once ---------- */
 if ($path === 'setup') {
     if ($hasAdmin) go('/');
@@ -361,6 +376,15 @@ if ($path === 'admin') {
     if ($isPost) {
         need_csrf();
         $t = user(post('email', 190)); $do = post('do', 20);
+        if ($do === 's3check' || $do === 's3cors') {
+            $c = s3_cfg();
+            if (!$c) $flash = 'Object Storage is not set up in config.php.';
+            else {
+                $r = $do === 's3check' ? s3_check($c) : s3_set_cors($c, site_url());
+                $flash = s3_ok($r) ? ($do === 's3check' ? 'Object Storage answers: the settings work.' : 'Object Storage now accepts uploads from ' . site_url() . '.') : 'Object Storage refused: ' . s3_error($r) . '.';
+                audit($me['email'], ($do === 's3check' ? 'checked' : 'prepared') . ' Object Storage: ' . (s3_ok($r) ? 'ok' : s3_error($r)));
+            }
+        }
         if ($t && $t['role'] !== 'admin') {
             $set = ['approve' => 'approved', 'decline' => 'declined', 'suspend' => 'suspended'][$do] ?? null;
             if ($set) {
@@ -408,6 +432,11 @@ if ($path === 'admin') {
         . '<div class="panel"><h2>Waiting for review</h2>' . $list($pend, [['approve', 'Approve', true], ['decline', 'Decline', false]], 'Nothing waiting.') . '</div>'
         . '<div class="panel"><h2>Members by kind of account</h2>' . $sum($appr) . $grouped($appr, [['suspend', 'Suspend access', false]], 'No members yet.') . '</div>'
         . '<div class="panel"><h2>Declined or suspended</h2>' . $list($off, [['approve', 'Approve', false], ['remove', 'Remove and delete details', false]], 'Nobody.') . '</div>'
+        . (function () { $c = s3_cfg(); $dir = files_dir(); $free = @disk_free_space($dir); $form = fn(string $do, string $label) => '<form method="post" action="/admin" style="display:inline">' . csrf_field() . '<button class="btn sm" name="do" value="' . $do . '">' . $label . '</button></form>';
+            return '<div class="panel" id="storage"><h2>Storage</h2>'
+            . '<div class="row"><p><b>Documents, stills and press packs</b> are kept in the data folder, outside the website' . (is_writable($dir) ? '' : ' <span class="pill" style="color:var(--bad)">not writable</span>') . ($free ? ' · ' . round($free / 1073741824, 1) . ' GB free' : '') . '.</p></div>'
+            . '<div class="row"><p><b>Screeners</b> ' . ($c ? 'go to Object Storage: bucket ' . e($c['bucket']) . ' at ' . e($c['endpoint']) . '.' : 'go to the data folder too, up to ' . round(php_limit() / MBYTE) . ' MB each. Real screeners are larger: set up Object Storage in config.php.') . '</p>'
+            . ($c ? '<form method="post" action="/admin">' . csrf_field() . '<button class="btn sm" name="do" value="s3check">Check the connection</button><button class="btn sm" name="do" value="s3cors">Allow uploads from this site</button></form>' : '') . '</div></div>'; })()
         . '<div class="panel"><h2>Activity log</h2>' . implode('', array_map(fn($l) => '<div class="row"><p><span class="muted">' . e(date('j M, H:i', (int) $l['ts'])) . '</span> ' . e($l['who']) . ' ' . e($l['what']) . ' <span class="muted">· ' . e($l['ip']) . '</span></p></div>', $log)) . '</div>'
         . '<p><a class="btn" href="/">Open Sidus</a></p></div>', 'desk');
     exit;
@@ -427,7 +456,8 @@ if (!$me) {
 $app = @file_get_contents(__DIR__ . '/app.html');
 if ($app === false) { http_response_code(500); echo 'app.html is missing.'; exit; }
 $nonce = base64_encode(random_bytes(18));
-$boot = json_encode(['email' => $me['email'], 'name' => $me['name'], 'company' => $me['company'], 'role' => $me['role'], 'csrf' => csrf()], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
-security_headers("default-src 'none'; script-src 'nonce-$nonce'; style-src 'unsafe-inline'; font-src 'self'; img-src data: blob:; media-src blob:; connect-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+$s3 = s3_cfg(); $s3o = $s3 ? ' ' . s3_origin($s3) : '';
+$boot = json_encode(['email' => $me['email'], 'name' => $me['name'], 'company' => $me['company'], 'role' => $me['role'], 'csrf' => csrf(), 's3' => (bool) $s3, 'maxUpload' => php_limit(), 'sample' => (bool) $CFG['sample_content']], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+security_headers("default-src 'none'; script-src 'nonce-$nonce'; style-src 'unsafe-inline'; font-src 'self'; img-src data: blob: 'self'; media-src 'self' blob:$s3o; connect-src 'self'$s3o; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 header('Content-Type: text/html; charset=UTF-8');
 echo str_replace(['<!--SIDUS_BOOT-->', '__SIDUS_NONCE__'], ['<script nonce="' . $nonce . '">window.SIDUS_USER=' . $boot . ';</script>', $nonce], $app);
