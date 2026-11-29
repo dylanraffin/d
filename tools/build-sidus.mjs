@@ -4,6 +4,7 @@
      app.html            the application, sent by index.php to signed-in members only
      .htaccess           HTTPS, every request through index.php, no direct file access
      config.sample.php   copy to config.php on the server and fill in
+     fonts/              the site's own font files (no third-party font requests)
      data/.htaccess      keeps the database folder private if it stays inside the web folder
    Usage: node tools/build-sidus.mjs */
 import fs from 'node:fs';
@@ -14,7 +15,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = fs.readFileSync(path.join(root, 'sidus/index.html'), 'utf8');
 const cut = src.indexOf('<div id="app">');
 if (cut < 0) throw new Error('sidus/index.html: <div id="app"> not found');
-const head = src.slice(0, cut).replace('<title>Sidus</title>', '<title>Sidus by 11:11</title>');
+const fontCss = fs.readFileSync(path.join(root, 'sidus/server/fonts/fonts.css'), 'utf8');
+const head = src.slice(0, cut).replace('<title>Sidus</title>', '<title>Sidus by 11:11</title>')
+  .replace(/<link[^>]+fonts\.googleapis\.com[^>]*>\s*/g, '')            // no third-party font requests on the live site
+  .replace('<style>', '<style>\n' + fontCss).replace(/'GFS Didot',/g, '');
+if (/fonts\.g(oogleapis|static)\.com/.test(head)) throw new Error('a third-party font link survived the build');
 let body = src.slice(cut);
 const tag = body.indexOf('<script>');
 if (tag < 0 || body.indexOf('<!--SIDUS_BOOT-->') >= 0) throw new Error('sidus/index.html: unexpected script layout');
@@ -42,6 +47,8 @@ fs.mkdirSync(path.join(out, 'data'), { recursive: true });
 for (const old of ['index.html', '_headers', 'CNAME']) fs.rmSync(path.join(out, old), { force: true }); // files of the earlier static build
 fs.writeFileSync(path.join(out, 'app.html'), app);
 fs.copyFileSync(path.join(root, 'sidus/server/index.php'), path.join(out, 'index.php'));
+fs.rmSync(path.join(out, 'fonts'), { recursive: true, force: true });
+fs.cpSync(path.join(root, 'sidus/server/fonts'), path.join(out, 'fonts'), { recursive: true });
 fs.writeFileSync(path.join(out, 'data/.htaccess'), 'Require all denied\n');
 fs.writeFileSync(path.join(out, '.htaccess'), `# Sidus by 11:11 (Apache, IONOS web hosting)
 Options -Indexes
@@ -71,4 +78,4 @@ return [
     'contact'     => '',   // shown on the request page for privacy questions
 ];
 `);
-console.log(`sidus/site written: index.php, app.html (${Math.round(app.length / 1024)} KB), .htaccess, config.sample.php, data/.htaccess`);
+console.log(`sidus/site written: index.php, app.html (${Math.round(app.length / 1024)} KB), fonts/, .htaccess, config.sample.php, data/.htaccess`);

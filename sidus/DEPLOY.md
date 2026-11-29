@@ -13,6 +13,7 @@ This writes `sidus/site/`. Upload exactly these into `/sidus` on the web space:
 - `index.php`
 - `app.html`
 - `.htaccess`
+- `fonts/` (the whole folder)
 - `config.sample.php` (optional, for reference)
 
 Do not edit `app.html` by hand.
@@ -48,4 +49,4 @@ Also check:
 
 ## Updating later
 
-Run the build and upload `index.php` and `app.html`. Keep `config.php` and `/sidus-data` as they are: they hold the members.
+Run the build and upload `index.php`, `app.html` and the `fonts/` folder. Keep `config.php` and `/sidus-data` as they are: they hold the members.

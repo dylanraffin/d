@@ -90,3 +90,45 @@ Date: 29 November 2026, on the build with the server gate, film page sections, b
 - No test on a real phone or with a real screen reader.
 - The Apache rules in `.htaccess` are not exercised by the tests; they must be checked on IONOS after each deployment.
 - No penetration test by an outside firm.
+
+---
+
+# Third audit: the live site
+
+Date: 29 November 2026, on https://sidus.1111masterclass.com after the server gate went live. Only the public side was tested: there was no test account for the member side.
+
+## Measured on the live site
+
+| Area | Result |
+|---|---|
+| What a visitor can reach | Only the front door, Log in and Request access. 11 sensitive addresses (application file, settings, database paths, `.htaccess`, `.git`, backups) returned nothing useful. |
+| Lockout | Works: the sixth wrong password in a row is refused for 15 minutes. |
+| Forms | A form without its one-time token is refused. Wrong password and unknown email get the same answer. |
+| Security headers | All present, including forced HTTPS. The server does not reveal its PHP version. |
+| Accessibility (3 pages) | No automatic findings, including best-practice rules. |
+| Layout (4 widths, 320 to 1280 px) | No overflow, no undersized controls. |
+| Speed | Pages weigh 6 to 8 KB and arrive in about 0.3 s. |
+| Third parties | One finding: every page loaded its fonts from Google. |
+
+## Fixed in the code (needs one more upload to IONOS)
+
+1. **Fonts are now served by Sidus itself.** Before, each visit sent the visitor's network address to Google's font service, which European regulators and courts have treated as a personal-data transfer needing consent. No request leaves the site any more; the test fails if one does.
+2. **Failed sign-ins and lockouts appear in the activity log**, so the 11:11 team can see an attack in progress.
+3. **The session cookie is bound to the exact site** (`__Host-` prefix) on HTTPS.
+4. **Unexpected request methods are refused** instead of being answered as a normal page.
+5. **The log-in page shows the contact address** for forgotten passwords when `contact` is set in `config.php`.
+
+## Suggestions
+
+1. **Legal notice and privacy policy.** The site has one sentence about data. A French professional site must name its publisher and host, and a site that collects applications needs a privacy policy. This needs your company details.
+2. **Password reset.** A member who forgets their password can only write to you. It needs a sending address on the domain.
+3. **Two-step sign-in** for the 11:11 admin account, which can approve anyone.
+4. **Tell applicants by email** when they are approved or declined (set `mail_from` and `notify`).
+5. **Confirm the setup code was emptied** in `config.php` after the admin account was created.
+6. **Daily copy of `/sidus-data`.** It is the only place members exist.
+
+## Not covered
+
+- The member side behind the log-in, on the live site.
+- The real TLS certificate (this audit ran through a proxy that re-encrypts traffic) and the `http://` to `https://` redirect.
+- A penetration test by an outside firm.

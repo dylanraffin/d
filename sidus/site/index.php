@@ -19,6 +19,17 @@ foreach (['data_dir' => 'SIDUS_DATA', 'setup_token' => 'SIDUS_SETUP_TOKEN'] as $
     if (getenv($env)) $CFG[$k] = getenv($env);
 }
 
+/* Fonts are served from this site, never from a third party. They are public, so this runs before any session starts. */
+$reqPath = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
+if (preg_match('#^fonts/([a-z0-9-]+\.woff2)$#', $reqPath, $fm) && is_file(__DIR__ . '/fonts/' . $fm[1])) {
+    header('Content-Type: font/woff2');
+    header('Cache-Control: public, max-age=31536000, immutable');
+    header('X-Content-Type-Options: nosniff');
+    readfile(__DIR__ . '/fonts/' . $fm[1]);
+    exit;
+}
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'POST'], true)) { http_response_code(405); header('Allow: GET, HEAD, POST'); exit; }
+
 const ROLES = ['voter' => 'Awards voter', 'programmer' => 'Festival programmer', 'buyer' => 'Acquisitions buyer', 'press' => 'Press & critics', 'casting' => 'Casting director', 'rights' => 'Sales agent', 'agent' => 'Talent agent', 'pr' => 'Publicist / PR', 'actor' => 'Actor'];
 const DUMMY_HASH = '$2y$10$.vGA1O9wmRjrwAVXD98HNOgsNpDczlqm3Jq7KnEd1rVAGv3Fykk1a';
 
@@ -99,12 +110,12 @@ const STAR = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor
 const SCENE = '<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140b08"/><stop offset="1" stop-color="#6d2a13"/></linearGradient></defs><rect width="1600" height="900" fill="url(#g)"/><g fill="#ffd2a6"><circle cx="210" cy="120" r="2.4" opacity=".7"/><circle cx="520" cy="70" r="1.8" opacity=".5"/><circle cx="760" cy="210" r="2.2" opacity=".6"/><circle cx="980" cy="90" r="1.6" opacity=".8"/><circle cx="1320" cy="150" r="2.6" opacity=".6"/><circle cx="1480" cy="60" r="1.8" opacity=".5"/><circle cx="380" cy="300" r="1.6" opacity=".5"/><circle cx="1180" cy="280" r="2" opacity=".4"/></g><circle cx="1120" cy="500" r="243" fill="#ff5a1f"/><g fill="#140b08" opacity=".92"><rect y="529" width="1600" height="5"/><rect y="566" width="1600" height="10"/><rect y="602" width="1600" height="16"/><rect y="639" width="1600" height="21"/></g><rect y="576" width="1600" height="324" fill="#140b08"/><g stroke="#ff5a1f"><line x2="1600" y1="580" y2="580" stroke-opacity=".5"/><line x2="1600" y1="600" y2="600" stroke-opacity=".42" stroke-width="1.6"/><line x2="1600" y1="640" y2="640" stroke-opacity=".34" stroke-width="2.4"/><line x2="1600" y1="700" y2="700" stroke-opacity=".26" stroke-width="3.2"/><line x2="1600" y1="790" y2="790" stroke-opacity=".18" stroke-width="4"/></g></svg>';
 
 function page(string $title, string $body, string $class = ''): void {
-    security_headers("default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+    security_headers("default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
     header('Content-Type: text/html; charset=UTF-8');
     $me = member();
     $nav = $me ? '<form method="post" action="/logout">' . csrf_field() . '<button class="btn sm">Log out</button></form>' : '<a class="btn sm pri" href="/login">Log in</a>';
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#0a0a0b"><title>' . e($title) . ' · Sidus by 11:11</title>'
-        . '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..700&family=GFS+Didot&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet"><style>' . CSS . '</style></head>'
+        . '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%230a0a0b%27/%3E%3Cpath transform=%27translate(4 4) scale(.667)%27 fill=%27%233d7bff%27 d=%27M12 0c.8 7 4.2 10.6 12 12-7.8 1.4-11.2 5-12 12-.8-7-4.2-10.6-12-12C7.8 10.6 11.2 7 12 0z%27/%3E%3C/svg%3E"><style>' . (string) @file_get_contents(__DIR__ . '/fonts/fonts.css') . CSS . '</style></head>'
         . '<body class="' . e($class) . '"><header class="top"><a class="logo" href="/">' . STAR . '<span>SIDUS</span><small>by 11:11</small></a>' . $nav . '</header><main>' . $body . '</main>'
         . '<footer>Private platform for accredited film and television professionals. Content is confidential and marked to each viewer.</footer></body></html>';
 }
@@ -115,11 +126,11 @@ const CSS = <<<'CSS'
 html,body{margin:0;background:var(--bg)}
 body{color:var(--ink);font:16px/1.5 Inter,'Helvetica Neue',Arial,sans-serif;min-height:100svh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
 a{color:#fff}
-h1,h2{margin:0 0 10px;font-family:Didot,'Bodoni Moda','GFS Didot','Bodoni 72',Georgia,serif;font-weight:700;line-height:1.06;letter-spacing:0}
+h1,h2{margin:0 0 10px;font-family:Didot,'Bodoni Moda','Bodoni 72',Georgia,serif;font-weight:700;line-height:1.06;letter-spacing:0}
 .muted{color:var(--mute)}
 .top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 16px) var(--g) 12px}
 .top form{margin:0}
-.logo{display:flex;align-items:center;gap:7px;font-family:Didot,'Bodoni Moda','GFS Didot','Bodoni 72',Georgia,serif;font-weight:700;font-size:25px;letter-spacing:.14em;color:var(--acc);text-decoration:none}
+.logo{display:flex;align-items:center;gap:7px;font-family:Didot,'Bodoni Moda','Bodoni 72',Georgia,serif;font-weight:700;font-size:25px;letter-spacing:.14em;color:var(--acc);text-decoration:none}
 .logo small{font-size:12px;font-weight:500;letter-spacing:.02em;color:#d0d0d6;align-self:flex-end;margin:0 0 4px 1px}
 main{position:relative;z-index:1;flex:1;display:grid;place-items:center;padding:24px var(--g) 48px}
 footer{position:relative;z-index:1;padding:16px var(--g) calc(24px + env(safe-area-inset-bottom,0px));color:#808088;font-size:12.5px}
@@ -151,7 +162,7 @@ textarea{min-height:84px;resize:vertical}
 .adm h1{font-size:clamp(30px,4vw,44px)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:1px;background:var(--line);border-radius:8px;overflow:hidden;margin:18px 0 24px}
 .kpi{background:var(--bg2);padding:14px 16px}
-.kpi b{display:block;font-family:Didot,'Bodoni Moda','GFS Didot','Bodoni 72',Georgia,serif;font-size:34px;font-weight:700;line-height:1.1}
+.kpi b{display:block;font-family:Didot,'Bodoni Moda','Bodoni 72',Georgia,serif;font-size:34px;font-weight:700;line-height:1.1}
 .kpi span{color:var(--mute);font-size:13px}
 .panel{background:var(--bg2);border-radius:8px;padding:18px;margin-bottom:20px}
 .panel h2{font-size:18px;font-weight:600;letter-spacing:0}
@@ -176,7 +187,7 @@ if (is_dir($sess) && is_writable($sess)) session_save_path($sess);
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
 ini_set('session.gc_maxlifetime', (string) ($CFG['max_hours'] * 3600));
-session_name('sidus');
+session_name(https() ? '__Host-sidus' : 'sidus'); // the __Host- prefix ties the cookie to this exact site over HTTPS
 session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => https(), 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
@@ -226,6 +237,7 @@ if ($path === 'login') {
         $kE = 'login:' . sha1($email); $kI = 'ip:' . ip();
         if (hits($kE, 900) >= 5 || hits($kI, 900) >= 30) {
             $err = 'Too many attempts. Please wait 15 minutes and try again.';
+            if (hits($kE, 900) === 5 && hits('lockmark:' . sha1($email), 900) === 0) { hit('lockmark:' . sha1($email)); audit($email, 'locked out after repeated wrong passwords'); }
         } else {
             $u = user($email);
             $good = password_verify($pw, $u['pw'] ?? DUMMY_HASH) && $u;
@@ -237,6 +249,7 @@ if ($path === 'login') {
                 go($u['role'] === 'admin' ? '/admin' : '/');
             }
             hit($kE); hit($kI);
+            audit($email !== '' ? $email : '(no email)', 'failed sign-in');
             if ($good && $u['status'] === 'pending') $err = 'Your application is still being reviewed by the 11:11 team. You will be able to log in once it is approved.';
             elseif ($good) $err = 'This account is not active. Please contact the 11:11 team.';
             else $err = 'That email and password do not match a Sidus account.';
@@ -244,7 +257,7 @@ if ($path === 'login') {
     }
     page('Log in', '<div class="card"><h1>Log in</h1><p class="muted">For accredited members of Sidus.</p>' . ($err ? '<p class="err" role="alert">' . e($err) . '</p>' : '')
         . '<form class="f" method="post" action="/login">' . csrf_field() . '<label>Email <input name="email" type="email" required maxlength="190" autocomplete="username" value="' . e(post('email', 190)) . '"></label><label>Password <input name="pw" type="password" required autocomplete="current-password"></label><button class="btn pri">Log in</button></form>'
-        . '<p class="small">Not a member yet? <a href="/request">Request access</a>. Forgotten your password? Contact the 11:11 team.</p></div>', 'gate');
+        . '<p class="small">Not a member yet? <a href="/request">Request access</a>. Forgotten your password? ' . ($CFG['contact'] ? 'Write to ' . e((string) $CFG['contact']) . '.' : 'Contact the 11:11 team.') . '</p></div>', 'gate');
     exit;
 }
 
@@ -350,6 +363,6 @@ $app = @file_get_contents(__DIR__ . '/app.html');
 if ($app === false) { http_response_code(500); echo 'app.html is missing.'; exit; }
 $nonce = base64_encode(random_bytes(18));
 $boot = json_encode(['email' => $me['email'], 'name' => $me['name'], 'company' => $me['company'], 'role' => $me['role'], 'csrf' => csrf()], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
-security_headers("default-src 'none'; script-src 'nonce-$nonce'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src blob:; connect-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+security_headers("default-src 'none'; script-src 'nonce-$nonce'; style-src 'unsafe-inline'; font-src 'self'; img-src data: blob:; media-src blob:; connect-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 header('Content-Type: text/html; charset=UTF-8');
 echo str_replace(['<!--SIDUS_BOOT-->', '__SIDUS_NONCE__'], ['<script nonce="' . $nonce . '">window.SIDUS_USER=' . $boot . ';</script>', $nonce], $app);

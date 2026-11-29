@@ -17,7 +17,7 @@ const errors = [], check = (c, m) => { if (!c) errors.push(m); };
 const b = await launch();
 try {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  const outside = new Set(); ctx.on('request', r => { const h = r.url().split('/')[2]; if (h !== `127.0.0.1:${PORT}` && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) outside.add(h); });
   const p = await ctx.newPage();
   p.on('pageerror', e => errors.push('JS error: ' + e.message));
   p.on('console', m => { if (/Content Security Policy/i.test(m.text()) && !/fonts\.g/.test(m.text())) errors.push('CSP blocked: ' + m.text().slice(0, 140)); });
@@ -98,11 +98,23 @@ try {
   check(!(await p.content()).includes('The Salt Year'), 'suspended member is signed out at once');
   await ctx2.close();
 
+  // Privacy and hardening
+  check(outside.size === 0, 'no request leaves the site (found: ' + [...outside].join(', ') + ')');
+  const font = await ctx.request.get(URL + '/fonts/inter-latin-wght-normal.woff2');
+  check(font.status() === 200 && font.headers()['content-type'] === 'font/woff2' && (await font.body()).length > 40000, 'the site serves its own fonts');
+  check((await ctx.request.get(URL + '/fonts/../config.php')).headers()['content-type'] !== 'font/woff2', 'the font route serves fonts only');
+  check((await ctx.request.fetch(URL + '/', { method: 'DELETE' })).status() === 405, 'unexpected methods are refused');
+
   // CSRF and lockout
   const res = await ctx.request.post(URL + '/login', { form: { email: 'team@1111.test', pw: 'admin-password-1' } });
   check(res.status() === 403, 'a form without its token is refused');
   for (let i = 0; i < 6; i++) await login('lock@out.test', 'guess-' + i);
   check((await text('.err')).includes('Too many attempts'), 'repeated wrong passwords lock the address out');
+  const c3 = await b.newContext(); const a3 = await c3.newPage();
+  await a3.goto(URL + '/login'); await a3.fill('[name=email]', 'team@1111.test'); await a3.fill('[name=pw]', 'admin-password-1'); await a3.click('button.pri');
+  const logTxt = (await a3.textContent('.adm')) || '';
+  check(logTxt.includes('failed sign-in') && logTxt.includes('locked out'), 'failed sign-ins and lockouts appear in the activity log');
+  await c3.close();
   await ctx.close();
 } finally {
   await b.close(); php.kill();
