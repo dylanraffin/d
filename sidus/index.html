@@ -1,16 +1,16 @@
 <title>Sidus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400..700;1,400..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Two looks, switched by design tokens.
-   MEMBER SIDE ("Gallery"): a private gallery for industry viewers. Near-black ground, bone ink, Didot-style titles,
+   MEMBER SIDE ("Gallery"): a private gallery for industry viewers. Near-black ground, bone ink, Inter Tight titles (tight, medium weight),
    hairline rules, square corners, one large image then calm picture grids. No carousels, no hover previews.
    BACK OFFICE (studio, roster, admissions, casting lab; body.desk): pale grey ground, white cards with 28px corners,
    dark ink, system sans, blue kept for links and small pill buttons, no shadows and no gradients.
    Film and actor pages always use the member look (.front), wherever they are opened from. */
 :root,.front,.player{color-scheme:dark;--bg:#0b0b0c;--bg2:#141415;--card:#141415;--line:#2e2c29;--line2:#6b665d;--ink:#ebe6dc;--mute:#a39e93;--acc:#8fb0ff;--warn:#e8b56a;--lnk:#ebe6dc;
-  --font:Inter,'Helvetica Neue',Arial,sans-serif;--disp:'Bodoni Moda','Playfair Display',Didot,'Bodoni 72',Georgia,serif;--dw:400;--dls:-.012em;
+  --font:Inter,'Helvetica Neue',Arial,sans-serif;--disp:'Inter Tight',Inter,'Helvetica Neue',Arial,sans-serif;--dw:500;--dls:-.03em;
   --r:0px;--rs:0px;--rf:0px;--rb:0px;--bt:uppercase;--bls:.16em;--bfs:12px;--bfs2:11px;--bfw:500;--pfw:600;
   --pri:#ebe6dc;--pri-ink:#0b0b0c;--on:#ebe6dc;--on-ink:#0b0b0c;--field:transparent;--scrim:#000000cc;--modal:#101011;--nav:#0b0b0cf0;
   --lt:uppercase;--lls:.2em;--lfs:11px;--tfs:12px;--tls:.2em;--logo-ls:.34em;--logo-fs:22px;--focus:#ebe6dc}
@@ -340,7 +340,7 @@ body.desk .zone.over{background:#0071e30f}
 .ctl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#000a,#0000 22%,#0000 68%,#000d);transition:opacity .3s}
 .ctl.hide{opacity:0;cursor:none}
 .ctl-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 16px) var(--gr) 0 var(--gl)}
-.ctl-top b{font-family:var(--disp);font-size:24px;font-weight:400}
+.ctl-top b{font-family:var(--disp);font-size:24px;font-weight:var(--dw)}
 .ctl-bot{padding:0 var(--gr) calc(env(safe-area-inset-bottom,0px) + 16px) var(--gl);display:grid;gap:6px}
 .scrub{width:100%;accent-color:var(--acc);height:24px}
 .ctl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1280,7 +1280,7 @@ function openPlayer(t, u, v, blob) {
     if (time < 8) {
       const a = Math.min(1, time / 2, (8 - time) / 1.5); ctx.globalAlpha = Math.max(0, a); ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
       ctx.font = `500 ${14 * sc}px Inter, sans-serif`; ctx.fillText(t.dist + ' presents', W / 2, H / 2 - 44 * sc);
-      ctx.font = `400 ${52 * sc}px 'Bodoni Moda', Didot, Georgia, serif`; ctx.fillText(t.title, W / 2, H / 2 + 14 * sc);
+      ctx.font = `500 ${52 * sc}px 'Inter Tight', Inter, Arial, sans-serif`; ctx.fillText(t.title, W / 2, H / 2 + 14 * sc);
       ctx.font = `400 ${18 * sc}px Inter, sans-serif`; ctx.fillText(t.orig || '', W / 2, H / 2 + 48 * sc);
     } else if (time > D - 50) {
       const k = (time - (D - 50)) / 50; ctx.fillStyle = '#fff'; ctx.textAlign = 'center';

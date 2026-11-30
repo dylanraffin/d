@@ -42,7 +42,7 @@ A private screening platform that promotes actors from everywhere in the world a
 - **Actor page:** headshots, booking details, showreel, credits on Sidus and elsewhere, festival record, total box office admissions. Booking contacts are shown only to casting directors, sales agents, the 11:11 team and the actor's own side.
 - **Casting lab:** pick a genre, a director and up to four actors; see an estimate of cinema admissions and the chance of a festival selection, with the working shown. It is a rough estimate from the released titles on Sidus (sample data), for comparing line-ups, not a forecast.
 - **Player:** subtitles, skip intro, resume, a moving mark with the viewer's name, pause when the window goes to the background.
-- **Typeface:** Bodoni Moda (Didot style, with optical sizes) for titles and figures on the member side, Inter for small text. Bodoni Moda has no Vietnamese letters, so those few letters come from Playfair Display. The back office uses the device's system sans, with Inter as the fallback.
+- **Typeface:** Inter Tight (medium weight, tight spacing) for titles and figures on the member side, Inter for text. Both cover Vietnamese and Central European letters. The back office uses the system font (San Francisco on Apple devices).
 
 ## The server gate (live site)
 

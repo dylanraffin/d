@@ -117,7 +117,7 @@ try {
   check(outside.size === 0, 'no request leaves the site (found: ' + [...outside].join(', ') + ')');
   const font = await ctx.request.get(URL + '/fonts/inter-latin-wght-normal.woff2');
   check(font.status() === 200 && font.headers()['content-type'] === 'font/woff2' && (await font.body()).length > 40000, 'the site serves its own fonts');
-  for (const f of ['bodoni-moda-latin-opsz-normal.woff2', 'playfair-display-vietnamese-wght-normal.woff2']) check((await ctx.request.get(URL + '/fonts/' + f)).status() === 200, 'font file served: ' + f);
+  for (const f of ['inter-tight-latin-wght-normal.woff2', 'inter-tight-vietnamese-wght-italic.woff2']) check((await ctx.request.get(URL + '/fonts/' + f)).status() === 200, 'font file served: ' + f);
   check((await ctx.request.get(URL + '/fonts/../config.php')).headers()['content-type'] !== 'font/woff2', 'the font route serves fonts only');
   check((await ctx.request.fetch(URL + '/', { method: 'DELETE' })).status() === 405, 'unexpected methods are refused');
 

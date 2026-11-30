@@ -155,7 +155,7 @@ const CSS = <<<'CSS'
 /* Member-facing pages (front door, log in, request access) use the dark gallery look.
    The admissions page (body.desk) uses the light back-office look. */
 :root{color-scheme:dark;--bg:#0b0b0c;--card:#101011;--line:#2e2c29;--line2:#6b665d;--ink:#ebe6dc;--mute:#a39e93;--acc:#8fb0ff;--bad:#f0907f;--g:max(4vw,16px);
-  --font:Inter,'Helvetica Neue',Arial,sans-serif;--disp:'Bodoni Moda','Playfair Display',Didot,'Bodoni 72',Georgia,serif;--dw:400;--dls:-.012em;
+  --font:Inter,'Helvetica Neue',Arial,sans-serif;--disp:'Inter Tight',Inter,'Helvetica Neue',Arial,sans-serif;--dw:500;--dls:-.03em;
   --r:0px;--rf:0px;--rb:0px;--bt:uppercase;--bls:.16em;--bfs:12px;--bfw:500;--pfw:600;--pri:#ebe6dc;--pri-ink:#0b0b0c;--field:transparent;
   --lt:uppercase;--lls:.2em;--lfs:11px;--logo-ls:.34em;--logo-fs:22px;--focus:#ebe6dc}
 body.desk{color-scheme:light;--bg:#f5f5f7;--card:#fff;--line:#e6e6e8;--line2:#86868b;--ink:#1d1d1f;--mute:#707070;--acc:#0066cc;--bad:#b3261e;
