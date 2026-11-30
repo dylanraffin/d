@@ -61,3 +61,9 @@ Pas de conseil médical ni sur les compléments : pour une douleur, une blessure
 - `npm test` : tests de logique (Node 22, sans installation).
 - `npm run test:ui` : test de l’interface dans Chromium (Playwright).
 - `npm run render:sheet` et `npm run render:video` : planche des mouvements et vidéo de démo dans `media/` (vidéo : ffmpeg avec libx264 via `FFMPEG`).
+
+## Sidus
+
+Plateforme privée de projections pour les professionnels du cinéma et de la télé (votants, programmateurs, acheteurs, presse, distributeurs) : voir `sidus/README.md`.
+
+**Ouvrir le prototype :** https://claude.ai/artifact/EAHSCxk3QFgJkW8hQKNMCo

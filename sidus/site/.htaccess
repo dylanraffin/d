@@ -1,0 +1,13 @@
+# Sidus by 11:11 (Apache, IONOS web hosting)
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# Nothing is served directly. Every request goes through index.php, which decides who may see what.
+RewriteRule ^index\.php$ - [L]
+RewriteRule ^ index.php [L]
+# If rewriting were ever switched off, these files still stay private.
+<FilesMatch "^(app\.html|api\.php|s3\.php|config(\.sample)?\.php|.*\.sqlite.*)$">
+  Require all denied
+</FilesMatch>
