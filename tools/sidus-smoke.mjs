@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { root, launch } from './pw.mjs';
 
 const body = fs.readFileSync(path.join(root, 'sidus/index.html'), 'utf8');
@@ -15,6 +16,8 @@ const errors = [];
 const check = (cond, msg) => { if (!cond) errors.push(msg); };
 const pdf = name => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% Sidus test file\n') });
 const png = name => ({ name, mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHxcCAr7cJ3kAAAAASUVORK5CYII=', 'base64') });
+/* a real PNG of any size, plain black: small on disk, decodable by browsers and by PHP */
+const hdPng = (name, w, h) => { const zl = zlib, crc = b => zl.crc32(b) >>> 0, chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]), c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); }; const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 2; return { name, mimeType: 'image/png', buffer: Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', zl.deflateSync(Buffer.alloc(h * (1 + w * 3)))), chunk('IEND', Buffer.alloc(0))]) }; };
 
 const b = await launch();
 for (const [w, h] of [[390, 844], [1280, 860]]) {
@@ -178,8 +181,11 @@ for (const [w, h] of [[390, 844], [1280, 860]]) {
   await p.setInputFiles('[data-up="press"]', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
   check((await lastToast()).includes('PDF') && (await p.$$('#f-press li')).length === 0, `${tag}: wrong file type refused`);
   await p.setInputFiles('[data-up="rights"]', pdf('sales-agreement.pdf'));
-  await p.setInputFiles('[data-up="art"]', png('key-art.png'));
-  await p.setInputFiles('[data-up="stills"]', [png('still-1.png'), png('still-2.png')]);
+  await p.setInputFiles('[data-up="art"]', png('small-art.png'));
+  await p.waitForTimeout(300);
+  check((await lastToast()).includes('HD') && (await p.$$('#f-art li')).length === 0, `${tag}: a cover that is not HD is refused`);
+  await p.setInputFiles('[data-up="art"]', hdPng('key-art.png', 1920, 1080));
+  await p.setInputFiles('[data-up="stills"]', [hdPng('still-1.png', 1920, 1080), hdPng('still-2.png', 1080, 1920)]);
   await p.setInputFiles('[data-up="press"]', pdf('press-kit.pdf'));
   await p.waitForSelector('#f-art li');
   check((await p.$$('#f-rights li')).length === 1 && (await p.$$('#f-stills li')).length === 2 && (await p.textContent('#f-rights')).includes('sales-agreement.pdf'), `${tag}: files listed after upload`);

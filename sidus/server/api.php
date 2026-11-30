@@ -24,13 +24,23 @@ const MBYTE = 1048576;
 /* category => [most files per film, largest file in bytes, what it may be] */
 const UPLOADS = [
     'screener' => [1, 200 * 1024 * MBYTE, 'video'],
-    'stills'   => [6, 25 * MBYTE, 'image'],
+    'art'      => [1, 50 * MBYTE, 'image'],
+    'poster'   => [1, 50 * MBYTE, 'image'],
+    'stills'   => [6, 40 * MBYTE, 'image'],
     'press'    => [1, 50 * MBYTE, 'pdf'],
     'release'  => [1, 30 * MBYTE, 'pdf'],
     'exist'    => [5, 30 * MBYTE, 'doc'],
     'rights'   => [5, 30 * MBYTE, 'doc'],
 ];
 const PRIVATE_CATS = ['exist', 'rights'];
+/* pictures must be HD: [smallest width, smallest height, smallest long side, how to say it] */
+const HD_MIN = ['art' => [1920, 0, 0, 'at least 1920 px wide'], 'poster' => [1000, 1500, 0, 'at least 1000 × 1500 px'], 'stills' => [0, 0, 1920, 'at least 1920 px on the long side']];
+function hd_problem(string $cat, string $file): string {
+    if (!isset(HD_MIN[$cat])) return '';
+    $s = @getimagesize($file); if (!$s) return 'This picture could not be read.';
+    [$w, $h] = [(int) $s[0], (int) $s[1]]; [$mw, $mh, $ml, $say] = HD_MIN[$cat];
+    return $w >= $mw && $h >= $mh && max($w, $h) >= $ml ? '' : "This picture is $w × $h px. It must be HD: $say.";
+}
 
 function api_out(array $data, int $code = 200): void {
     http_response_code($code);
@@ -42,7 +52,7 @@ function api_out(array $data, int $code = 200): void {
 }
 function api_fail(string $msg, int $code = 400): void { api_out(['error' => $msg], $code); }
 function api_body(): array {
-    $raw = (string) file_get_contents('php://input', false, null, 0, 6 * MBYTE);
+    $raw = (string) file_get_contents('php://input', false, null, 0, 8 * MBYTE);
     $j = json_decode($raw, true);
     if (!is_array($j)) api_fail('The request could not be read.');
     return $j;
@@ -65,7 +75,7 @@ function rows_of($v, int $maxRows, array $widths): array {
 }
 function a_image($v, string $old = ''): string {
     if (is_string($v) && strpos($v, '/api/art/') === 0) return $old; // unchanged: the page sends back the address it was given
-    return is_string($v) && strlen($v) <= 700000 && preg_match('#^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$#', $v) ? $v : '';
+    return is_string($v) && strlen($v) <= 3000000 && preg_match('#^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$#', $v) ? $v : '';
 }
 
 function title_row(string $id): ?array {
@@ -229,7 +239,7 @@ function kind_ok(string $kind, string $type): bool {
 function clean_name(string $n): string { $n = str_cut(basename(str_replace('\\', '/', $n)), 120); $n = preg_replace('/[^\p{L}\p{N} ._()-]+/u', '_', $n) ?? 'file'; return $n !== '' ? $n : 'file'; }
 function drop_file(array $f): void {
     if ($f['store'] === 's3') { $c = s3_cfg(); if ($c) { if (!(int) $f['done'] && $f['upload_id']) s3_abort_upload($c, $f['path'], $f['upload_id']); else s3_delete($c, $f['path']); } }
-    elseif (preg_match('/^[a-f0-9]{24}$/', (string) $f['path'])) @unlink(files_dir() . '/' . $f['path']);
+    elseif (preg_match('/^[a-f0-9]{24}$/', (string) $f['path'])) { @unlink(files_dir() . '/' . $f['path']); @unlink(files_dir() . '/' . $f['path'] . '-w1280.jpg'); }
     db()->prepare('DELETE FROM files WHERE k = ?')->execute([$f['k']]);
 }
 /* uploads for films that were never saved are removed after a day */
@@ -259,6 +269,25 @@ function php_limit(): int {
     $a = $b((string) ini_get('upload_max_filesize')); $p = $b((string) ini_get('post_max_size'));
     return max(0, min($a ?: PHP_INT_MAX, $p ?: PHP_INT_MAX));
 }
+function ini_bytes(string $v): int { $n = (int) $v; $u = strtolower(substr(trim($v), -1)); return $u === 'g' ? $n * 1024 * MBYTE : ($u === 'm' ? $n * MBYTE : ($u === 'k' ? $n * 1024 : $n)); }
+/* A lighter copy of an HD picture for pages, made once and kept next to the original. Without the GD extension, or for a picture
+   too large for the server's memory, the original is served instead. */
+function thumb_of(array $f, int $w = 1280): string {
+    if ($f['store'] !== 'local' || !preg_match('/^[a-f0-9]{24}$/', (string) $f['path'])) return '';
+    $src = files_dir() . '/' . $f['path']; $dst = $src . '-w' . $w . '.jpg';
+    if (is_file($dst)) return $dst;
+    $open = ['image/jpeg' => 'imagecreatefromjpeg', 'image/png' => 'imagecreatefrompng', 'image/webp' => 'imagecreatefromwebp'][$f['type']] ?? '';
+    if ($open === '' || !function_exists($open) || !function_exists('imagecopyresampled')) return '';
+    $s = @getimagesize($src); if (!$s || $s[0] * $s[1] > 80000000) return '';
+    if ($s[0] <= $w) return '';
+    $need = $s[0] * $s[1] * 6 + memory_get_usage() + 48 * MBYTE; $lim = ini_bytes((string) ini_get('memory_limit'));
+    if ($lim > 0 && $lim < $need) { @ini_set('memory_limit', (string) (int) ceil($need / MBYTE) . 'M'); $lim = ini_bytes((string) ini_get('memory_limit')); if ($lim > 0 && $lim < $need) return ''; }
+    $g = @$open($src); if (!$g) return '';
+    $nh = max(1, (int) round($s[1] * $w / $s[0])); $t = imagecreatetruecolor($w, $nh);
+    imagefill($t, 0, 0, imagecolorallocate($t, 0, 0, 0)); imagecopyresampled($t, $g, 0, 0, 0, 0, $w, $nh, $s[0], $s[1]); imagedestroy($g);
+    $ok = imagejpeg($t, $dst . '.part', 84); imagedestroy($t);
+    return $ok && @rename($dst . '.part', $dst) ? $dst : '';
+}
 function serve_file(array $f, int $until = 0): void {
     if ($f['store'] === 's3') {
         $c = s3_cfg(); if (!$c) api_fail('Object Storage is not set up.', 503);
@@ -271,7 +300,7 @@ function serve_file(array $f, int $until = 0): void {
     $size = filesize($p); $start = 0; $end = $size - 1;
     header('Accept-Ranges: bytes');
     header('Content-Type: ' . $f['type']);
-    header((in_array($f['cat'], PRIVATE_CATS, true) ? 'Content-Disposition: attachment' : 'Content-Disposition: inline') . "; filename*=UTF-8''" . rawurlencode($f['name']));
+    header((in_array($f['cat'], PRIVATE_CATS, true) || isset($_GET['dl']) ? 'Content-Disposition: attachment' : 'Content-Disposition: inline') . "; filename*=UTF-8''" . rawurlencode($f['name']));
     if ($f['type'] !== 'application/pdf') header("Content-Security-Policy: default-src 'none'; sandbox");
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: private, no-store');
@@ -315,6 +344,12 @@ function api_route(string $path, array $me, bool $isPost): void {
             if (!$until || !empty($v['revoked'])) api_fail('Start the film from its page to watch it.', 403);
         }
         session_write_close(); // long downloads must not hold the member's session
+        if (isset($_GET['w']) && isset(HD_MIN[$f['cat']]) && ($tp = thumb_of($f)) !== '') {
+            header('Content-Type: image/jpeg'); header('Content-Length: ' . filesize($tp)); header('Cache-Control: private, max-age=86400');
+            header('X-Content-Type-Options: nosniff'); header("Content-Security-Policy: default-src 'none'; sandbox");
+            if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') readfile($tp);
+            exit;
+        }
         serve_file($f, $until);
     }
 
@@ -445,6 +480,7 @@ function api_route(string $path, array $me, bool $isPost): void {
         upload_check($id, $cat, (int) $u['size'], $me);
         $type = sniff((string) file_get_contents($u['tmp_name'], false, null, 0, 16));
         if (!kind_ok(UPLOADS[$cat][2], $type)) api_fail('This kind of file is not accepted here.', 415);
+        if (($hd = hd_problem($cat, (string) $u['tmp_name'])) !== '') api_fail($hd, 422);
         session_write_close();
         $k = bin2hex(random_bytes(12));
         if (!move_uploaded_file($u['tmp_name'], files_dir() . '/' . $k)) api_fail('The server could not store the file.', 500);

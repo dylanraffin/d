@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, execSync, execFileSync } from 'node:child_process';
+import zlib from 'node:zlib';
 import { root, launch } from './pw.mjs';
 
 execSync('node tools/build-sidus.mjs', { cwd: root, stdio: 'ignore' });
@@ -17,11 +18,18 @@ const S3 = process.env.S3_ENDPOINT ? JSON.stringify({ endpoint: process.env.S3_E
 const MAIL = path.join(data, 'mail.log');
 const php = spawn('php', ['-d', `sendmail_path=cat >> ${MAIL}`, '-S', `127.0.0.1:${PORT}`, '-t', path.join(root, 'sidus/site'), path.join(root, 'sidus/site/index.php')], { env: { ...process.env, SIDUS_DATA: data, SIDUS_SETUP_TOKEN: TOKEN, PHP_CLI_SERVER_WORKERS: '4', SIDUS_MAIL_FROM: 'no-reply@sidus.test', SIDUS_SITE_URL: BASE, ...(S3 ? { SIDUS_S3: S3 } : {}) }, stdio: 'ignore' });
 await new Promise(r => setTimeout(r, 900));
+/* a fresh local S3 test server has no bucket: create it, and let browsers upload parts and read their ETag */
+if (process.env.S3_ENDPOINT) {
+  await fetch(process.env.S3_ENDPOINT + '/sidus-test', { method: 'PUT' }).catch(() => {});
+  await fetch(process.env.S3_ENDPOINT + '/sidus-test?cors', { method: 'PUT', headers: { 'Content-Type': 'application/xml' }, body: '<CORSConfiguration><CORSRule><AllowedOrigin>*</AllowedOrigin><AllowedMethod>PUT</AllowedMethod><AllowedMethod>GET</AllowedMethod><AllowedMethod>HEAD</AllowedMethod><AllowedHeader>*</AllowedHeader><ExposeHeader>ETag</ExposeHeader></CORSRule></CORSConfiguration>' }).catch(() => {});
+}
 const sql = q => execFileSync('php', ['-r', `$p = new PDO('sqlite:${data}/sidus.sqlite'); $p->exec(${JSON.stringify(q)});`]);
 const mailLink = email => { const m = fs.existsSync(MAIL) ? fs.readFileSync(MAIL, 'utf8').split(/(?=^To: )/m).filter(x => x.startsWith('To: ' + email)).pop() || '' : ''; return (m.match(/\/verify\?t=[a-f0-9]{40}/) || [''])[0]; };
 const errors = [], check = (c, m) => { if (!c) errors.push(m); else if (process.env.VERBOSE) console.log('  ok', m); };
 const pdf = name => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% Sidus test\n') });
 const png = name => ({ name, mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHxcCAr7cJ3kAAAAASUVORK5CYII=', 'base64') });
+/* a real PNG of any size, plain black: small on disk, decodable by browsers and by PHP */
+const hdPng = (name, w, h) => { const zl = zlib, crc = b => zl.crc32(b) >>> 0, chunk = (t, d) => { const l = Buffer.alloc(4); l.writeUInt32BE(d.length); const td = Buffer.concat([Buffer.from(t), d]), c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([l, td, c]); }; const ih = Buffer.alloc(13); ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = 2; return { name, mimeType: 'image/png', buffer: Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', zl.deflateSync(Buffer.alloc(h * (1 + w * 3)))), chunk('IEND', Buffer.alloc(0))]) }; };
 const mp4 = { name: 'harbour-lights.mp4', mimeType: 'video/mp4', buffer: Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypisom'), Buffer.alloc(120000, 7)]) };
 const b = await launch();
 const shots = process.env.SHOTS;
@@ -78,9 +86,14 @@ try {
   await sa.fill('#e-dir', 'Aoife Ní Bhriain, Tom Ward'); await sa.fill('#e-cby', 'Ana Casting, Rory Cast');
   await sa.fill('#e-castl', 'Maeve Doyle | Maeve, the pilot | Atlantic Talent\nPádraig Ó Sé | Her brother');
   await sa.setInputFiles('[data-up="screener"]', mp4);
-  await sa.setInputFiles('[data-up="poster"]', png('poster.png'));
-  await sa.setInputFiles('[data-up="art"]', png('key-art.png'));
-  await sa.setInputFiles('[data-up="stills"]', [png('still-1.png'), png('still-2.png')]);
+  await sa.setInputFiles('[data-up="poster"]', hdPng('small-poster.png', 600, 900));
+  await sa.waitForTimeout(300);
+  check((await toastText(sa)).includes('1000 × 1500') && (await sa.$$('#f-poster li')).length === 0, 'a poster that is not HD is refused in the form');
+  await sa.setInputFiles('[data-up="poster"]', hdPng('poster.png', 2000, 3000));
+  await sa.setInputFiles('[data-up="art"]', hdPng('key-art.png', 3840, 2160));
+  await sa.setInputFiles('[data-up="stills"]', [hdPng('still-1.png', 1920, 1080), hdPng('still-2.png', 2048, 858)]);
+  await sa.waitForSelector('#f-art li'); await sa.waitForSelector('#f-poster li');
+  check((await sa.textContent('#f-art')).includes('3840 × 2160'), 'the form shows the resolution of each picture');
   await sa.setInputFiles('[data-up="press"]', pdf('press-kit.pdf'));
   await sa.setInputFiles('[data-up="release"]', pdf('press-release.pdf'));
   await sa.fill('#e-trailer', 'https://example.org/trailer'); await sa.fill('#e-pcon', 'Niamh PR, press@harboursales.test'); await sa.fill('#e-emb', '2030-01-15');
@@ -151,6 +164,11 @@ try {
   check((await apiGet(cd, '/api/files/' + U.rights[0].k)).status === 403, 'proof documents stay private after approval');
   const st = await apiGet(cd, '/api/files/' + U.stills[0].k);
   check(st.status === 206 && st.type === 'image/png', 'stills are served to members who may watch');
+  const th = await apiGet(cd, '/api/files/' + U.stills[0].k + '?w=1280');
+  check(th.status === 200 && th.type === 'image/jpeg', 'pages get a lighter copy of HD stills');
+  check(U.art.length === 1 && U.poster.length === 1 && (await apiGet(cd, '/api/files/' + U.poster[0].k)).type === 'image/png', 'the HD cover and poster originals are kept and served');
+  const dl = await cd.evaluate(async u => (await fetch(u)).headers.get('content-disposition'), '/api/files/' + U.poster[0].k + '?dl=1');
+  check(/^attachment/.test(dl || ''), 'press can download the HD poster as a file');
   check((await apiGet(cd, '/api/files/' + U.screener[0].k)).status === 403, 'the screener cannot be fetched without starting a play');
   const pl = await apiPost(cd, '/api/titles/play', { id: tid, accept: true });
   check(pl.status === 200 && pl.json.plays === 1 && /\?p=\d{10}\.[a-f0-9]{32}$/.test(pl.json.src), 'a play is counted and gives a signed address');
@@ -214,6 +232,8 @@ try {
   // a file that is not what it claims is refused
   const fake = await sa.evaluate(async () => { const fd = new FormData(); fd.append('title', 'ufaketest01'); fd.append('cat', 'press'); fd.append('file', new Blob(['<html><script>alert(1)</script>'], { type: 'application/pdf' }), 'evil.pdf'); const r = await fetch('/api/files', { method: 'POST', headers: { 'X-CSRF': window.SIDUS_USER.csrf }, body: fd }); return r.status; });
   check(fake === 415, 'a file pretending to be a PDF is refused (' + fake + ')');
+  const lowres = await sa.evaluate(async b64 => { const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), fd = new FormData(); fd.append('title', 'ufaketest02'); fd.append('cat', 'stills'); fd.append('file', new Blob([bin], { type: 'image/png' }), 'small.png'); const r = await fetch('/api/files', { method: 'POST', headers: { 'X-CSRF': window.SIDUS_USER.csrf }, body: fd }); return [r.status, (await r.json()).error || '']; }, hdPng('small.png', 1280, 720).buffer.toString('base64'));
+  check(lowres[0] === 422 && lowres[1].includes('1280 × 720'), 'the server refuses a still that is not HD, whatever the page says (' + lowres.join(' ') + ')');
 
   // the activity log keeps the story
   await adm.goto(BASE + '/admin');

@@ -65,6 +65,22 @@ A private screening platform that promotes actors from everywhere in the world a
 
 What is still in each member's browser: actor profiles, rosters, lists, shortlists, enquiries, access requests on single films, the Casting lab and viewing figures. Those are the next step. Moving them to the server is the next step. See `SECURITY.md`.
 
+## Formats (HD)
+
+Checked in the browser when a file is chosen, and again on the server for pictures.
+
+| File | Formats | Minimum | Largest |
+|---|---|---|---|
+| Screener | MP4 in H.264 (plays on every device), MOV or WebM | 1280 × 720 (HD); 1920 × 1080 or more recommended | 200 GB with Object Storage, otherwise the server's upload limit |
+| Cover (key art) | JPG, PNG or WebP | 1920 px wide | 50 MB |
+| Poster | JPG, PNG or WebP | 1000 × 1500 px | 50 MB |
+| Stills (up to 6) | JPG, PNG or WebP | 1920 px on the long side | 40 MB each |
+
+- The original of every picture is kept as uploaded; press download it ("Download the poster (HD)", "Download the cover (HD)", "Download the stills (HD)").
+- Pages show a lighter copy: covers and posters at 2560 and 1600 px, made in the browser; stills at 1280 px, made once by the server (PHP's GD extension; without it, the original is shown).
+- Screeners are played as uploaded: Sidus does not convert video. The browser reads the resolution before upload and refuses anything below 720p. It warns when a file is 720p rather than 1080p, when the uploader's browser cannot play it (for example ProRes, or H.265 outside Safari), and when an MP4 or MOV is not prepared for streaming ("Fast start" / "Web optimised" off). The server cannot read a video's resolution, so 11:11 should still watch a minute before approving.
+- Not accepted: TIFF, PSD, RAW and other picture formats browsers cannot show; MKV and AVI video.
+
 ## Sample content
 
 25 fictional titles from 25 countries, 50 actors, 16 casting directors. All films, companies, people, festivals and figures are made up.
